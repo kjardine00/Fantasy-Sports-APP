@@ -20,7 +20,7 @@ import {
   findDraftedPlayerIds as getDraftedPlayerIds,
 } from "@/lib/database/queries/draft_picks_queries";
 import {
-  find as findDraftQueues,
+  find as findDraftQueue,
   add as addToQueue,
   findByUser as getUserQueue,
   findByUserWithPlayers as getUserQueueWithPlayers,
@@ -61,7 +61,7 @@ export class DraftService {
   }
 
   static async getDraftQueuesData(draftId: string) {
-    const { data, error } = await findDraftQueues(draftId);
+    const { data, error } = await findDraftQueue(draftId);
     if (error) {
       console.error("❌ Failed to fetch draft queues data: " + error);
       return failure(error || "Failed to fetch draft queues data");
@@ -291,9 +291,6 @@ export class DraftService {
       return failure(result.error || "Failed to create draft pick");
     }
 
-    await this.removePlayerFromAllQueues(draftId, playerId);
-    await this.advancePick(draft, teamCount);
-
     return success(result.data);
   }
 
@@ -378,10 +375,73 @@ export class DraftService {
     userId: string,
     playerId: string
   ): Promise<Result<void>> {
-    const { error } = await removePlayerFromQueue(draftId, userId, playerId);
+    const { data: userQueue, error: queueError } = await getUserQueue(draftId, userId);
+    if (queueError || !userQueue) {
+      console.error("❌ Could not get queue", queueError || "Queue not found");
+      return failure(queueError || "Queue not found");
+    }
 
+    const targetItem = userQueue.find((item) => item.player_id === playerId);
+    if (!targetItem) {
+      return failure("Player not found in queue");
+    }
+
+    const { error } = await removePlayerFromQueue(draftId, userId, playerId);
     if (error) {
       return failure(error.message);
+    }
+
+    const itemsToRenumber = userQueue
+      .filter((item) => item.id && item.player_id !== playerId && item.rank > targetItem.rank)
+      .sort((a, b) => a.rank - b.rank);
+    
+    for (const item of itemsToRenumber) {
+      await updateQueueRank(item.id!, item.rank - 1);
+    }
+
+    return success(undefined);
+  }
+
+  static async removePlayerFromAllQueues(
+    draftId: string,
+    playerId: string
+  ) : Promise<Result<void>> {
+    // Get all queues to find which users have this player
+    const { data: allQueues, error: queueError } = await findDraftQueue(draftId);
+    if (queueError || !allQueues) {
+      console.error("❌ Could not get queues", queueError || "Queues not found");
+      return failure(queueError || "Queues not found");
+    }
+
+    // Find all queue items with this player and group by user
+    const affectedItems = allQueues.filter((item) => item.player_id === playerId);
+    const affectedUserIds = [...new Set(affectedItems.map((item) => item.user_id))];
+
+    // For each affected user, delete and renumber
+    for (const userId of affectedUserIds) {
+      const targetItem = affectedItems.find((item) => item.user_id === userId);
+      if (!targetItem) continue;
+
+      const targetRank = targetItem.rank;
+
+      // Delete the player from this user's queue
+      const { error } = await removePlayerFromQueue(draftId, userId, playerId);
+      if (error) {
+        console.error(`❌ Error removing player from queue for user ${userId}`, error);
+        continue;
+      }
+
+      // Get updated queue after deletion and renumber items with rank > deleted rank
+      const { data: userQueue } = await getUserQueue(draftId, userId);
+      if (userQueue) {
+        const itemsToRenumber = userQueue
+          .filter((item) => item.id && item.rank > targetRank)
+          .sort((a, b) => a.rank - b.rank);
+
+        for (const item of itemsToRenumber) {
+          await updateQueueRank(item.id!, item.rank - 1);
+        }
+      }
     }
 
     return success(undefined);
@@ -457,20 +517,5 @@ export class DraftService {
     });
   }
 
-  private static async removePlayerFromAllQueues(
-    draftId: string,
-    playerId: string
-  ) : Promise<Result<void>> {
-    const result = await removePlayerFromAllQueues(
-      draftId,
-      playerId
-    );
-    if (result.error) {
-      console.error("❌ Error removing player from all queues", result.error);
-      return failure(result.error);
-    }
 
-    console.log("✅ Player removed from all queues", result.data);
-    return success(result.data);
-  }
 }
