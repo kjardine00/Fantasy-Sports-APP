@@ -3,12 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { useDraft } from "../context/DraftContext";
 import { fetchDraftablePlayersAction } from "@/lib/server_actions/draft_actions";
-import { Player, RealTeams } from "@/lib/types/database_types";
+import { EnrichedPlayer } from "@/lib/types/player_types";
 
 export function useDraftablePlayers() {
     const { draft, isLoading: draftIsLoading } = useDraft();
-    const [draftablePlayers, setDraftablePlayers] = useState<Player[]>([]);
-    const [realTeams, setRealTeams] = useState<RealTeams[]>([]);
+    const [draftablePlayers, setDraftablePlayers] = useState<EnrichedPlayer[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -24,14 +23,12 @@ export function useDraftablePlayers() {
         try {
             const result = await fetchDraftablePlayersAction(draft.id);
             setDraftablePlayers(result.players);
-            setRealTeams(result.realTeams);
             setError(null);
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : "Failed to fetch draftable players";
             console.error("❌ Error fetching draftable players:", err);
             setError(errorMessage);
             setDraftablePlayers([]);
-            setRealTeams([]);
         } finally {
             setIsLoading(false);
         }
@@ -55,7 +52,6 @@ export function useDraftablePlayers() {
 
     return {
         draftablePlayers,
-        realTeams,
         isLoading: isLoading || draftIsLoading,
         error,
         refresh

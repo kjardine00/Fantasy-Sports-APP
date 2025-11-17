@@ -1,18 +1,8 @@
-import React, { useState } from "react";
-import PlayerCard from "../PlayerCard";
-import { usePickQueue } from "../../hooks/usePickQueue";
-import { DraftQueue } from "@/lib/types/database_types";
-import { useDraftChannel } from "../../hooks/useDraftChannel";
+import React from "react";
 import { useDraft } from "../../context/DraftContext";
-import { getCharacterData } from "@/lib/character-data";
 
 const PickQueue = () => {
-  const { isLoading } = useDraft();
-  const { queue, autoPick, setAutoPick } = usePickQueue();
-
-  if (isLoading) {
-    return <div>Loading queue...</div>;
-  }
+  const { myQueue } = useDraft();
 
   return (
     <div>
@@ -23,32 +13,64 @@ const PickQueue = () => {
           <input
             type="checkbox"
             className="toggle toggle-secondary"
-            checked={autoPick}
-            onChange={(e) => setAutoPick(e.target.checked)}
+            // TODO: Implement AutoPick Function
+            checked={false}
+            onChange={() => {}}
           />
         </div>
       </div>
       <div className="divider w-full my-2 mx-0"></div>
 
-      {queue.length === 0 ? (
+      {!myQueue || myQueue.length === 0 ? (
         <div className="text-center text-sm text-base-content/60 py-4">
           Your queue is empty. Add players from the draftable players list.
         </div>
       ) : (
-        <>
-          <div>
-            {queue.map((queueItem) => {
-              // Queue items from getUserQueueAction include player data
-              return <PlayerCard key={queueItem.id || queueItem.player_id} queueItem={queueItem} />;
-            })}
-          </div>
-
-          {/* {queue.length > 3 && (
-            <div className="text-center text-sm font-semibold cursor-pointer hover:text-primary transition-colors py-2">
-              Show More...
+        myQueue.map((queueItem, index) => {
+          const player = queueItem.player; // Already enriched!
+          
+          return (
+            <div key={queueItem.id || index} className="m-0 p-0">
+              <div className="flex flex-row items-center gap-2 my-2 mx-0">
+                <div className="text-2xl font-bold">{index + 1}</div>
+                <img
+                  src={player.character_icon ?? ""}
+                  alt={player.name}
+                  className="w-10 h-10"
+                />
+                <div className="text-lg">{player.name}</div>
+                <button
+                  onClick={() => {
+                    // TODO: Implement remove functionality
+                    console.log("Remove clicked");
+                  }}
+                  className="btn btn-square rounded-md btn-md hover:bg-error transition-colors"
+                  aria-label="Remove"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth={2.5}
+                    stroke="currentColor"
+                    className="w-5 h-5"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M6 18L18 6M6 6l12 12"
+                    />
+                  </svg>
+                </button>
+              </div>
+              <div
+                className={
+                  index < myQueue.length - 1 ? `divider m-0 p-0` : ""
+                }
+              ></div>
             </div>
-          )} */}
-        </>
+          );
+        })
       )}
     </div>
   );

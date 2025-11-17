@@ -7,14 +7,14 @@ import { requireAuth } from "@/lib/contexts/UserContext";
 import { createClient } from "@/lib/database/server";
 import { DraftService } from "@/lib/services/draft/draft_service";
 import { MembersService } from "@/lib/services/league/members_service";
-import { PlayerService } from "@/lib/services/draft/player_service";
+import { PlayerService } from "@/lib/services/player_service";
 import {
   findById,
   findReadyToStart,
   updateScheduledStart,
   findByLeagueId,
 } from "@/lib/database/queries/draft_queries";
-import { LeagueActionError } from "../types/error_types";
+import { EnrichedPlayer } from "@/lib/types/player_types";
 
 export async function fetchAllDraftData(draftId: string) {
   const draft = await DraftService.getDraftData(draftId);
@@ -34,8 +34,8 @@ export async function fetchAllDraftData(draftId: string) {
 }
 
 export async function fetchDraftablePlayersAction(draftId: string) {
-  const draftablePlayers = await DraftService.getDraftablePlayers(draftId);
-  const realTeams = await PlayerService.getAllRealTeams();
+  const draftablePlayers =
+    await DraftService.getDraftablePlayersEnriched(draftId);
 
   if (draftablePlayers.error || !draftablePlayers.data) {
     console.error(
@@ -46,12 +46,32 @@ export async function fetchDraftablePlayersAction(draftId: string) {
     );
   }
 
-  if (realTeams.error || !realTeams.data) {
-    console.error(realTeams.error || "Failed to fetch real teams");
-    throw new Error(realTeams.error || "Failed to fetch real teams");
+  return { players: draftablePlayers.data };
+}
+
+export async function fetchQueueWithPlayersAction(draftId: string, userId: string) {
+  const queueResult = await DraftService.getDraftQueuesData(draftId);
+  if (queueResult.error || !queueResult.data) {
+    throw new Error(queueResult.error || "Failed to fetch queue");
   }
 
-  return { players: draftablePlayers.data, realTeams: realTeams.data };
+  const userQueue = queueResult.data.filter(q => q.user_id === userId);
+  const playerIds = userQueue.map(q => q.player_id).filter(Boolean) as string[];
+  
+  const enrichedResult = await PlayerService.getEnrichedPlayers(playerIds);
+  if (enrichedResult.error || !enrichedResult.data) {
+    throw new Error(enrichedResult.error || "Failed to enrich players");
+  }
+
+  // Map queue items with enriched players
+  const enrichedMap = new Map(
+    enrichedResult.data.map(p => [p.id, p])
+  );
+
+  return userQueue.map(queueItem => ({
+    ...queueItem,
+    player: enrichedMap.get(queueItem.player_id)!,
+  }));
 }
 
 export async function fetchPlayerData(playerId: string) {
@@ -235,8 +255,6 @@ export async function updateScheduledStartAction(
   return { data, error: null };
 }
 
-// TODO Revisit this generated code to see if it is correct
-
 export async function makeDraftPickAction(draftId: string, playerId: string) {
   const { user } = await requireAuth();
   if (!user) {
@@ -356,13 +374,10 @@ export async function addToQueueAction(
  * Remove player from user's queue
  */
 export async function removeFromQueueAction(draftId: string, playerId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+  const { user } = await requireAuth();
   if (!user) {
-    return { error: "You must be logged in" };
+    console.error("User not logged in");
+    throw new Error("User not logged in");
   }
 
   const { error } = await DraftService.removeFromQueue(
@@ -372,10 +387,11 @@ export async function removeFromQueueAction(draftId: string, playerId: string) {
   );
 
   if (error) {
-    return { error };
+    console.error("❌ Error making draft pick:", error);
+    throw new Error(error);
   }
 
-  return { error: null };
+  return;
 }
 
 /**
@@ -410,7 +426,7 @@ export async function reorderQueueAction(
 }
 
 /**
- * Get user's queue with player details
+ * Get user's queue with enriched player details
  */
 export async function getUserQueueAction(draftId: string) {
   const supabase = await createClient();
@@ -429,20 +445,65 @@ export async function getUserQueueAction(draftId: string) {
     throw new Error(error || "Failed to get user queue");
   }
 
-  return data;
+  // Enrich queue items with player data
+  const playerIds = data.map(q => q.player_id).filter(Boolean) as string[];
+  
+  if (playerIds.length === 0) {
+    // Return empty array if no queue items
+    return [];
+  }
+
+  const enrichedResult = await PlayerService.getEnrichedPlayers(playerIds);
+  if (enrichedResult.error || !enrichedResult.data) {
+    throw new Error(enrichedResult.error || "Failed to enrich players");
+  }
+
+  // Create map for quick lookup
+  const enrichedMap = new Map(
+    enrichedResult.data.map(p => [p.id, p])
+  );
+
+  // Combine queue items with enriched players
+  return data.map(queueItem => ({
+    ...queueItem,
+    player: enrichedMap.get(queueItem.player_id)!,
+  }));
 }
 
 /**
- * Get draft picks with player details
+ * Get draft picks with enriched player details
  */
 export async function getDraftPicksAction(draftId: string) {
   const { data, error } = await DraftService.getDraftPicks(draftId);
 
-  if (error) {
-    return { data: null, error };
+  if (error || !data) {
+    return { data: null, error: error || "Failed to fetch draft picks" };
   }
 
-  return { data, error: null };
+  // Enrich picks with player data
+  const playerIds = [...new Set(data.map(pick => pick.player_id).filter(Boolean))] as string[];
+  
+  if (playerIds.length === 0) {
+    return { data: [], error: null };
+  }
+
+  const enrichedResult = await PlayerService.getEnrichedPlayers(playerIds);
+  if (enrichedResult.error || !enrichedResult.data) {
+    return { data: null, error: enrichedResult.error || "Failed to enrich players" };
+  }
+
+  // Create map for quick lookup
+  const enrichedMap = new Map(
+    enrichedResult.data.map(p => [p.id, p])
+  );
+
+  // Combine picks with enriched players
+  const picksWithPlayers = data.map(pick => ({
+    ...pick,
+    player: enrichedMap.get(pick.player_id)!,
+  }));
+
+  return { data: picksWithPlayers, error: null };
 }
 
 /**

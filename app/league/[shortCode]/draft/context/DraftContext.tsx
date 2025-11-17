@@ -2,11 +2,22 @@
 
 import React, { createContext, useContext } from "react";
 import { Draft, DraftPick, DraftQueue } from "@/lib/types/database_types";
+import { EnrichedPlayer } from "@/lib/types/player_types";
+
+// Type for queue items with enriched player data
+export interface QueueItemWithPlayer extends DraftQueue {
+  player: EnrichedPlayer;
+}
+
+// Type for roster items with enriched player data
+export interface RosterItemWithPlayer extends DraftPick {
+  player: EnrichedPlayer;
+}
 
 export interface DraftContextType {
     draft: Draft | null;
-    myQueue: DraftQueue[];
-    myRoster: DraftPick[];
+    myQueue: QueueItemWithPlayer[];
+    myRoster: RosterItemWithPlayer[];
 
     isLoading: boolean;
     error: string | null;

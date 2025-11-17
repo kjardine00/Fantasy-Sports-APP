@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, ReactNode } from "react";
-import { Draft, DraftPick, DraftQueue } from "@/lib/types/database_types";
+import { Draft, DraftPick } from "@/lib/types/database_types";
 import { getActiveDraftAction, getUserQueueAction, getDraftPicksAction } from "@/lib/server_actions/draft_actions";
 import { useLeague } from "../../LeagueContext";
-import { DraftContext, DraftContextType } from "./DraftContext";
+import { DraftContext, DraftContextType, QueueItemWithPlayer, RosterItemWithPlayer } from "./DraftContext";
 
 interface DraftProviderProps {
     children: ReactNode;
@@ -16,8 +16,8 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
     const currentUserId = profile?.auth_id // I don't think this works because this is their profile id not their auth id. 
 
     const [draft, setDraft] = useState<Draft | null>(null)
-    const [myQueue, setMyQueue] = useState<DraftQueue[]>([])
-    const [myRoster, setMyRoster] = useState<DraftPick[]>([])
+    const [myQueue, setMyQueue] = useState<QueueItemWithPlayer[]>([])
+    const [myRoster, setMyRoster] = useState<RosterItemWithPlayer[]>([])
 
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -77,7 +77,8 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
             const roster = await getDraftPicksAction(draft.id);
 
             if (roster.data) {
-                const myPicks = roster.data.filter((pick: DraftPick) => pick.user_id === currentUserId)
+                // Filter to current user's picks (already enriched)
+                const myPicks = roster.data.filter((pick: RosterItemWithPlayer) => pick.user_id === currentUserId)
                 setMyRoster(myPicks)
             } else {
                 setMyRoster([]);

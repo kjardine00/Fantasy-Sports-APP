@@ -35,8 +35,8 @@ import {
 import { findAll as findAllPlayers } from "@/lib/database/queries/players_queries";
 import { findAll as findAllRealTeams } from "@/lib/database/queries/real_teams_queries";
 import { TABLES } from "@/lib/database/tables";
-
-// Emojis for logging : ❌ ✅ ⚠️ 💾
+import { PlayerService } from "../player_service";
+import { EnrichedPlayer } from "@/lib/types/player_types";
 
 export class DraftService {
   // ==========================================
@@ -156,18 +156,18 @@ export class DraftService {
 
     if (!members || members.length === 0) return;
 
-    const hasOrder = members.some(m => m.draft_pick_order !== null);
+    const hasOrder = members.some((m) => m.draft_pick_order !== null);
     if (hasOrder) return;
 
-    const shuffled = [...members].sort(() => Math.random() - 0.5)
+    const shuffled = [...members].sort(() => Math.random() - 0.5);
 
     const supabase = await createClient();
     for (let i = 0; i < shuffled.length; i++) {
       await supabase
         .from(TABLES.LEAGUES_MEMBERS)
         .update({ draft_pick_order: i + 1 })
-        .eq('user_id', shuffled[i].user_id)
-        .eq('league_id', leagueId);
+        .eq("user_id", shuffled[i].user_id)
+        .eq("league_id", leagueId);
     }
   }
 
@@ -220,7 +220,9 @@ export class DraftService {
   // ==========================================
   // DRAFT PICK LOGIC
   // ==========================================
-  static async getDraftablePlayers(draftId: string): Promise<Result<Player[]>> {
+  static async getDraftablePlayersEnriched(
+    draftId: string
+  ): Promise<Result<EnrichedPlayer[]>> {
     const { data: allPlayers, error: playersError } = await findAllPlayers();
     const { data: draftPicks, error: draftPicksError } =
       await findDraftPicks(draftId);
@@ -237,10 +239,17 @@ export class DraftService {
       return !draftPicks.some((pick) => pick.player_id === player.id);
     });
 
-    return success(draftablePlayers);
+    const playerIds = draftablePlayers.map((p) => p.id!).filter(Boolean);
+    const enrichedPlayers = await PlayerService.getEnrichedPlayers(playerIds);
+
+    return PlayerService.getEnrichedPlayers(playerIds);
   }
 
-  static async makePick(draftId: string, userId: string, playerId: string): Promise<Result<DraftPick>> {
+  static async makePick(
+    draftId: string,
+    userId: string,
+    playerId: string
+  ): Promise<Result<DraftPick>> {
     const { data: draft, error: draftError } = await findById(draftId);
     if (draftError || !draft) {
       console.error("❌ Draft not found");
@@ -317,19 +326,18 @@ export class DraftService {
     userId: string,
     playerId: string
   ): Promise<Result<DraftQueue>> {
-
     const { exists } = await isPlayerDrafted(draftId, playerId);
     if (exists) {
       console.error("❌ Player already drafted");
       return failure("This player has already been drafted");
     }
 
+    // Check the current user's queue and get the next rank
     const queue = await getUserQueue(draftId, userId);
     if (queue.error) {
       console.error("❌ Could not get user queue", queue.error);
       return failure(queue.error);
     }
-
     const nextRank = (queue.data?.length ?? 0) + 1;
 
     const queueItem: DraftQueue = {
@@ -369,14 +377,14 @@ export class DraftService {
     draftId: string,
     userId: string,
     playerId: string
-  ) {
+  ): Promise<Result<void>> {
     const { error } = await removePlayerFromQueue(draftId, userId, playerId);
 
     if (error) {
-      return { data: null, error: error.message };
+      return failure(error.message);
     }
 
-    return { data: null, error: null };
+    return success(undefined);
   }
 
   static async reorderQueue(

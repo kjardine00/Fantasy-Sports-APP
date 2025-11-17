@@ -1,18 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import PlayerTable from "./PlayerTable";
 import { useDraftablePlayers } from "../../hooks/useDraftablePlayers";
 import { useDraft } from "../../context/DraftContext";
+import { useDraftChannel } from "../../hooks/useDraftChannel";
 import { getCharacterData } from "@/lib/character-data";
 import { makeDraftPickAction, addToQueueAction } from "@/lib/server_actions/draft_actions";
 
 const DraftablePlayers = () => {
-  const { draftablePlayers, realTeams, error, isLoading } = useDraftablePlayers();
+  const { draftablePlayers, error, isLoading, refresh } = useDraftablePlayers();
   const { draft, currentUserId, leagueId } = useDraft();
   const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
 
   const isOnTheClock = draft?.current_user_id === currentUserId;
+
+  // Listen for picks made by other users and refresh the draftable players list
+  const handlePickMade = useCallback(() => {
+    refresh();
+  }, [refresh]);
+
+  useDraftChannel(handlePickMade);
 
   const handlePlayerAction = async (playerId: string) => {
     if (!draft?.id || !leagueId || !playerId) {
@@ -26,6 +34,8 @@ const DraftablePlayers = () => {
       if (isOnTheClock) {
         await makeDraftPickAction(draft.id, playerId);
         console.log("✅ Player picked successfully");
+        // Refresh the draftable players list after a successful pick
+        await refresh();
       } else {
         await addToQueueAction(draft.id, leagueId, playerId)
         console.log("✅ Player queued successfully");
@@ -57,7 +67,7 @@ const DraftablePlayers = () => {
 
       return {
         name: player.name,
-        team: realTeams.find((team) => team.id === player.team_id)?.name || '',
+        team: player.team_name || '', // Use enriched team_name directly
         type: String(characterData.character_class),
         bat: String(characterData.batting_stat_bar),
         pitch: String(characterData.pitching_stat_bar),

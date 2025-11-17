@@ -40,7 +40,11 @@
 [] CountDownTimer shouldn't show zeroed values like hours or days if there is only minutes left. DraftInfoCard and Waiting Room and Teams Page
 [] Draft page are you sure if you want to navigate away from this page before letting you leave the current page
 
-
 11/5/2025
 [] Remove Player from queue PickQueue.tsx
 [] Reorder Queue PickQueue.tsx
+
+
+11/16/2025
+[] Create a way to get all the player data on load so the ux doesnt need to refresh or request so much data from the backend
+[] Loading page while we wait for a realtime subscription to connect so the no actions can be made until that is connected
