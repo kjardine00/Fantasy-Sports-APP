@@ -19,7 +19,7 @@ export async function find(draftId: string): Promise<Result<DraftQueue[]>> {
   return success(data);
 }
 
-export async function add(queue: DraftQueue) : Promise<Result<DraftQueue>> {
+export async function add(queue: DraftQueue): Promise<Result<DraftQueue>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.DRAFT_QUEUES)
@@ -33,7 +33,10 @@ export async function add(queue: DraftQueue) : Promise<Result<DraftQueue>> {
   return success(data);
 }
 
-export async function findByUser(draftId: string, userId: string) : Promise<Result<DraftQueue[]>> {
+export async function findByUser(
+  draftId: string,
+  userId: string
+): Promise<Result<DraftQueue[]>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.DRAFT_QUEUES)
@@ -42,11 +45,11 @@ export async function findByUser(draftId: string, userId: string) : Promise<Resu
     .eq("user_id", userId)
     .order("rank", { ascending: true });
 
-    if (error) {
-      return failure(error.message);
-    }
+  if (error) {
+    return failure(error.message);
+  }
 
-    return success(data);
+  return success(data);
 }
 
 // TODO: Consider consolidating with findByUser using optional include parameter
@@ -97,6 +100,25 @@ export async function removeByPlayer(
   return { error };
 }
 
+export async function removePlayerFromAllQueues(
+  draftId: string,
+  playerId: string
+): Promise<Result<any>> {
+  const supabase = await createClient(); // ensure this returns an authenticated client
+  const { data, error } = await supabase.functions.invoke(
+    "remove-draft-queue",
+    {
+      body: JSON.stringify({ draftId, playerId }),
+    }
+  );
+
+  if (error) {
+    return failure(error.message);
+  }
+
+  return success(data);
+}
+
 export async function updateRank(queueId: string, newRank: number) {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -123,7 +145,10 @@ export async function clearByUser(draftId: string, userId: string) {
   return { error };
 }
 
-export async function removePlayerFromAll(draftId: string, playerId: string) : Promise<Result<void>> {
+export async function removePlayerFromAll(
+  draftId: string,
+  playerId: string
+): Promise<Result<void>> {
   const supabase = await createClient();
 
   const { data, error } = await supabase

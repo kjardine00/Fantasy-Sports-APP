@@ -273,6 +273,7 @@ export async function makeDraftPickAction(draftId: string, playerId: string) {
     throw new Error(error);
   }
 
+
   await DraftService.removePlayerFromAllQueues(draftId, playerId);
   // await DraftService.advancePick(draftId);
 

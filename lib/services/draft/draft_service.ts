@@ -443,6 +443,7 @@ export class DraftService {
         }
       }
     }
+    console.log("🔔 Player removed from all queues", playerId);
 
     return success(undefined);
   }
