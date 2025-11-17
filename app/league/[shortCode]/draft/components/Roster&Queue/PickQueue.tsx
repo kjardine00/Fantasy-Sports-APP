@@ -1,5 +1,6 @@
 import React from "react";
 import { useDraft } from "../../context/DraftContext";
+import { removeFromQueueAction } from "@/lib/server_actions/draft_actions";
 
 const PickQueue = () => {
   const { myQueue } = useDraft();
@@ -41,8 +42,7 @@ const PickQueue = () => {
                 <div className="text-lg">{player.name}</div>
                 <button
                   onClick={() => {
-                    // TODO: Implement remove functionality
-                    console.log("Remove clicked");
+                    removeFromQueueAction(queueItem.draft_id, queueItem.player_id);
                   }}
                   className="btn btn-square rounded-md btn-md hover:bg-error transition-colors"
                   aria-label="Remove"

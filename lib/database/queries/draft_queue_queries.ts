@@ -123,18 +123,18 @@ export async function clearByUser(draftId: string, userId: string) {
   return { error };
 }
 
-export async function removePlayerFromAll(draftId: string, playerId: string) {
+export async function removePlayerFromAll(draftId: string, playerId: string) : Promise<Result<void>> {
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from(TABLES.DRAFT_QUEUES)
     .delete()
     .eq("draft_id", draftId)
     .eq("player_id", playerId);
 
   if (error) {
-    return { error: error.message };
+    return failure(error.message);
   }
 
-  return { success: true, error: null };
+  return success(data);
 }

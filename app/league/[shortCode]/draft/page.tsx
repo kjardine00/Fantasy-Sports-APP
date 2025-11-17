@@ -14,7 +14,6 @@ const DraftPage = () => {
   const { refresh } = useDraftablePlayers();
   
   const handlePickMade = useCallback(() => {
-    console.log("🔔 Pick made");
     refresh();
   }, [refresh]);
 
@@ -29,7 +28,7 @@ const DraftPage = () => {
         <div className="w-full max-w-[1800px] mx-auto px-4 py-8 h-[calc(100vh-250px)]">
           <div className="flex flex-col lg:flex-row gap-6 items-start h-full">
             {/* Left Sidebar Column */}
-            <div className="flex flex-col gap-4 w-full lg:w-80 xl:w-96 flex-shrink-0">
+            <div className="flex flex-col gap-4 w-full lg:w-80 xl:w-96 shrink-0">
               <div className="card bg-base-100 shadow-lg">
                 <div className="card-body">
                   <PickQueue />
@@ -52,7 +51,7 @@ const DraftPage = () => {
             </div>
 
             {/* Right Sidebar Column */}
-            <div className="flex flex-col gap-4 w-full lg:w-80 xl:w-96 flex-shrink-0 h-full">
+            <div className="flex flex-col gap-4 w-full lg:w-80 xl:w-96 shrink-0 h-full">
               <div className="sidebar-container card bg-base-100 shadow-lg flex flex-col h-full">
                 <div className="card-body flex-1 overflow-hidden">
                   <PickHistory />

@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import PlayerTable from "./PlayerTable";
 import { useDraftablePlayers } from "../../hooks/useDraftablePlayers";
 import { useDraft } from "../../context/DraftContext";
-import { useDraftChannel } from "../../hooks/useDraftChannel";
 import { getCharacterData } from "@/lib/character-data";
 import { makeDraftPickAction, addToQueueAction } from "@/lib/server_actions/draft_actions";
 
@@ -14,13 +13,6 @@ const DraftablePlayers = () => {
   const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
 
   const isOnTheClock = draft?.current_user_id === currentUserId;
-
-  // Listen for picks made by other users and refresh the draftable players list
-  const handlePickMade = useCallback(() => {
-    refresh();
-  }, [refresh]);
-
-  useDraftChannel(handlePickMade);
 
   const handlePlayerAction = async (playerId: string) => {
     if (!draft?.id || !leagueId || !playerId) {

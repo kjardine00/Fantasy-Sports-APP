@@ -460,15 +460,17 @@ export class DraftService {
   private static async removePlayerFromAllQueues(
     draftId: string,
     playerId: string
-  ) {
-    const { success, error } = await removePlayerFromAllQueues(
+  ) : Promise<Result<void>> {
+    const result = await removePlayerFromAllQueues(
       draftId,
       playerId
     );
-    if (error) {
-      return { success: false, error: error };
+    if (result.error) {
+      console.error("❌ Error removing player from all queues", result.error);
+      return failure(result.error);
     }
 
-    return { success: true, error: null };
+    console.log("✅ Player removed from all queues", result.data);
+    return success(result.data);
   }
 }
