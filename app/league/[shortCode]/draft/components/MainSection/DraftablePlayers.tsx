@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback } from "react";
 import PlayerTable from "./PlayerTable";
 import { useDraftablePlayers } from "../../hooks/useDraftablePlayers";
 import { useDraft } from "../../context/DraftContext";
@@ -15,6 +15,10 @@ const DraftablePlayers = () => {
   const { draftablePlayers, error, isLoading, refresh } = useDraftablePlayers();
   const { draft, currentUserId, leagueId } = useDraft();
   const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
+  
+  // Filter state
+  const [teamFilter, setTeamFilter] = useState<string>("");
+  const [typeFilter, setTypeFilter] = useState<string>("");
 
   const isOnTheClock = draft?.current_user_id === currentUserId;
 
@@ -37,7 +41,6 @@ const DraftablePlayers = () => {
       if (isOnTheClock) {
         await makeDraftPickAction(draft.id, playerId);
         console.log("✅ Player picked successfully");
-        // Refresh the draftable players list after a successful pick
         await refresh();
       } else {
         await addToQueueAction(draft.id, leagueId, playerId);
@@ -50,17 +53,72 @@ const DraftablePlayers = () => {
     }
   };
 
-  // Loading/Error states
+  // Loading/Error states - only show loading when we have no data yet
   if (error) {
     return <div className="text-error">Error: {error}</div>;
   }
 
-  if (isLoading || !draftablePlayers) {
+  // Only show loading spinner on initial load, not during refresh
+  if (isLoading && draftablePlayers.length === 0) {
     return <div>Loading players...</div>;
   }
 
-  // Just calculate it directly - React is fast enough for this
-  const playerRows = (draftablePlayers || [])
+  // Get unique teams and types for filter dropdowns
+  const uniqueTeams = Array.from(
+    new Set(
+      draftablePlayers
+        .map((p) => p.team_name)
+        .filter((name): name is string => Boolean(name))
+    )
+  ).sort();
+
+  const uniqueTypes = Array.from(
+    new Set(
+      draftablePlayers
+        .map((p) => {
+          const characterData = getCharacterData(p.name);
+          return characterData?.character_class;
+        })
+        .filter((type): type is 0 | 1 | 2 | 3 => type !== undefined)
+        .map((type) => {
+          const typeMap: Record<number, string> = {
+            0: "Balance",
+            1: "Technique",
+            2: "Speed",
+            3: "Power",
+          };
+          return typeMap[type] || "Unknown";
+        })
+    )
+  ).sort();
+
+  // Filter and map players
+  const playerRows = draftablePlayers
+    .filter((player) => {
+      // Team filter
+      if (teamFilter && player.team_name !== teamFilter) {
+        return false;
+      }
+      
+      // Type filter
+      if (typeFilter) {
+        const characterData = getCharacterData(player.name);
+        const typeMap: Record<number, string> = {
+          0: "Balance",
+          1: "Technique",
+          2: "Speed",
+          3: "Power",
+        };
+        const playerType = characterData?.character_class !== undefined
+          ? typeMap[characterData.character_class] || "Unknown"
+          : "Unknown";
+        if (playerType !== typeFilter) {
+          return false;
+        }
+      }
+      
+      return true;
+    })
     .map((player) => {
       const characterData = getCharacterData(player.name);
       if (!characterData || !player.id) {
@@ -70,6 +128,7 @@ const DraftablePlayers = () => {
       const isPicking = pickingPlayerId === player.id;
 
       return {
+        id: player.id, // Add id for stable keys
         name: player.name,
         team: player.team_name || '',
         type: String(characterData.character_class),
@@ -91,16 +150,16 @@ const DraftablePlayers = () => {
 
   return (
     <div>
-      {/* 
-        League Management
-        Pause/Resume Draft
-        Allow managers that have disconnected to remain off autopick until the time allowed for their pick has expired
-        Configure the amount of time to make a pick
-        Make draft picks for other players
-         */}
-
       <div>
-        <PlayerTable playerRows={playerRows} />
+        <PlayerTable 
+          playerRows={playerRows}
+          uniqueTeams={uniqueTeams}
+          uniqueTypes={uniqueTypes}
+          teamFilter={teamFilter}
+          typeFilter={typeFilter}
+          onTeamFilterChange={setTeamFilter}
+          onTypeFilterChange={setTypeFilter}
+        />
       </div>
     </div>
   );

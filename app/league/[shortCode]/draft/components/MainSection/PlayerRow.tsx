@@ -4,6 +4,7 @@ import React from "react";
 import { getPlayerIcon } from "@/lib/assets";
 
 interface PlayerRowProps {
+  id: string;
   name: string;
   team: string;
   type: string;
@@ -18,6 +19,7 @@ interface PlayerRowProps {
 }
 
 const PlayerRow = ({
+  id,
   name,
   team,
   type,

@@ -1,7 +1,8 @@
-import React, { useMemo } from "react";
+import React from "react";
 import PlayerRow from "./PlayerRow";
 
 type PlayerRowProps = {
+  id: string;
   name: string;
   team: string;
   type: string;
@@ -15,32 +16,56 @@ type PlayerRowProps = {
   isPicking?: boolean;
 };
 
-const PlayerTable = ({ playerRows }: { playerRows: PlayerRowProps[] }) => {
+type PlayerTableProps = {
+  playerRows: PlayerRowProps[];
+  uniqueTeams: string[];
+  uniqueTypes: string[];
+  teamFilter: string;
+  typeFilter: string;
+  onTeamFilterChange: (value: string) => void;
+  onTypeFilterChange: (value: string) => void;
+};
 
-  const memoizedRows = useMemo(() => playerRows, [playerRows]);
-
+const PlayerTable = ({ 
+  playerRows,
+  uniqueTeams,
+  uniqueTypes,
+  teamFilter,
+  typeFilter,
+  onTeamFilterChange,
+  onTypeFilterChange,
+}: PlayerTableProps) => {
   return (
     <div>
-      <div className="sort-options flex flex-row gap-2">
-        <select defaultValue="Sort by Team" className="select">
-          <option disabled={true}>Sort by Team</option>
-          <option>Wishlist Curiousity BC</option>
-          <option>Andy's Fandys</option>
-          <option>None</option>
+      <div className="sort-options flex flex-row gap-2 mb-4">
+        <select 
+          value={teamFilter} 
+          onChange={(e) => onTeamFilterChange(e.target.value)}
+          className="select select-bordered"
+        >
+          <option value="">All Teams</option>
+          {uniqueTeams.map((team) => (
+            <option key={team} value={team}>
+              {team}
+            </option>
+          ))}
         </select>
 
-        <select defaultValue="Sort by Type" className="select">
-          <option disabled={true}>Sort by Type</option>
-          <option>Balance</option>
-          <option>Technique</option>
-          <option>Speed</option>
-          <option>Power</option>
-          <option>None</option>
+        <select 
+          value={typeFilter} 
+          onChange={(e) => onTypeFilterChange(e.target.value)}
+          className="select select-bordered"
+        >
+          <option value="">All Types</option>
+          {uniqueTypes.map((type) => (
+            <option key={type} value={type}>
+              {type}
+            </option>
+          ))}
         </select>
       </div>
 
       <table className="table">
-        {/* head */}
         <thead>
           <tr>
             <th>Player</th>
@@ -54,8 +79,8 @@ const PlayerTable = ({ playerRows }: { playerRows: PlayerRowProps[] }) => {
           </tr>
         </thead>
         <tbody>
-          {memoizedRows.map((player, index) => (
-            <PlayerRow key={index} {...player} />
+          {playerRows.map((player) => (
+            <PlayerRow key={player.id} {...player} />
           ))}
         </tbody>
       </table>
