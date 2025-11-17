@@ -402,52 +402,6 @@ export class DraftService {
     return success(undefined);
   }
 
-  static async removePlayerFromAllQueues(
-    draftId: string,
-    playerId: string
-  ) : Promise<Result<void>> {
-    // Get all queues to find which users have this player
-    const { data: allQueues, error: queueError } = await findDraftQueue(draftId);
-    if (queueError || !allQueues) {
-      console.error("❌ Could not get queues", queueError || "Queues not found");
-      return failure(queueError || "Queues not found");
-    }
-
-    // Find all queue items with this player and group by user
-    const affectedItems = allQueues.filter((item) => item.player_id === playerId);
-    const affectedUserIds = [...new Set(affectedItems.map((item) => item.user_id))];
-
-    // For each affected user, delete and renumber
-    for (const userId of affectedUserIds) {
-      const targetItem = affectedItems.find((item) => item.user_id === userId);
-      if (!targetItem) continue;
-
-      const targetRank = targetItem.rank;
-
-      // Delete the player from this user's queue
-      const { error } = await removePlayerFromQueue(draftId, userId, playerId);
-      if (error) {
-        console.error(`❌ Error removing player from queue for user ${userId}`, error);
-        continue;
-      }
-
-      // Get updated queue after deletion and renumber items with rank > deleted rank
-      const { data: userQueue } = await getUserQueue(draftId, userId);
-      if (userQueue) {
-        const itemsToRenumber = userQueue
-          .filter((item) => item.id && item.rank > targetRank)
-          .sort((a, b) => a.rank - b.rank);
-
-        for (const item of itemsToRenumber) {
-          await updateQueueRank(item.id!, item.rank - 1);
-        }
-      }
-    }
-    console.log("🔔 Player removed from all queues", playerId);
-
-    return success(undefined);
-  }
-
   static async reorderQueue(
     draftId: string,
     userId: string,

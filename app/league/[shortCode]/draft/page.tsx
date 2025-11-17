@@ -8,14 +8,14 @@ import Roster from "./components/Roster&Queue/Roster";
 import DraftablePlayers from "./components/MainSection/DraftablePlayers";
 import PickHistory from "./components/PickHistory/PickHistory";
 import { useDraftChannel } from "./hooks/useDraftChannel";
-import { useDraftablePlayers } from "./hooks/useDraftablePlayers";
+import { useDraft } from "./context/DraftContext";
 
 const DraftPage = () => {
-  const { refresh } = useDraftablePlayers();
+  const { refreshDraft } = useDraft();
   
   const handlePickMade = useCallback(() => {
-    refresh();
-  }, [refresh]);
+    refreshDraft();
+  }, [refreshDraft]);
 
   useDraftChannel(handlePickMade);
 

@@ -5,7 +5,7 @@ import { createClient } from "@/lib/database/client";
 import { useDraft } from "../context/DraftContext";
 
 export function useDraftChannel(onPickMade?: () => void) {
-    const { draft, currentUserId, refreshMyRoster, refreshMyQueue } = useDraft();
+    const { draft, refreshMyRoster, refreshMyQueue } = useDraft();
     const draftId = draft?.id;
 
     const onPickMadeRef = useRef(onPickMade);
@@ -46,12 +46,12 @@ export function useDraftChannel(onPickMade?: () => void) {
 
         channelDraftPicks.subscribe((status) => {
             if (status === 'SUBSCRIBED') console.log('✅ subscribed to picks broadcasts');
-            if (status === 'CHANNEL_ERROR') console.log('⚠️ failed to subscribe to picks broadcasts', status, draftId, currentUserId);
+            if (status === 'CHANNEL_ERROR') console.log('⚠️ failed to subscribe to picks broadcasts', status);
         });
 
         channelDraftQueues.subscribe((status) => {
             if (status === 'SUBSCRIBED') console.log('✅ subscribed to queues broadcasts');
-            if (status === 'CHANNEL_ERROR') console.log('⚠️ failed to subscribe to queues broadcasts', status, draftId, currentUserId);
+            if (status === 'CHANNEL_ERROR') console.log('⚠️ failed to subscribe to queues broadcasts', status);
         });
 
         return () => {

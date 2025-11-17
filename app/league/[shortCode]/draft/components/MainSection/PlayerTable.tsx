@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import PlayerRow from "./PlayerRow";
 
 type PlayerRowProps = {
@@ -16,6 +16,9 @@ type PlayerRowProps = {
 };
 
 const PlayerTable = ({ playerRows }: { playerRows: PlayerRowProps[] }) => {
+
+  const memoizedRows = useMemo(() => playerRows, [playerRows]);
+
   return (
     <div>
       <div className="sort-options flex flex-row gap-2">
@@ -51,7 +54,7 @@ const PlayerTable = ({ playerRows }: { playerRows: PlayerRowProps[] }) => {
           </tr>
         </thead>
         <tbody>
-          {playerRows.map((player, index) => (
+          {memoizedRows.map((player, index) => (
             <PlayerRow key={index} {...player} />
           ))}
         </tbody>
@@ -60,4 +63,4 @@ const PlayerTable = ({ playerRows }: { playerRows: PlayerRowProps[] }) => {
   );
 };
 
-export default PlayerTable;
+export default React.memo(PlayerTable);

@@ -85,4 +85,4 @@ const PlayerRow = ({
   );
 };
 
-export default PlayerRow;
+export default React.memo(PlayerRow);

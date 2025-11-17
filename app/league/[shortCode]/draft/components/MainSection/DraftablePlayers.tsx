@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import PlayerTable from "./PlayerTable";
 import { useDraftablePlayers } from "../../hooks/useDraftablePlayers";
 import { useDraft } from "../../context/DraftContext";
+import { useDraftChannel } from "../../hooks/useDraftChannel";
 import { getCharacterData } from "@/lib/character-data";
-import { makeDraftPickAction, addToQueueAction } from "@/lib/server_actions/draft_actions";
+import {
+  makeDraftPickAction,
+  addToQueueAction,
+} from "@/lib/server_actions/draft_actions";
 
 const DraftablePlayers = () => {
   const { draftablePlayers, error, isLoading, refresh } = useDraftablePlayers();
@@ -13,6 +17,13 @@ const DraftablePlayers = () => {
   const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
 
   const isOnTheClock = draft?.current_user_id === currentUserId;
+
+  // Set up the broadcast listener to refresh when other users make picks
+  const handlePickMade = useCallback(() => {
+    refresh();
+  }, [refresh]);
+  
+  useDraftChannel(handlePickMade);
 
   const handlePlayerAction = async (playerId: string) => {
     if (!draft?.id || !leagueId || !playerId) {
@@ -29,7 +40,7 @@ const DraftablePlayers = () => {
         // Refresh the draftable players list after a successful pick
         await refresh();
       } else {
-        await addToQueueAction(draft.id, leagueId, playerId)
+        await addToQueueAction(draft.id, leagueId, playerId);
         console.log("✅ Player queued successfully");
       }
     } catch (err) {
@@ -37,7 +48,7 @@ const DraftablePlayers = () => {
     } finally {
       setPickingPlayerId(null);
     }
-  }
+  };
 
   // Loading/Error states
   if (error) {
@@ -48,6 +59,7 @@ const DraftablePlayers = () => {
     return <div>Loading players...</div>;
   }
 
+  // Just calculate it directly - React is fast enough for this
   const playerRows = (draftablePlayers || [])
     .map((player) => {
       const characterData = getCharacterData(player.name);
@@ -59,7 +71,7 @@ const DraftablePlayers = () => {
 
       return {
         name: player.name,
-        team: player.team_name || '', // Use enriched team_name directly
+        team: player.team_name || '',
         type: String(characterData.character_class),
         bat: String(characterData.batting_stat_bar),
         pitch: String(characterData.pitching_stat_bar),
