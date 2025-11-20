@@ -93,7 +93,6 @@ export interface DraftPick {
   player_id: string;
   round: number;
   pick_number: number;
-  pick_order: number;
   created_at?: string;
 }
 

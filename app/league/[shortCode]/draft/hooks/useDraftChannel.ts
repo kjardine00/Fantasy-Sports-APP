@@ -24,7 +24,7 @@ export function useDraftChannel(onPickMade?: () => void) {
         const channelDraftQueues = supabase.channel(`draft:${draftId}:queues`, {
             config: { private: true }
         });
-
+ 
         channelDraftPicks.on(
             'broadcast',
             { event: '*' },

@@ -262,6 +262,7 @@ export async function makeDraftPickAction(draftId: string, playerId: string) {
     throw new Error("User not logged in");
   }
 
+  console.warn("Making draft pick for user:", user.id, "draft:", draftId, "player:", playerId);
   const { data, error } = await DraftService.makePick(
     draftId,
     user.id,
@@ -273,7 +274,8 @@ export async function makeDraftPickAction(draftId: string, playerId: string) {
     throw new Error(error);
   }
 
-  // await DraftService.advancePick(draftId);
+  // DB triggers will remove the player from all queues
+  // DB triggers will advance the pick
 
   return data;
 }

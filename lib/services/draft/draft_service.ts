@@ -217,6 +217,7 @@ export class DraftService {
     return { data, error: null };
   }
 
+
   // ==========================================
   // DRAFT PICK LOGIC
   // ==========================================
@@ -267,14 +268,6 @@ export class DraftService {
       return failure("Player already drafted");
     }
 
-    const { data: teamCount } = await countTeams(draft.league_id);
-    if (!teamCount) {
-      console.error("❌ Could not determine team count");
-      return failure("Could not determine team count");
-    }
-
-    const pickOrder = ((draft.current_round - 1) % teamCount) + 1;
-
     const pick: DraftPick = {
       draft_id: draftId,
       league_id: draft.league_id,
@@ -282,7 +275,6 @@ export class DraftService {
       player_id: playerId,
       round: draft.current_round,
       pick_number: draft.current_pick,
-      pick_order: pickOrder,
     };
 
     const result = await createDraftPick(pick);
@@ -439,38 +431,7 @@ export class DraftService {
     return null;
   }
 
-  private static async advancePick(draft: Draft, teamCount: number) {
-    const nextPickNumber = draft.current_pick + 1;
-    const totalPicks = draft.total_rounds * teamCount;
-
-    if (nextPickNumber > totalPicks) {
-      await endDraftQuery(draft.id!);
-      return;
-    }
-
-    const nextRound = Math.ceil(nextPickNumber / teamCount);
-    const nextUserId = await this.getPickingUserByPickNumber(
-      draft.league_id,
-      nextPickNumber,
-      draft.draft_order_type
-    );
-
-    if (!nextUserId) {
-      console.error("❌ Could not determine next user");
-      return;
-    }
-
-    const nextDeadline = new Date(
-      Date.now() + draft.pick_time_limit_seconds * 1000
-    ).toISOString();
-
-    await updateDraftQuery(draft.id!, {
-      current_pick: nextPickNumber,
-      current_round: nextRound,
-      current_user_id: nextUserId,
-      pick_deadline: nextDeadline,
-    });
-  }
+  
 
 
 }

@@ -48,3 +48,7 @@
 11/16/2025
 [] Create a way to get all the player data on load so the ux doesnt need to refresh or request so much data from the backend
 [] Loading page while we wait for a realtime subscription to connect so the no actions can be made until that is connected
+
+
+11/19/2023
+[] Drop the pick_order column in draft_picks
