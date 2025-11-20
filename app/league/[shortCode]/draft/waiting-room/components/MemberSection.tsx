@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import ActiveMemberIndicator from "../ActiveMemberIndicator";
-import { WaitingRoomMember } from "../hooks/useWaitingRoomMembers";
+import { WaitingRoomMember } from "../hooks/useWaitingRoomChannel";
 
 interface MemberSectionProps {
   members: WaitingRoomMember[];

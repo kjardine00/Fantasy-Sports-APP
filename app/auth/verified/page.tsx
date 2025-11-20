@@ -2,28 +2,27 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useEmailConfirmation } from "@/app/components/Auth/EmailConfirmationContext";
 
 export default function VerifiedPage() {
   const router = useRouter();
-  const { closeModal } = useEmailConfirmation();
 
   useEffect(() => {
-    closeModal();
+    // Clear sessionStorage items (this effectively "closes" the modal state)
+    if (typeof window !== "undefined") {
+      let destination = "/";
 
-    let destination = "/";
-
-    const storedDestination = sessionStorage.getItem("redirectAfterConfirm");
-    if (storedDestination) {
-      destination = storedDestination;
+      const storedDestination = sessionStorage.getItem("redirectAfterConfirm");
+      if (storedDestination) {
+        destination = storedDestination;
+      }
 
       sessionStorage.removeItem("redirectAfterConfirm");
       sessionStorage.removeItem("userPendingEmail");
       sessionStorage.removeItem("pendingInviteToken");
-    }
 
-    router.push(destination);
-  }, [router, closeModal]);
+      router.push(destination);
+    }
+  }, [router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center">

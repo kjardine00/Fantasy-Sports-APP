@@ -11,9 +11,9 @@ export const dynamic = 'force-dynamic';
 
 interface LeagueLayoutProps {
   children: React.ReactNode;
-  params: {
+  params: Promise<{
     shortCode: string;
-  };
+  }>;
 }
 
 export default async function LeagueLayout({

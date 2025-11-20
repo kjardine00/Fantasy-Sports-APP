@@ -15,7 +15,6 @@ export const LeagueCard = ({ league }: { league: League }) => {
                 <h2 className="card-title">{league.name}</h2>
                 <p>{league.settings?.numberOfTeams} teams</p>
                 <p>{league.settings?.useChemistry ? 'Chemistry' : 'No Chemistry'}</p>
-                <p>{league.settings?.duplicatePlayers ? 'Duplicate Players' : 'No Duplicate Players'}</p>
                 <p>{league.created_at ? new Date(league.created_at).toLocaleDateString() : 'Unknown'}
                     <p>{league.draft_completed ? 'Draft Completed' : 'Draft Not Completed'}</p>
 

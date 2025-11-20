@@ -33,9 +33,9 @@ export async function sendLeagueInviteAction(formData: FormData) {
 
   const sentInvite = await InviteService.createAndSendInvite(invite);
   if (sentInvite.error) {
-    throw new Error(sentInvite.error);
+    return { error: sentInvite.error, data: null };
   }
-  return sentInvite.data;
+  return { error: null, data: sentInvite.data };
 }
 
 export async function fetchInviteLinkAction(leagueId: string): Promise<String> {

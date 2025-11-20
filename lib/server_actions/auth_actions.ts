@@ -83,9 +83,7 @@ export async function signup(prevState: any, formData: FormData) {
   );
 
   if (profileError) {
-    const errorMessage =
-      typeof profileError === "string" ? profileError : profileError.message;
-    return { error: `Profile creation failed: ${errorMessage}` };
+    return { error: `Profile creation failed: ${profileError}` };
   }
   console.log("=== SIGNUP COMPLETED SUCCESSFULLY ===");
   revalidatePath("/", "layout");
@@ -107,4 +105,22 @@ export async function verifyAuth() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   return { authenticated: !!user, userId: user?.id}
+}
+
+export async function resendConfirmationEmail(email: string) {
+  const supabase = await createClient();
+  
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: email,
+    options: {
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"}/auth/confirm`,
+    },
+  });
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
+
+  return { success: true };
 }

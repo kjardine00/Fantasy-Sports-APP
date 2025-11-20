@@ -9,7 +9,7 @@ const PlayersPage = async () => {
     console.error(error);
     return (
       <div className="alert alert-error">
-        <span>Error loading players: {error.message}</span>
+        <span>Error loading players: {error}</span>
       </div>
     );
   }

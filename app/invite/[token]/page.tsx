@@ -3,9 +3,9 @@ import TokenValidator from "../components/TokenValidator";
 import AuthRedirect from "../components/AuthRedirect";
 
 interface InvitePageProps {
-  params: {
+  params: Promise<{
     token: string;
-  };
+  }>;
 }
 
 export default async function InvitePage({ params }: InvitePageProps) {
