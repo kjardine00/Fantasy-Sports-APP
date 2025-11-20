@@ -58,6 +58,28 @@ export async function findAllByUserId(userId: string) : Promise<Result<League[]>
     return success((data ?? []).map((item: any) => item.leagues));
 }
 
+/**
+ * Finds all league memberships by a user's ID, including the league data.
+ * Returns an array of objects with league_id and leagues properties.
+ * @param userId - The ID of the user to find leagues for.
+ */
+export async function findByUserId(userId: string): Promise<Result<Array<{ league_id: string; leagues: League[] }>>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+        .from(TABLES.LEAGUES_MEMBERS)
+        .select("league_id, leagues (*)")
+        .eq("user_id", userId);
+        
+    if (error) {
+        return failure(error.message);
+    }
+    // Ensure data is always an array, even if Supabase returns null
+    return success((data ?? []).map((item: any) => ({
+        league_id: item.league_id,
+        leagues: Array.isArray(item.leagues) ? item.leagues : [item.leagues].filter(Boolean)
+    })));
+}
+
 // ============== CREATE ==============
 /**
  * Creates a new league in the database.
