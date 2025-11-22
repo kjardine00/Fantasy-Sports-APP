@@ -50,5 +50,8 @@
 [] Loading page while we wait for a realtime subscription to connect so the no actions can be made until that is connected
 
 
-11/19/2023
+11/19/2025
 [] Drop the pick_order column in draft_picks
+
+11/21/2025
+[] Change the RLS and the Realtime Subscription events from '*' to a specific type 'INSERT" etc.
