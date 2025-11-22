@@ -22,11 +22,11 @@ const UpcomingPicks: React.FC<UpcomingPickProps> = ({ upcomingTeams }) => {
         currentRound = team.round;
         elements.push(
           <div
-            className={`card bg-base-300 transition-colors rounded-lg p-3 w-[90px] h-[115px] flex flex-col items-center justify-between gap-1 flex-shrink-0`}
+            className={`card bg-base-300 transition-all duration-300 rounded-lg p-3 w-[90px] h-[115px] flex flex-col items-center justify-between gap-1 flex-shrink-0 animate-in fade-in slide-in-from-left-2`}
             key={`round-${team.round}`}
           >
             <p className="text-md font-medium text-base-content/70">Round</p>
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
               <p className="text-3xl font-bold">{team.round}</p>
             </div>
             <div className="text-xs font-medium text-center leading-tight truncate w-full">
@@ -39,13 +39,14 @@ const UpcomingPicks: React.FC<UpcomingPickProps> = ({ upcomingTeams }) => {
       // Add the team pick
       elements.push(
         <div
-          className={`${index === 0 ? 'bg-accent hover:bg-accent/80' : 'bg-base-100 hover:bg-base-200'} card  transition-colors rounded-lg p-3 w-[115px] h-[115px] flex flex-col items-center justify-between gap-1 flex-shrink-0`}
+          className={`${index === 0 ? 'bg-accent hover:bg-accent/80' : 'bg-base-100 hover:bg-base-200'} card transition-all duration-300 rounded-lg p-3 w-[115px] h-[115px] flex flex-col items-center justify-between gap-1 flex-shrink-0 animate-in fade-in slide-in-from-left-2`}
           key={`pick-${team.pickNumber}`}
+          style={{ animationDelay: `${index * 50}ms` }} // Stagger animations
         >
           <div className="text-xs font-bold text-primary">
             PICK {team.pickNumber}
           </div>
-          <div className="flex-shrink-0 relative">
+          <div className="shrink-0 relative">
             <img
               src={team.teamIcon}
               alt={team.teamName}

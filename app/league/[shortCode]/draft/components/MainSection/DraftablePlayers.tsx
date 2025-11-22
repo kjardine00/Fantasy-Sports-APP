@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import PlayerTable from "./PlayerTable";
 import { useDraftablePlayers } from "../../hooks/useDraftablePlayers";
 import { useDraft } from "../../context/DraftContext";
-import { useDraftChannel } from "../../hooks/useDraftChannel";
 import { getCharacterData } from "@/lib/character-data";
 import {
   makeDraftPickAction,
@@ -22,12 +21,12 @@ const DraftablePlayers = () => {
 
   const isOnTheClock = draft?.current_user_id === currentUserId;
 
-  // Set up the broadcast listener to refresh when other users make picks
-  const handlePickMade = useCallback(() => {
-    refresh();
-  }, [refresh]);
-  
-  useDraftChannel(handlePickMade);
+  // Refresh draftable players when draft state changes (e.g., when picks are made)
+  useEffect(() => {
+    if (draft?.id) {
+      refresh();
+    }
+  }, [draft?.current_pick, draft?.id, refresh]);
 
   const handlePlayerAction = async (playerId: string) => {
     if (!draft?.id || !leagueId || !playerId) {

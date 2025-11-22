@@ -270,7 +270,7 @@ export async function makeDraftPickAction(draftId: string, playerId: string) {
   );
 
   if (error) {
-    console.error("❌ Error making draft pick:", error);
+    // console.error("❌ Error making draft pick:", error);
     throw new Error(error);
   }
 
@@ -281,7 +281,7 @@ export async function makeDraftPickAction(draftId: string, playerId: string) {
 }
 
 /**
- * Auto-pick for current user (from queue or best available)
+ * NOT IMPLEMENTED: Auto-pick for current user (from queue or best available)
  */
 export async function autoDraftPickAction(draftId: string) {
   const supabase = await createClient();
@@ -303,43 +303,10 @@ export async function autoDraftPickAction(draftId: string) {
 }
 
 /**
- * End a draft
+ * NOT IMPLEMENTED: End a draft
  */
 export async function endDraftAction(draftId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { data: null, error: "You must be logged in" };
-  }
-
-  // Verify user is commissioner
-  const { data: draft } = await supabase
-    .from("drafts")
-    .select("league_id, leagues!inner(owner_id)")
-    .eq("id", draftId)
-    .single();
-
-  if (!draft) {
-    return { data: null, error: "Draft not found" };
-  }
-
-  const leagueOwnerId = (draft.leagues as any).owner_id;
-
-  if (leagueOwnerId !== user.id) {
-    return { data: null, error: "Only the league owner can end the draft" };
-  }
-
-  const { data, error } = await DraftService.endDraft(draftId);
-
-  if (error) {
-    return { data: null, error };
-  }
-
-  revalidatePath(`/draft`);
-  return { data, error: null };
+  const notImplemented = "NOT IMPLEMENTED: End a draft";
 }
 
 // ==========================================
@@ -399,7 +366,7 @@ export async function removeFromQueueAction(draftId: string, playerId: string) {
 }
 
 /**
- * Reorder queue item
+ * NOT IMPLEMENTED: Reorder queue item
  */
 export async function reorderQueueAction(
   draftId: string,

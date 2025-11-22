@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
+import { useRouter } from "next/navigation";
 import Banner from "./components/Banner";
 import DraftOrder from "./components/DraftOrder/DraftOrder";
 import PickQueue from "./components/Roster&Queue/PickQueue";
@@ -9,15 +10,27 @@ import DraftablePlayers from "./components/MainSection/DraftablePlayers";
 import PickHistory from "./components/PickHistory/PickHistory";
 import { useDraftChannel } from "./hooks/useDraftChannel";
 import { useDraft } from "./context/DraftContext";
+import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
 
 const DraftPage = () => {
-  const { refreshDraft } = useDraft();
+  const router = useRouter();
+  const { draft, refreshDraft } = useDraft();
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+
   
   const handlePickMade = useCallback(() => {
     refreshDraft();
   }, [refreshDraft]);
 
-  useDraftChannel(handlePickMade);
+  const handleDraftEnd = useCallback(() => {
+    setShowCompletionModal(true);
+  }, [])
+
+  // const handleGoToRoster = useCallback(() => {
+  //   router.push(`/league/${leagueShortCode}/rosters`);
+  // }, [router, leagueShortCode])
+
+  useDraftChannel(handlePickMade, handleDraftEnd);
 
   return (
     <div>
@@ -61,6 +74,19 @@ const DraftPage = () => {
           </div>
         </div>
       </div>
+
+      <ConfirmationModal
+        isOpen={showCompletionModal}
+        onClose={() => {}}
+        onConfirm={() => {}}
+        title="Draft Complete! 🎉"
+        description="All picks have been made. Your roster is ready!"
+        confirmText="View Roster"
+        cancelText="Stay Here"
+        variant="primary"
+        showIcon={true}
+        isDismissible={false}
+      />
     </div>
   );
 };
