@@ -27,7 +27,7 @@ const DraftCard: React.FC<DraftCardProps> = ({
           <p className="text-sm text-base-content/70">*Draft order is randomized 1 hour before the draft begins</p>
         </div>
 
-        <div className="draft-countdown flex-shrink-0">
+        <div className="draft-countdown shrink-0">
           <CountdownTimer targetDate={draftDate} />
         </div>
 

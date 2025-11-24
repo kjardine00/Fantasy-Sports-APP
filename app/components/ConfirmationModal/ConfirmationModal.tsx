@@ -149,13 +149,15 @@ const ConfirmationModal = ({
 
             {/* Action Buttons */}
             <div className="flex justify-center gap-3 mt-4">
-              <button
-                className="btn btn-outline rounded-full"
-                onClick={onClose}
-                disabled={isDisabled}
-              >
-                {cancelText}
-              </button>
+              {cancelText && (
+                <button
+                  className="btn btn-outline rounded-full"
+                  onClick={onClose}
+                  disabled={isDisabled}
+                >
+                  {cancelText}
+                </button>
+              )}
               <button
                 className={`btn ${getVariantClasses()} rounded-full`}
                 onClick={handleConfirm}

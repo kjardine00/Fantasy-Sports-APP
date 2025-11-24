@@ -10,7 +10,7 @@ const LeaguePage = () => {
   const { league } = useLeague();
 
   return (
-    <div className="league-page min-h-screen bg-gradient-to-br from-base-200 to-base-300">
+    <div className="league-page min-h-screen bg-linear-to-br from-base-200 to-base-300">
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col lg:flex-row gap-6 justify-center items-start">
           {/* Left Sidebar Column */}
@@ -21,7 +21,7 @@ const LeaguePage = () => {
             <div className="card w-full lg:w-80 bg-base-100 shadow-lg">
               <div className="card-body">
                 <div className="flex items-center gap-3 mb-1">
-                  <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
+                  <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
                   <h2 className="card-title text-lg font-semibold">Quick Links</h2>
                 </div>
                 <div className="divider"></div>
@@ -40,7 +40,7 @@ const LeaguePage = () => {
             <div className="card w-full lg:w-200 bg-base-100 shadow-lg">
               <div className="card-body">
                 <div className="flex items-center gap-3 mb-1">
-                  <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
+                  <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
                   <h2 className="card-title text-lg font-semibold">Recent Activity</h2>
                 </div>
                 <div className="divider"></div>
@@ -56,7 +56,7 @@ const LeaguePage = () => {
             <div className="sidebar-container card w-full lg:w-80 bg-base-100 shadow-lg">
               <div className="card-body">
                 <div className="flex items-center gap-3 mb-1">
-                  <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
+                  <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
                   <h2 className="card-title text-lg font-semibold">League Info</h2>
                 </div>
                 <div className="divider"></div>
