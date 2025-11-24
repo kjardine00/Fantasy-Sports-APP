@@ -26,9 +26,7 @@ export const getCurrentUser = cache(async (): Promise<UserContextType> => {
     };
   }
 
-  const { data: profile, error: profileError } = await findByAuthId(
-    user.id
-  );
+  const { data: profile, error: profileError } = await findByAuthId(user.id);
 
   if (profileError || !profile) {
     return {
@@ -45,24 +43,12 @@ export const getCurrentUser = cache(async (): Promise<UserContextType> => {
   };
 });
 
-// Helper functions
-
 export async function requireAuth() {
-    const { user, profile, isAuthenticated } = await getCurrentUser();
+  const { user, profile, isAuthenticated } = await getCurrentUser();
 
-    if (!isAuthenticated || !user) {
-        throw new Error("Authentication required");
-    }
+  if (!isAuthenticated || !user) {
+    throw new Error("Authentication required");
+  }
 
-    return { user, profile };
-}
-
-export async function getAuthUser() { 
-    const {user} = await getCurrentUser();
-    return user;
-}
-
-export async function getAuthProfile() { 
-    const {profile} = await getCurrentUser();
-    return profile;
+  return { user, profile };
 }

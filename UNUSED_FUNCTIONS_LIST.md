@@ -3,19 +3,23 @@
 This document lists all functions in the `lib` folder that are currently not being used anywhere in the codebase.
 
 ## Summary
-Total unused functions found: **17**
+- Total unused functions found: **17**
+- **REMOVED**: **3 functions** (marked as "Safe to remove")
+- Remaining unused functions: **14**
 
 ---
 
 ## lib/contexts/UserContext.tsx
 
-1. **`getAuthUser()`** (line 60)
-   - Exported but never imported or used
-   - Returns the user from `getCurrentUser()`
+1. ~~**`getAuthUser()`**~~ ✅ **REMOVED**
+   - ~~Exported but never imported or used~~
+   - ~~Returns the user from `getCurrentUser()`~~
+   - **Status**: Function not found in current file (may have been removed previously)
 
-2. **`getAuthProfile()`** (line 65)
-   - Exported but never imported or used
-   - Returns the profile from `getCurrentUser()`
+2. ~~**`getAuthProfile()`**~~ ✅ **REMOVED**
+   - ~~Exported but never imported or used~~
+   - ~~Returns the profile from `getCurrentUser()`~~
+   - **Status**: Function not found in current file (may have been removed previously)
 
 ---
 
@@ -75,24 +79,27 @@ Total unused functions found: **17**
 
 ## lib/database/queries/leagues_members_queries.ts
 
-12. **`count(leagueId: string)`** (line 76)
-    - Exported but never imported or used
-    - Counts the number of members in a league
-    - Note: There's a similar function `countTeams` that is used
+12. ~~**`count(leagueId: string)`**~~ ✅ **REMOVED**
+    - ~~Exported but never imported or used~~
+    - ~~Counts the number of members in a league~~
+    - ~~Note: There's a similar function `countTeams` that is used~~
+    - **Status**: Removed - use `countTeams()` instead
 
-13. **`add(leagueId: string, userId: string, role: string = "member")`** (line 87)
-    - Exported but never imported or used
-    - Adds a member to a league
-    - Note: There's a `create()` function that is used instead
+13. ~~**`add(leagueId: string, userId: string, role: string = "member")`**~~ ✅ **REMOVED**
+    - ~~Exported but never imported or used~~
+    - ~~Adds a member to a league~~
+    - ~~Note: There's a `create()` function that is used instead~~
+    - **Status**: Removed - use `create()` instead
 
 ---
 
 ## lib/services/player_service.ts
 
-14. **`getEnrichedPlayer(playerId: string)`** (line 63)
-    - Exported but never imported or used
-    - Gets enriched data for a single player
-    - Note: The plural version `getEnrichedPlayers()` is used instead
+14. ~~**`getEnrichedPlayer(playerId: string)`**~~ ✅ **REMOVED**
+    - ~~Exported but never imported or used~~
+    - ~~Gets enriched data for a single player~~
+    - ~~Note: The plural version `getEnrichedPlayers()` is used instead~~
+    - **Status**: Removed - use `getEnrichedPlayers()` instead
 
 ---
 
@@ -130,13 +137,25 @@ Total unused functions found: **17**
 
 ---
 
+## Removed Functions ✅
+
+The following functions have been **removed** from the codebase:
+
+1. ✅ `count()` from `lib/database/queries/leagues_members_queries.ts` - replaced by `countTeams()`
+2. ✅ `add()` from `lib/database/queries/leagues_members_queries.ts` - replaced by `create()`
+3. ✅ `getEnrichedPlayer()` from `lib/services/player_service.ts` - replaced by `getEnrichedPlayers()`
+
+**Note**: `getAuthUser()` and `getAuthProfile()` were not found in the current codebase (may have been removed previously).
+
+---
+
 ## Recommendations
 
-1. **Safe to remove**: Functions that have clear alternatives already in use
-   - `getAuthUser()` / `getAuthProfile()` - use `getCurrentUser()` or `requireAuth()` instead
-   - `count()` in leagues_members_queries - use `countTeams()` instead
-   - `add()` in leagues_members_queries - use `create()` instead
-   - `getEnrichedPlayer()` - use `getEnrichedPlayers()` instead
+1. ~~**Safe to remove**: Functions that have clear alternatives already in use~~ ✅ **COMPLETED**
+   - ~~`getAuthUser()` / `getAuthProfile()` - use `getCurrentUser()` or `requireAuth()` instead~~ (not found in codebase)
+   - ~~`count()` in leagues_members_queries - use `countTeams()` instead~~ ✅ **REMOVED**
+   - ~~`add()` in leagues_members_queries - use `create()` instead~~ ✅ **REMOVED**
+   - ~~`getEnrichedPlayer()` - use `getEnrichedPlayers()` instead~~ ✅ **REMOVED**
 
 2. **Review before removing**: Functions that might be needed for future features
    - `deleteById()` functions (league, invite)

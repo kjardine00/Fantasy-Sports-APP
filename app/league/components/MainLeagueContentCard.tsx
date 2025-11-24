@@ -24,7 +24,6 @@ const MainLeagueContentCard = () => {
               variant="accent"
               size="md"
               shape="rounded-full"
-              disabled={!isCommissioner}
               className={`${isCommissioner ? '' : ' hidden'}  flex-1 min-w-16 max-w-24`}
             >
               Settings

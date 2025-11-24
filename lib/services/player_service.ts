@@ -58,24 +58,6 @@ export class PlayerService {
   }
 
   /**
-   * Get enriched player data for a single player
-   */
-  static async getEnrichedPlayer(
-    playerId: string
-  ): Promise<Result<EnrichedPlayer>> {
-    const playerResult = await this.getPlayerData(playerId);
-    if (playerResult.error || !playerResult.data) {
-      return failure(playerResult.error || "Failed to fetch player");
-    }
-
-    const teamsResult = await this.getAllRealTeams();
-    const teams = teamsResult.data || [];
-
-    const enriched = this.enrichPlayer(playerResult.data, teams);
-    return success(enriched);
-  }
-
-  /**
    * Get enriched player data for multiple players (batch operation)
    */
   static async getEnrichedPlayers(

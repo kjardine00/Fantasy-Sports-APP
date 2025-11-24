@@ -55,18 +55,6 @@ export async function findManyWithPlayers(draftId: string) {
   return { data, error };
 }
 
-export async function findByUser(draftId: string, userId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFT_PICKS)
-    .select("*")
-    .eq("draft_id", draftId)
-    .eq("user_id", userId)
-    .order("pick_number", { ascending: true });
-
-  return { data, error };
-}
-
 export async function draftedExists(draftId: string, playerId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase

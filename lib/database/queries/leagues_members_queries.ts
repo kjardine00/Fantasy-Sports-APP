@@ -71,30 +71,6 @@ import { createClient } from "@/lib/database/server";
 
 // ============== REFACTORED LINE ==============
 
-
-
-export async function count(leagueId: string) {
-  const supabase = await createClient();
-  const { count, error } = await supabase
-    .from(TABLES.LEAGUES_MEMBERS)
-    .select("*", { count: "exact", head: true })
-    .eq("league_id", leagueId);
-
-  return { data: count || 0, error };
-}
-
-// TODO: Duplicate of Create but is currently being used
-export async function add(leagueId: string, userId: string, role: string = "member") {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-  .from(TABLES.LEAGUES_MEMBERS)
-  .insert({ league_id: leagueId, user_id: userId, role: role, status: "Joined"})
-  .select()
-  .single();
-
-  return { data, error };
-}
-
 export async function countTeams(leagueId: string) {
   const supabase = await createClient();
   const { count: teamCount, error } = await supabase

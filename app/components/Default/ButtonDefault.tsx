@@ -43,6 +43,8 @@ const ButtonDefault = ({
   // Variant classes
   const variantClasses = variant === 'outline' 
     ? 'btn-outline btn-secondary'
+    : variant === 'accent'
+    ? 'btn-accent'
     : `btn-${variant}`;
   
   // Size classes
