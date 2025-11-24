@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createLeagueAction } from "@/lib/server_actions/leagues_actions";
 import { AlertType } from "@/lib/types/alert_types";
 import { useAlert } from "@/app/components/Alert/AlertContext";
 import { useAuthModal } from "@/app/components/Auth/AuthModalContext";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
+
+const ALERT_DURATION = 5000;
 
 const CreateLeagueClient = () => {
   const router = useRouter();
@@ -14,149 +17,158 @@ const CreateLeagueClient = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const pendingFormDataRef = useRef<FormData | null>(null);
 
+  const handleSuccess = (shortCode: string) => {
+    addAlert({
+      message: "League created successfully",
+      type: AlertType.SUCCESS,
+      duration: ALERT_DURATION,
+    });
+    router.push(`/league/${shortCode}`);
+  };
+
+  const handleError = (error: string) => {
+    addAlert({
+      message: error,
+      type: AlertType.ERROR,
+      duration: ALERT_DURATION,
+    });
+  };
+
+  const handleRetryAfterAuth = async () => {
+    if (!pendingFormDataRef.current) return;
+
+    setIsSubmitting(true);
+    try {
+      const retryResult = await createLeagueAction(pendingFormDataRef.current);
+      pendingFormDataRef.current = null;
+
+      if (retryResult.success) {
+        handleSuccess(retryResult.data.league.short_code);
+        closeModal();
+      } else {
+        handleError(retryResult.error);
+        closeModal();
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (formData: FormData) => {
     setIsSubmitting(true);
-    
-    const result = await createLeagueAction(formData);
 
-    if (result.success) {
-      // Success - league created
-      addAlert({
-        message: "League created successfully",
-        type: AlertType.SUCCESS,
-        duration: 5000,
-      });
-      router.push(`/league/${result.data.league.short_code}`);
-      setIsSubmitting(false);
-    } else {
-      // Handle errors
-      if (result.errorCode === "AUTH_REQUIRED") {
-        // User not logged in - open auth modal
+    try {
+      const result = await createLeagueAction(formData);
+
+      if (result.success) {
+        handleSuccess(result.data.league.short_code);
+      } else if (result.errorCode === "AUTH_REQUIRED") {
         pendingFormDataRef.current = formData;
-
         openAuthModal("login", {
           isDismissible: false,
-          onAuthSuccess: async () => {
-            const retryResult = await createLeagueAction(pendingFormDataRef.current!);
-
-            if (retryResult.success) {
-              // Retry success
-              addAlert({
-                message: "League created successfully",
-                type: AlertType.SUCCESS,
-                duration: 5000,
-              });
-              closeModal();
-              router.push(`/league/${retryResult.data.league.short_code}`);
-            } else {
-              // Handle retry errors
-              addAlert({
-                message: retryResult.error,
-                type: AlertType.ERROR,
-                duration: 5000,
-              });
-              closeModal();
-            }
-            pendingFormDataRef.current = null;
-            setIsSubmitting(false);
-          }
+          onAuthSuccess: handleRetryAfterAuth,
         });
-
-        setIsSubmitting(false);
       } else {
-        // Handle other error types (LEAGUE_CREATION_FAILED, INVITE_CREATION_FAILED, etc.)
-        addAlert({
-          message: result.error,
-          type: AlertType.ERROR,
-          duration: 5000,
-        });
-        setIsSubmitting(false);
+        handleError(result.error);
       }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <>
-      <div className="min-h-screen bg-base-200 flex items-center justify-center p-4">
-        <div className="card w-full max-w-2xl bg-base-100 shadow-xl">
-          <div className="card-body">
-            <h1 className="card-title text-3xl font-bold mb-6">
-              Create League
-            </h1>
+    <div className="min-h-screen bg-base-200 flex items-center justify-center p-4">
+      <div className="card w-full max-w-2xl bg-base-100 shadow-xl">
+        <div className="card-body p-8">
+          <h1 className="card-title text-2xl mb-2">Create League</h1>
 
-            <form action={handleSubmit} className="fieldset">
-              <h2 className="fieldset-legend">League Name</h2>
+          <form action={handleSubmit} className="space-y-3">
+            <div className="form-control">
+              <label className="label py-1" htmlFor="name">
+                <span className="label-text font-medium">League Name</span>
+              </label>
               <input
+                id="name"
                 type="text"
                 className="input input-bordered w-full"
-                placeholder="League Name"
+                placeholder="Enter league name"
                 name="name"
                 required
               />
+            </div>
 
-              <h2 className="fieldset-legend">Number of Teams</h2>
-              <div className="form-control">
-                <select
-                  className="select select-bordered w-full"
-                  defaultValue="10"
-                  name="numberOfTeams"
+            <div className="form-control">
+              <label className="label py-1" htmlFor="numberOfTeams">
+                <span className="label-text font-medium">Number of Teams</span>
+              </label>
+              <select
+                id="numberOfTeams"
+                className="select select-bordered w-full"
+                defaultValue="10"
+                name="numberOfTeams"
+              >
+                <option disabled={true}>Number of Teams</option>
+                <option value="4">4</option>
+                <option value="6">6</option>
+                <option value="8">8</option>
+                <option value="10">10</option>
+                <option value="12">12</option>
+              </select>
+            </div>
+
+            <div className="form-control">
+              <label className="label cursor-pointer py-1 justify-between">
+                <span className="label-text font-medium">Use Chemistry</span>
+                <div
+                  className="tooltip tooltip-right"
+                  data-tip="Players with Chemistry will gain bonus points if they are both active when one scores"
                 >
-                  <option disabled={true}>Number of Teams</option>
-                  <option value="4">4</option>
-                  <option value="6">6</option>
-                  <option value="8">8</option>
-                  <option value="10">10</option>
-                  <option value="12">12</option>
-                </select>
-              </div>
+                  <input
+                    id="useChemistry"
+                    type="checkbox"
+                    defaultChecked
+                    className="toggle"
+                    name="useChemistry"
+                  />
+                </div>
+              </label>
+            </div>
 
-              <h2 className="fieldset-legend">Scoring</h2>
-              <div className="form-control">
-                <label className="label cursor-pointer">
-                  <span className="label-text">Use Chemistry</span>
-                  <div
-                    className="tooltip tooltip-right"
-                    data-tip="Players with Chemistry will gain bonus points if they are both active when one scores"
-                  >
-                    <input
-                      type="checkbox"
-                      defaultChecked
-                      className="toggle"
-                      name="useChemistry"
-                    />
-                  </div>
-                </label>
-              </div>
+            <div className="form-control">
+              <label className="label py-1" htmlFor="numOfDuplicatePlayers">
+                <span className="label-text font-medium">
+                  Number of Duplicate Players
+                </span>
+              </label>
+              <select
+                id="numOfDuplicatePlayers"
+                defaultValue="10"
+                className="select select-bordered w-full"
+                name="numOfDuplicatePlayers"
+              >
+                <option disabled={true}>Number of Duplicate Players</option>
+                <option>None</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+              </select>
+            </div>
 
-              <h2 className="fieldset-legend">Number of Duplicate Players</h2>
-              <div className="form-control">
-                <select
-                  defaultValue="10"
-                  className="select select-bordered w-full"
-                  name="numOfDuplicatePlayers"
-                >
-                  <option disabled={true}>Number of Duplicate Players</option>
-                  <option>None</option>
-                  <option>1</option>
-                  <option>2</option>
-                  <option>3</option>
-                </select>
-              </div>
-
-              <div className="card-actions justify-end mt-6">
-                <button
-                  className="btn btn-primary btn-lg rounded"
-                  type="submit"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? "Creating..." : "Create League"}
-                </button>
-              </div>
-            </form>
-          </div>
+            <div className="card-actions justify-end mt-6">
+              <ButtonDefault
+                variant="primary"
+                size="lg"
+                type="submit"
+                isLoading={isSubmitting}
+                loadingText="Creating..."
+              >
+                Create League
+              </ButtonDefault>
+            </div>
+          </form>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

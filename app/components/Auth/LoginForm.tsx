@@ -1,56 +1,51 @@
 "use client";
 
-import React, { useState, useEffect, useActionState } from "react";
+import { useEffect, useActionState } from "react";
 import { login } from "@/lib/server_actions/auth_actions";
 import { useAuthModal } from "./AuthModalContext";
-
-interface LeagueData {
-  name: string;
-  numberOfTeams: number;
-  useChemistry: boolean;
-  duplicatePlayers: string;
-}
+import ButtonDefault from "../Default/ButtonDefault";
+import ExitButtonDefault from "../Default/ExitButtonDefault";
 
 const LoginForm = () => {
   const { switchView, closeModal, onAuthSuccess } = useAuthModal();
   const [state, formAction, isPending] = useActionState(login, null);
-  const [ isExecutingCallback, setIsExecutingCallback] = useState(false);
 
   useEffect(() => {
-    if (state?.success) {
+    if (!state?.success) return;
+
+    const handleSuccess = async () => {
       if (onAuthSuccess) {
-        setIsExecutingCallback(true);
-        Promise.resolve(onAuthSuccess())
-        .then(() => {
-          closeModal();
-          setIsExecutingCallback(false);
-        })
-        .catch((error) => {
+        try {
+          await onAuthSuccess();
+        } catch (error) {
           console.error("Error in onAuthSuccess callback:", error);
-            setIsExecutingCallback(false);
-        });
-      } else {
-        closeModal();
+        }
       }
-    }
+      closeModal();
+    };
+
+    handleSuccess();
   }, [state?.success, closeModal, onAuthSuccess]);
+
+  const isLoading = isPending || (state?.success && !!onAuthSuccess);
 
   return (
     <div className="flex items-center justify-center">
-      <div className="card w-96 h-[500px] bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h2 className="card-title text-2xl mb-4">Login to Fantasy Sports</h2>
+      <ExitButtonDefault onClick={closeModal} aria-label="Close" />
+      <div className="card w-96 bg-base-100 shadow-xl">
+        <div className="card-body p-8">
+          <h2 className="card-title text-2xl mb-2">Login to Fantasy Sports</h2>
 
           {state?.error && (
-            <div className="alert alert-error">
+            <div className="alert alert-error mb-4">
               <span>{state.error}</span>
             </div>
           )}
 
-          <form className="space-y-4" action={formAction}>
+          <form className="space-y-3" action={formAction}>
             <div className="form-control">
-              <label className="label" htmlFor="email">
-                <span className="label-text">Email</span>
+              <label className="label py-1" htmlFor="email">
+                <span className="label-text font-medium">Email</span>
               </label>
               <input
                 id="email"
@@ -58,13 +53,14 @@ const LoginForm = () => {
                 type="email"
                 required
                 className="input input-bordered w-full"
+                title="Enter your account's email address"
                 placeholder="Enter your email"
               />
             </div>
 
             <div className="form-control">
-              <label className="label" htmlFor="password">
-                <span className="label-text">Password</span>
+              <label className="label py-1" htmlFor="password">
+                <span className="label-text font-medium">Password</span>
               </label>
               <input
                 id="password"
@@ -72,28 +68,32 @@ const LoginForm = () => {
                 type="password"
                 required
                 className="input input-bordered w-full"
+                title="Enter your password"
                 placeholder="Enter your password"
               />
             </div>
 
-            <div className="card-actions flex justify-end space-x-2">
-              <button
+            <div className="card-actions flex flex-col mt-6">
+              <ButtonDefault
+                variant="primary"
                 type="submit"
-                className="btn btn-primary rounded"
-                disabled={isPending || isExecutingCallback}
+                isLoading={isLoading}
+                loadingText="Logging in..."
+                className="w-full"
               >
-                {isPending || isExecutingCallback ? "Logging in..." : "Log In"}
-              </button>
+                Log In
+              </ButtonDefault>
 
-              <button
+              <div className="divider mb-2">or</div>
+
+              <ButtonDefault
+                variant="secondary"
                 type="button"
-                className="btn btn-secondary rounded"
-                onClick={() => {
-                  switchView("register");
-                }}
+                onClick={() => switchView("register")}
+                className="w-full"
               >
                 Don't have an account? Sign Up
-              </button>
+              </ButtonDefault>
             </div>
           </form>
         </div>

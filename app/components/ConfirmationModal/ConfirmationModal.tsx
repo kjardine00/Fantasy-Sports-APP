@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import ButtonDefault from "../Default/ButtonDefault";
 
 interface ConfirmationModalProps {
   isOpen: boolean;
@@ -148,30 +149,27 @@ const ConfirmationModal = ({
             {children && <div className="mb-4">{children}</div>}
 
             {/* Action Buttons */}
-            <div className="flex justify-center gap-3 mt-4">
+            <div className="flex justify-center gap-4">
               {cancelText && (
-                <button
-                  className="btn btn-outline rounded-full"
+                <ButtonDefault
+                  variant="outline"
+                  shape="rounded-full"
                   onClick={onClose}
                   disabled={isDisabled}
+                  className="flex-1 min-w-24 max-w-64"
                 >
                   {cancelText}
-                </button>
+                </ButtonDefault>
               )}
-              <button
-                className={`btn ${getVariantClasses()} rounded-full`}
+              <ButtonDefault
+                variant={variant}
+                shape="rounded-full"
                 onClick={handleConfirm}
                 disabled={isDisabled}
+                className="flex-1 min-w-24 max-w-64"
               >
-                {isDisabled ? (
-                  <>
-                    <span className="loading loading-spinner loading-sm"></span>
-                    Processing...
-                  </>
-                ) : (
-                  confirmText
-                )}
-              </button>
+                {confirmText}
+              </ButtonDefault>
             </div>
           </div>
         </div>

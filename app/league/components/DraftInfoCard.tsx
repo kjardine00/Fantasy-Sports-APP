@@ -6,13 +6,18 @@ import { useLeague } from "../[shortCode]/LeagueContext";
 import { Draft } from "@/lib/types/database_types";
 import CountdownTimer from "@/app/components/DraftCountdown/CountdownTimer";
 import { getDraftByLeagueIDAction } from "@/lib/server_actions/draft_actions";
-import { convertUTCToLocal, formatTimeDisplay } from "../[shortCode]/settings/utils/dateTimeUtils";
+import {
+  convertUTCToLocal,
+  formatTimeDisplay,
+} from "../[shortCode]/settings/utils/dateTimeUtils";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 const DraftInfoCard = () => {
   const { league, isCommissioner, allMembers } = useLeague();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isScheduleModalOpen, setIsScheduleModalOpen] = useState<boolean>(false);
+  const [isScheduleModalOpen, setIsScheduleModalOpen] =
+    useState<boolean>(false);
 
   // Parse and format date/time from database string
   // Converts UTC from database to local time for display
@@ -43,7 +48,7 @@ const DraftInfoCard = () => {
       day: "2-digit",
       year: "numeric",
     });
-    
+
     // Format time in local timezone (already converted from UTC)
     // Example: "20:15" -> "8:15 PM"
     const timePart = formatTimeDisplay(local.time);
@@ -51,17 +56,11 @@ const DraftInfoCard = () => {
     return { datePart, timePart };
   };
 
-  // Format full datetime (not currently used but keeping for compatibility)
-  const formatDraftDateTime = (isoDateString: string) => {
-    const parts = getDraftDateTimeParts(isoDateString);
-    return `${parts.datePart} at ${parts.timePart}`;
-  };
-
   // Normalize date string for Date parsing (for CountdownTimer)
   // For countdown purposes, we need the actual UTC time, so we preserve UTC
   const normalizeDateString = (dateString: string): string => {
     if (!dateString) return dateString;
-    
+
     // If it has a space separator, convert to ISO format with "T" and UTC
     if (dateString.includes(" ") && !dateString.includes("T")) {
       // Format: "2025-11-03 20:15:00+00" -> "2025-11-03T20:15:00Z"
@@ -72,12 +71,16 @@ const DraftInfoCard = () => {
         return `${parts[0]}T${timePart}Z`; // Add Z to indicate UTC
       }
     }
-    
+
     // If already has T but no timezone indicator, assume UTC
-    if (dateString.includes("T") && !dateString.includes("Z") && !dateString.match(/[+-]\d{2}:/)) {
+    if (
+      dateString.includes("T") &&
+      !dateString.includes("Z") &&
+      !dateString.match(/[+-]\d{2}:/)
+    ) {
       return dateString + "Z";
     }
-    
+
     return dateString;
   };
 
@@ -99,9 +102,9 @@ const DraftInfoCard = () => {
     fetchDraft();
   }, [league.id]);
 
-  const isLeagueFull = allMembers.length >= league.settings.numberOfTeams!;
-  const isDraftScheduled = draft?.scheduled_start ? true : false;
-  const isDraftCompleted = league.draft_completed;
+  let isLeagueFull = allMembers.length >= league.settings.numberOfTeams!;
+  let isDraftScheduled = draft?.scheduled_start ? true : false;
+  let isDraftCompleted = league.draft_completed;
   let draftSoon = (() => {
     if (!draft?.scheduled_start) return false;
     const now = new Date();
@@ -125,18 +128,20 @@ const DraftInfoCard = () => {
             Your league is not full and your draft has not been scheduled.
           </h2>
           <div className="card-actions justify-evenly py-4">
-            <Link
+            <ButtonDefault
               href={`/league/${league.short_code}/members`}
-              className="btn rounded-full btn-primary flex-1 max-w-64"
+              variant="primary"
+              className="flex-1 max-w-64"
             >
               Invite Managers
-            </Link>
-            <Link
+            </ButtonDefault>
+            <ButtonDefault
               href={`/league/${league.short_code}/settings`}
-              className="btn rounded-full btn-secondary flex-1 max-w-64"
+              variant="secondary"
+              className="flex-1 max-w-64"
             >
               Schedule Draft
-            </Link>
+            </ButtonDefault>
           </div>
         </>
       );
@@ -153,14 +158,15 @@ const DraftInfoCard = () => {
               {allMembers.length} out of {league.settings?.numberOfTeams} teams
               have managers
             </h3>
+
             <div className="card-actions justify-center py-4">
-              {/** TODO: Add a modal to invite managers */}
-              <Link
+              <ButtonDefault
                 href={`/league/${league.short_code}/members`}
-                className="btn rounded-full btn-primary flex-1 max-w-64"
+                variant="primary"
+                className="flex-1 max-w-64"
               >
                 Invite Managers
-              </Link>
+              </ButtonDefault>
             </div>
           </div>
           <div className="divider divider-horizontal"></div>
@@ -194,9 +200,13 @@ const DraftInfoCard = () => {
             The {league.name}'s draft has not yet been scheduled.
           </h2>
           <div className="card-actions justify-evenly py-4">
-            <button className="btn rounded-full btn-primary flex-1 max-w-64" onClick={() => setIsScheduleModalOpen(true)}>
+            <ButtonDefault
+              href={`/league/${league.short_code}/settings`}
+              variant="secondary"
+              className="flex-1 max-w-64"
+            >
               Schedule Draft
-            </button>
+            </ButtonDefault>
           </div>
         </>
       );
@@ -303,12 +313,12 @@ const DraftInfoCard = () => {
                 <h2 className="text-2xl font-semibold whitespace-nowrap">
                   The Draft is soon!
                 </h2>
-                <Link
+                <ButtonDefault
                   href={`/league/${league.short_code}/draft/waiting-room`}
-                  className="btn rounded-full btn-secondary text-md"
+                  variant="secondary"
                 >
                   Join Waiting Room
-                </Link>
+                </ButtonDefault>
               </div>
               <div className="flex items-center justify-end flex-none">
                 <CountdownTimer
@@ -328,22 +338,13 @@ const DraftInfoCard = () => {
               <h2 className="text-2xl font-bold text-warning text-center w-full">
                 Your League's Draft has started!
               </h2>
-              <Link
-                href={`/league/${league.short_code}/draft`}
-                className="btn rounded-full btn-primary text-xl"
-              >
-                Get in Here!
-              </Link>
+              <ButtonDefault href={`/league/${league.short_code}/draft`} variant="primary" className="min-w-32 max-w-48">Get in Here!</ButtonDefault>
             </div>
           </div>
         )}
       </>
     );
   };
-
-// Testing Purposes
-// draftSoon = true;
-// draftStarted = false;
 
   return (
     <>

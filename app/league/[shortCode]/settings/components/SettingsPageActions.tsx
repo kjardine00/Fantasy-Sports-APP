@@ -1,4 +1,6 @@
 import React from "react";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
+import IconDefault from "@/app/components/Default/IconDefault";
 
 interface SettingsPageActionsProps {
   isEditing: boolean;
@@ -17,60 +19,37 @@ const SettingsPageActions = ({
 }: SettingsPageActionsProps) => {
   if (!isEditing && isCommissioner) {
     return (
-      <button
+      <ButtonDefault
+        variant="primary"
+        className="min-w-16 max-w-64"
         onClick={onEdit}
-        className="btn btn-primary rounded-full shadow-lg hover:shadow-xl transition-all duration-200 gap-2"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-5 w-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-          />
-        </svg>
+        <IconDefault name="edit" />
         Edit Settings
-      </button>
+      </ButtonDefault>
     );
   }
 
   return (
     <>
-      <button
+      <ButtonDefault
+        variant="ghost"
+        className="min-w-16 max-w-64"
         onClick={onCancel}
-        className="btn btn-ghost rounded-full hover:bg-base-200 transition-all duration-200"
       >
+        <IconDefault name="cancel" />
         Cancel
-      </button>
-      <button
+      </ButtonDefault>
+      <ButtonDefault
+        variant="primary"
+        className="min-w-16 max-w-64"
         onClick={onSave}
-        className="btn btn-primary rounded-full shadow-lg hover:shadow-xl transition-all duration-200 gap-2"
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-5 w-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M5 13l4 4L19 7"
-          />
-        </svg>
+        <IconDefault name="check" />
         Save Changes
-      </button>
+      </ButtonDefault>
     </>
   );
 };
 
 export default SettingsPageActions;
-

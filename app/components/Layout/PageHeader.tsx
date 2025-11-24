@@ -31,10 +31,10 @@ const PageHeader: React.FC<PageHeaderProps> = ({
   actions,
 }) => {
   return (
-    <div className="bg-gradient-to-r from-primary/10 to-secondary/10 border-b border-base-300">
+    <div className="bg-linear-to-r from-primary/10 to-secondary/10 border-b border-base-300">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mx-6 px-4 py-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent">
             {title}
           </h1>
           {breadcrumb && (

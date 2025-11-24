@@ -2,6 +2,7 @@
 
 import React from "react";
 import { getPlayerIcon } from "@/lib/assets";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 interface PlayerRowProps {
   id: string;
@@ -76,12 +77,14 @@ const PlayerRow = ({
         </div>
       </td>
       <td>
-        <button
-          className="btn btn-accent btn-md rounded-full"
+        <ButtonDefault
+          variant="accent"
+          size="md"
           onClick={buttonSubmit}
+          className="min-w-16 max-w-32"
           disabled={buttonDisabled}>
             {isPicking ? "..." : buttonText}
-        </button>
+        </ButtonDefault>
       </td>
     </tr>
   );

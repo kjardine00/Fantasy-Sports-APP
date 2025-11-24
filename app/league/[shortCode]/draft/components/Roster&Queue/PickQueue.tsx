@@ -1,6 +1,8 @@
 import React from "react";
 import { useDraft } from "../../context/DraftContext";
 import { removeFromQueueAction } from "@/lib/server_actions/draft_actions";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
+import IconDefault from "@/app/components/Default/IconDefault";
 
 const PickQueue = () => {
   const { myQueue } = useDraft();
@@ -40,28 +42,16 @@ const PickQueue = () => {
                   className="w-10 h-10"
                 />
                 <div className="text-lg">{player.name}</div>
-                <button
+                <ButtonDefault
                   onClick={() => {
                     removeFromQueueAction(queueItem.draft_id, queueItem.player_id);
                   }}
-                  className="btn btn-square rounded-md btn-md hover:bg-error transition-colors"
+                  className="min-w-16 max-w-32"
+                  variant="error"
                   aria-label="Remove"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    strokeWidth={2.5}
-                    stroke="currentColor"
-                    className="w-5 h-5"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M6 18L18 6M6 6l12 12"
-                    />
-                  </svg>
-                </button>
+                  <IconDefault name="delete" />
+                </ButtonDefault>
               </div>
               <div
                 className={

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
+import ButtonDefault from "./Default/ButtonDefault";
 
 interface WorkInProgressModalProps {
   isOpen: boolean;
@@ -62,13 +63,14 @@ const WorkInProgressModal = ({ isOpen, onClose }: WorkInProgressModalProps) => {
             </p>
 
             {/* Action Button */}
-            <div className="flex justify-center mt-4">
-              <button
-                className="btn btn-primary rounded-full"
+            <div className="flex justify-center">
+              <ButtonDefault
+                variant="primary"
+                shape="rounded-full"
                 onClick={onClose}
               >
                 I Understand
-              </button>
+              </ButtonDefault>
             </div>
           </div>
         </div>

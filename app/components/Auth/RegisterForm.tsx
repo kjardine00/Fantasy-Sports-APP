@@ -1,92 +1,98 @@
 "use client";
 
-import React, { useEffect, useActionState, useState } from "react";
+import { useEffect, useActionState } from "react";
 import { signup } from "@/lib/server_actions/auth_actions";
 import { useAuthModal } from "./AuthModalContext";
+import ButtonDefault from "../Default/ButtonDefault";
+import ExitButtonDefault from "../Default/ExitButtonDefault";
 
 const RegisterForm = () => {
   const { switchView, closeModal, onAuthSuccess } = useAuthModal();
   const [state, formAction, isPending] = useActionState(signup, null);
-  const [ isExecutingCallback, setIsExecutingCallback] = useState(false);
 
   useEffect(() => {
-     if (state?.success) {
+    if (!state?.success) return;
+
+    const handleSuccess = async () => {
       if (onAuthSuccess) {
-        setIsExecutingCallback(true);
-        Promise.resolve(onAuthSuccess())
-        .then(() => {
-          closeModal();
-          setIsExecutingCallback(false);
-        })
-        .catch((error) => {
+        try {
+          await onAuthSuccess();
+        } catch (error) {
           console.error("Error in onAuthSuccess callback:", error);
-            setIsExecutingCallback(false);
-        })
-      } else {
-        closeModal();
+        }
       }
-    }
+      closeModal();
+    };
+
+    handleSuccess();
   }, [state?.success, closeModal, onAuthSuccess]);
+
+  const isLoading = isPending || (state?.success && !!onAuthSuccess);
 
   return (
     <div className="flex items-center justify-center">
-      <div className="card w-96 h-[500px] bg-base-100 shadow-xl">
-        <div className="card-body">
-          <h2 className="card-title text-2xl mb-4">
-            Sign up to Fantasy Sports
-          </h2>
+      <ExitButtonDefault onClick={closeModal} aria-label="Close" />
+      <div className="card w-96 bg-base-100 shadow-xl">
+        <div className="card-body p-8">
+          <h2 className="card-title text-2xl mb-2">Join a League Today</h2>
 
-          <form className="space-y-4" action={formAction}>
+          {state?.error && (
+            <div className="alert alert-error mb-4">
+              <span>{state.error}</span>
+            </div>
+          )}
+
+          <form className="space-y-3" action={formAction}>
             <div className="form-control">
-              {state?.error && (
-                <div className="alert alert-error">
-                  <span>{state.error}</span>
-                </div>
-              )}
-
-              <label className="label" htmlFor="name">
-                <span className="label-text">Name</span>
+              <label className="label py-1" htmlFor="name">
+                <span className="label-text font-medium">Name</span>
               </label>
               <input
                 id="name"
                 name="name"
                 type="text"
                 required
-                className="input input-bordered w-full validator"
+                className="input input-bordered w-full"
                 pattern="^[a-zA-Z]+$"
                 title="Must be only letters"
-                placeholder=""
+                placeholder="Enter your name"
               />
+            </div>
 
-              <label className="label" htmlFor="email">
-                <span className="label-text">Email</span>
+            <div className="form-control">
+              <label className="label py-1" htmlFor="email">
+                <span className="label-text font-medium">Email</span>
               </label>
               <input
                 id="email"
                 name="email"
                 type="email"
                 required
-                className="input input-bordered w-full validator"
-                // pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
-                placeholder=""
+                className="input input-bordered w-full"
+                title="Must be a valid email address"
+                placeholder="Enter your email"
               />
+            </div>
 
-              <label className="label" htmlFor="password">
-                <span className="label-text">Password</span>
+            <div className="form-control">
+              <label className="label py-1" htmlFor="password">
+                <span className="label-text font-medium">Password</span>
               </label>
               <input
                 id="password"
                 name="password"
                 type="password"
                 required
-                className="input input-bordered w-full validator"
+                className="input input-bordered w-full"
                 pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
                 title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
-                placeholder=""
+                placeholder="Enter your password"
               />
+            </div>
 
-              <label className="label" htmlFor="confirmPassword">
-                <span className="label-text">Confirm Password</span>
+            <div className="form-control">
+              <label className="label py-1" htmlFor="confirmPassword">
+                <span className="label-text font-medium">Confirm Password</span>
               </label>
               <input
                 id="confirmPassword"
@@ -95,28 +101,32 @@ const RegisterForm = () => {
                 required
                 className="input input-bordered w-full"
                 pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-                placeholder=""
+                title="Passwords must match"
+                placeholder="Confirm your password"
               />
+            </div>
 
-              <div className="card-actions justify-end space-x-2">
-                <button
-                  type="submit"
-                  className="btn btn-secondary rounded"
-                  disabled={isPending || isExecutingCallback}
-                >
-                  {isPending || isExecutingCallback ? "Signing up..." : "Sign Up"}
-                </button>
+            <div className="card-actions flex flex-col mt-6">
+              <ButtonDefault
+                variant="primary"
+                type="submit"
+                isLoading={isLoading}
+                loadingText="Signing up..."
+                className="w-full"
+              >
+                Sign Up
+              </ButtonDefault>
 
-                <button
-                  type="button"
-                  className="btn btn-primary rounded"
-                  onClick={() => {
-                    switchView("login");
-                  }}
-                >
-                  Already have an account? Log In
-                </button>
-              </div>
+              <div className="divider mb-2">or</div>
+
+              <ButtonDefault
+                variant="secondary"
+                type="button"
+                onClick={() => switchView("login")}
+                className="w-full"
+              >
+                Already have an account? Log In
+              </ButtonDefault>
             </div>
           </form>
         </div>

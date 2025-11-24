@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import React from "react";
 import { useLeague } from "../[shortCode]/LeagueContext";
 import DraftInfoCard from "./DraftInfoCard";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 const MainLeagueContentCard = () => {
   const { league, isCommissioner } = useLeague();
@@ -19,29 +18,41 @@ const MainLeagueContentCard = () => {
             </h2>
           </div>
 
-          <div className="navbar bg-transparent px-0 py-0 flex gap-2">
-            <Link
+          <div className="flex gap-4">
+            <ButtonDefault
               href={`/league/${league.short_code}/settings`}
-              className={`btn btn-primary btn-sm rounded-full${isCommissioner ? '' : ' hidden'}`}
+              variant="accent"
+              size="md"
+              shape="rounded-full"
+              disabled={!isCommissioner}
+              className={`${isCommissioner ? '' : ' hidden'}  flex-1 min-w-16 max-w-24`}
             >
               Settings
-            </Link>
-            <Link
+            </ButtonDefault>
+            <ButtonDefault
               href={`/league/${league.short_code}/members`}
-              className="btn btn-secondary btn-sm rounded-full"
+              variant="primary"
+              size="md"
+              shape="rounded-full"
+              className="flex-1 min-w-16 max-w-24"
             >
               Members
-            </Link>
-            <Link
+            </ButtonDefault>
+            <ButtonDefault
               href={`/league/${league.short_code}/rosters`}
-              className="btn btn-accent btn-sm rounded-full"
+              variant="secondary"
+              size="md"
+              shape="rounded-full"
+              className="flex-1 min-w-16 max-w-24"
             >
-              Rosters
-            </Link>
+              Rosters 
+            </ButtonDefault>
           </div>
 
           <div className="mt-4">
-            {!league.draft_completed && <DraftInfoCard />}
+            {/* Temporarily always render for testing */}
+            <DraftInfoCard />
+            {/* Original: {!league.draft_completed && <DraftInfoCard />} */}
           </div>
         </div>
       </div>  

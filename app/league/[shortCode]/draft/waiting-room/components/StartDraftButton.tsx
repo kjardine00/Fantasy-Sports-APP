@@ -3,6 +3,8 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
 import { useDraftStart } from "../hooks/useDraftStart";
+import IconDefault from "@/app/components/Default/IconDefault";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 interface StartDraftButtonProps {
   draftId: string | null;
@@ -56,14 +58,16 @@ export default function StartDraftButton({
       />
 
       <div className="flex justify-end mx-6 mb-6">
-        <button
-          className="btn btn-primary rounded-full shadow-lg text-xl"
+        <ButtonDefault
+          variant="primary"
+          size="lg"
           onClick={() => setIsModalOpen(true)}
+          isLoading={isStarting}
+          loadingText="Starting Draft..."
         >
           Start Draft
-        </button>
+        </ButtonDefault>
       </div>
     </>
   );
 }
-
