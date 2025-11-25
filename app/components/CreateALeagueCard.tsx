@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 const CreateALeagueCard = () => {
   return (
@@ -18,9 +19,9 @@ const CreateALeagueCard = () => {
           family and friends!
         </p>
         <div className="card-actions justify-end">
-          <Link className="btn btn-primary rounded" href="/league/create">
+          <ButtonDefault href="/league/create">
             Create
-          </Link>
+          </ButtonDefault>
         </div>
       </div>
     </div>

@@ -3,14 +3,14 @@
 import React, { useEffect, useState } from "react";
 import { useLeague } from "../LeagueContext";
 import { MemberRow } from "@/lib/types/members_types";
-import { getMembersTableData } from "@/lib/server_actions/member_actions";
+import { getMembersTableDataFromMembers } from "@/lib/server_actions/member_actions";
 import { useAlert } from "@/app/components/Alert/AlertContext";
 import { AlertType } from "@/lib/types/alert_types";
 import MemberTableRow from "./MemberTableRow";
 
 const MembersTable = () => {
   const { addAlert } = useAlert();
-  const { leagueMember, league, isCommissioner } = useLeague();
+  const { leagueMember, league, isCommissioner, allMembers } = useLeague();
   const userId = leagueMember.user_id;
   const [membersTableData, setMembersTableData] = useState<MemberRow[] | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -18,8 +18,14 @@ const MembersTable = () => {
   useEffect(() => {
     let isMounted = true;
     (async () => {
+      // Use allMembers from context to avoid duplicate database call
+      if (!allMembers || allMembers.length === 0) {
+        if (isMounted) setIsLoading(false);
+        return;
+      }
+
       try {
-        const data = await getMembersTableData(league.id!, league, userId);
+        const data = await getMembersTableDataFromMembers(league.id!, league, allMembers);
         if (isMounted) setMembersTableData(data);
       } catch (error) {
         addAlert({
@@ -34,7 +40,7 @@ const MembersTable = () => {
     return () => {
       isMounted = false;
     };
-  }, [league.id, league, userId, addAlert]);
+  }, [league.id, league, allMembers, addAlert]);
 
   if (isLoading) {
     return <div>Loading members…</div>;

@@ -81,6 +81,7 @@ export interface Draft {
   pick_deadline?: string;
   pick_time_limit_seconds: number;
   draft_order_type: 'snake' | 'auction';
+  is_completed: boolean;
   created_at?: string;
   updated_at?: string;
 }

@@ -59,11 +59,12 @@ const TeamInfoCard = async ({ teamName, teamLogo, teamManager, leagueName, leagu
           </button>
         </div>
 
-        <div className="py-4">
-        {!draftError && draftData ? (
+        <div>
+        {!draftError && draftData && !draftData.is_completed ? (
           <DraftCard
             draftType={draftData?.draft_order_type === "snake" ? "Snake" : "Auction"}
             draftDate={draftData?.scheduled_start ? new Date(draftData.scheduled_start) : undefined}
+            
           />
         ) : (
           <></>

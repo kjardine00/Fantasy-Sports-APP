@@ -12,7 +12,7 @@ const DraftCard: React.FC<DraftCardProps> = ({
 }) => {
 
   return (
-    <div className="card bg-base-100 card-lg shadow-sm">
+    <div className="py-4 card bg-base-100 card-lg shadow-sm">
       <div className="card-body flex flex-row justify-between items-center gap-4">
         <div className="draft-info flex flex-col gap-2 flex-1">
           <h2 className="card-title text-lg">Your {draftType} Draft is scheduled for</h2>

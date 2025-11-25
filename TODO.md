@@ -51,3 +51,7 @@
 
 11/21/2025
 [] Change the RLS and the Realtime Subscription events from '*' to a specific type 'INSERT" etc.
+
+11/25/25
+[] Have invite link generic hide itself when the league is full
+

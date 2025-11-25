@@ -69,7 +69,7 @@ const InviteLinkCard = ({ leagueId }: { leagueId: string }) => {
   return (
     <div className="invite-link py-4 flex flex-row items-center gap-5">
       <div className="flex items-center gap-3">
-        <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
+        <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
         <h2 className="text-lg font-bold text-base-content">Invite Link</h2>
       </div>
 
