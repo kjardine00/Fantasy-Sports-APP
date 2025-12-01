@@ -120,7 +120,7 @@ export async function removePlayerFromAllQueues(
 }
 
 export async function updateRank(queueId: string, newRank: number) {
-  const supabase = await createClient();
+  const supabase = createClient();
   const { data, error } = await supabase
     .from(TABLES.DRAFT_QUEUES)
     .update({
@@ -132,6 +132,53 @@ export async function updateRank(queueId: string, newRank: number) {
     .single();
 
   return { data, error };
+}
+
+/**
+ * Updates all queue items' ranks for a user.
+ * This is used when reordering to avoid unique constraint violations.
+ * Strategy: First set all ranks to temporary high values, then set final ranks.
+ */
+export async function updateAllRanks(
+  userId: string,
+  rankUpdates: Array<{ queueId: string; newRank: number }>
+) {
+  const supabase = await createClient();
+  const updatedAt = new Date().toISOString();
+
+  // First, set all ranks to temporary high values to avoid conflicts
+  const tempRankBase = 10000;
+  for (let i = 0; i < rankUpdates.length; i++) {
+    const { queueId } = rankUpdates[i];
+    const { error } = await supabase
+      .from(TABLES.DRAFT_QUEUES)
+      .update({
+        rank: tempRankBase + i,
+        updated_at: updatedAt,
+      })
+      .eq("id", queueId);
+
+    if (error) {
+      return { data: null, error };
+    }
+  }
+
+  // Then, set all ranks to their final values
+  for (const { queueId, newRank } of rankUpdates) {
+    const { error } = await supabase
+      .from(TABLES.DRAFT_QUEUES)
+      .update({
+        rank: newRank,
+        updated_at: updatedAt,
+      })
+      .eq("id", queueId);
+
+    if (error) {
+      return { data: null, error };
+    }
+  }
+
+  return { data: null, error: null };
 }
 
 export async function clearByUser(draftId: string, userId: string) {

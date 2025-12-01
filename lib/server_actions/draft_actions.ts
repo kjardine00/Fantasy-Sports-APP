@@ -366,7 +366,7 @@ export async function removeFromQueueAction(draftId: string, playerId: string) {
 }
 
 /**
- * NOT IMPLEMENTED: Reorder queue item
+ * Reorder a single queue item (legacy - may cause constraint violations)
  */
 export async function reorderQueueAction(
   draftId: string,
@@ -387,6 +387,33 @@ export async function reorderQueueAction(
     user.id,
     queueId,
     newRank
+  );
+
+  if (error) {
+    return { data: null, error };
+  }
+
+  return { data, error: null };
+}
+
+/**
+ * Reorder all queue items at once to avoid unique constraint violations
+ */
+export async function reorderQueueItemsAction(
+  rankUpdates: Array<{ queueId: string; newRank: number }>
+) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { data: null, error: "You must be logged in" };
+  }
+
+  const { data, error } = await DraftService.reorderQueueItems(
+    user.id,
+    rankUpdates
   );
 
   if (error) {

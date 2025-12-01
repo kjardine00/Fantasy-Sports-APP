@@ -79,7 +79,7 @@ const DraftPage = () => {
       </div>
 
       <ConfirmationModal
-        isOpen={showCompletionModal}
+        isOpen={false}
         onClose={() => {}}
         onConfirm={() => {
           router.push(`/league/${shortCode}/rosters`);

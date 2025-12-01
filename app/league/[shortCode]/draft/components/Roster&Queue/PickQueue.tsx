@@ -1,11 +1,64 @@
-import React from "react";
+"use client";
+
+import React, { useState, useEffect } from "react";
 import { useDraft } from "../../context/DraftContext";
-import { removeFromQueueAction } from "@/lib/server_actions/draft_actions";
+import { removeFromQueueAction, reorderQueueItemsAction } from "@/lib/server_actions/draft_actions";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import IconDefault from "@/app/components/Default/IconDefault";
+import { SortableList } from "@/app/components/Sortable/SortableList";
+import { SortableItem } from "@/app/components/Sortable/SortableItem";
+import { QueueItemWithPlayer } from "../../context/DraftContext";
+
+// Type for queue items with required ID (needed for SortableList)
+type QueueItemWithRequiredId = QueueItemWithPlayer & { id: string };
 
 const PickQueue = () => {
-  const { myQueue } = useDraft();
+  const { myQueue, draft, refreshMyQueue } = useDraft();
+  const [items, setItems] = useState<QueueItemWithRequiredId[]>([]);
+
+  // Sync local state with context when myQueue changes
+  // Filter out items without IDs since SortableList requires them
+  useEffect(() => {
+    if (myQueue) {
+      const itemsWithIds = myQueue.filter((item): item is QueueItemWithRequiredId => 
+        !!item.id
+      );
+      setItems(itemsWithIds);
+    }
+  }, [myQueue]);
+
+  const handleReorder = async (newItems: QueueItemWithRequiredId[]) => {
+    // Optimistically update UI
+    setItems(newItems);
+
+    if (!draft?.id) {
+      console.error("No draft ID available");
+      return;
+    }
+
+    // Create rank updates for all items to avoid unique constraint violations
+    const rankUpdates = newItems.map((item, index) => ({
+      queueId: item.id,
+      newRank: index + 1, // rank is 1-indexed
+    }));
+
+    try {
+      const result = await reorderQueueItemsAction(rankUpdates);
+
+      if (result.error) {
+        console.error("Failed to reorder queue:", result.error);
+        // Revert on error
+        setItems(items);
+      } else {
+        // Refresh queue to get updated data from server
+        await refreshMyQueue();
+      }
+    } catch (error) {
+      console.error("Error reordering queue:", error);
+      // Revert on error
+      setItems(items);
+    }
+  };
 
   return (
     <div>
@@ -24,16 +77,21 @@ const PickQueue = () => {
       </div>
       <div className="divider w-full my-2 mx-0"></div>
 
-      {!myQueue || myQueue.length === 0 ? (
-        <div className="text-center text-sm text-base-content/60 py-4">
-          Your queue is empty. Add players from the draftable players list.
-        </div>
-      ) : (
-        myQueue.map((queueItem, index) => {
-          const player = queueItem.player; // Already enriched!
+      <SortableList
+        items={items}
+        onReorder={handleReorder}
+        emptyMessage="Your queue is empty. Add players from the draftable players list."
+        renderItem={(queueItem, index) => {
+          const player = queueItem.player;
           
           return (
-            <div key={queueItem.id || index} className="m-0 p-0">
+            <SortableItem
+              key={queueItem.id}
+              id={queueItem.id}
+              className="m-0 p-0"
+              showDragHandle={true}
+              dragHandleClassName="cursor-grab active:cursor-grabbing"
+            >
               <div className="flex flex-row items-center gap-2 my-2 mx-0">
                 <div className="text-2xl font-bold">{index + 1}</div>
                 <img
@@ -41,7 +99,7 @@ const PickQueue = () => {
                   alt={player.name}
                   className="w-10 h-10"
                 />
-                <div className="text-lg">{player.name}</div>
+                <div className="text-lg flex-1">{player.name}</div>
                 <ButtonDefault
                   onClick={() => {
                     removeFromQueueAction(queueItem.draft_id, queueItem.player_id);
@@ -53,15 +111,13 @@ const PickQueue = () => {
                   <IconDefault name="delete" />
                 </ButtonDefault>
               </div>
-              <div
-                className={
-                  index < myQueue.length - 1 ? `divider m-0 p-0` : ""
-                }
-              ></div>
-            </div>
+              {index < items.length - 1 && (
+                <div className="divider m-0 p-0"></div>
+              )}
+            </SortableItem>
           );
-        })
-      )}
+        }}
+      />
     </div>
   );
 };

@@ -26,6 +26,7 @@ import {
   findByUserWithPlayers as getUserQueueWithPlayers,
   removeByPlayer as removePlayerFromQueue,
   updateRank as updateQueueRank,
+  updateAllRanks as updateAllQueueRanks,
   removePlayerFromAll as removePlayerFromAllQueues,
 } from "@/lib/database/queries/draft_queue_queries";
 import {
@@ -404,6 +405,23 @@ export class DraftService {
 
     if (error) {
       return { data: null, error: error.message };
+    }
+
+    return { data: null, error: null };
+  }
+
+  /**
+   * Reorders all queue items for a user by updating all ranks at once.
+   * This prevents unique constraint violations when reordering.
+   */
+  static async reorderQueueItems(
+    userId: string,
+    rankUpdates: Array<{ queueId: string; newRank: number }>
+  ) {
+    const { error } = await updateAllQueueRanks(userId, rankUpdates);
+
+    if (error) {
+      return { data: null, error: error.message || "Failed to reorder queue" };
     }
 
     return { data: null, error: null };
