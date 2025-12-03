@@ -1,0 +1,40 @@
+    App: set current week for a league
+        Insert or update a row in public.weeks with (league_id, week_number, status = 'active').
+        Example: app calls REST/SQL to set week active when matchups start.
+
+    Live scoring (data ingestion)
+        Insert/update rows in public.player_weekly with stats including a numeric points field.
+        When a player's points go from 0/null to >0 (or on first insert >0), the DB trigger will:
+            Call snapshot_user_roster_for_week for each roster containing that player.
+            Lock only those roster slots by setting rosters.locked_for_week = week_number and locked_at = now().
+            Create roster_snapshots entries for the full roster (idempotent).
+
+    Matchup snapshot usage
+        Use public.roster_snapshots for matchup scoring for the given week — these rows are immutable (unique constraint prevents duplicates).
+        roster_snapshots.player_points will be filled when player_weekly exists; otherwise join to player_weekly by week when computing scores.
+
+    App reads
+        To show per-slot live scored points for a user:
+            Query public.rosters for the user; locked slots have locked_for_week = current week.
+            Join to public.player_weekly ON player_id AND week_number to get live points.
+        To show full-week lineup for matchups:
+            Query public.roster_snapshots WHERE user_id = X AND week_number = W.
+
+    Write protection (RLS)
+        Ensure your authenticated requests use the Supabase client with the user logged in.
+        The RLS policies prevent updates/deletes to roster slots when locked_for_week matches an active week in public.weeks.
+        The app should rely on the snapshot and trigger to lock slots; do not attempt to update locked_for_week from the client.
+
+    Optional polish (recommended)
+        Add an INSERT policy on rosters similar to UPDATE if users can create slots.
+        Set a system actor id in snapshot_user_roster_for_week if you want locked_at attribution (not required).
+        Add an index on player_weekly(player_id, week_number) for join performance.
+        Add background job or edge function to finalize any late snapshots at week end if needed.
+
+    How to call/access (practical)
+        To set active week: call SQL via Supabase REST or client RPC:
+            Upsert into public.weeks (league_id, week_number, status='active').
+        To fetch live slot points:
+            SELECT r.*, pw.stats->>'points' AS points FROM public.rosters r LEFT JOIN public.player_weekly pw ON pw.player_id = r.player_id AND pw.week_number = ;
+        To fetch matchup roster snapshot:
+            SELECT * FROM public.roster_snapshots WHERE user_id = AND week_number = ;

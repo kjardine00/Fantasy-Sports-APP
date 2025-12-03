@@ -44,7 +44,7 @@ const EditTeamModal = ({
       <div className="relative z-10">
         <div className="flex items-center justify-center">
           <ExitButtonDefault onClick={onClose} aria-label="Close" />
-          <div className="card w-96 bg-base-100 shadow-xl">
+          <div className="card w-full max-w-2xl bg-base-100 shadow-xl">
             <div className="card-body p-8">
               <h2 className="card-title text-2xl mb-4">Edit Team</h2>
               <EditTeamForm

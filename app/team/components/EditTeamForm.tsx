@@ -3,6 +3,7 @@
 import { useState, useEffect, useActionState } from "react";
 import { updateTeamAction } from "@/lib/server_actions/member_actions";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
+import TeamIconSelector from "./TeamIconSelector";
 
 interface EditTeamFormProps {
   initialTeamName: string;
@@ -43,12 +44,18 @@ const EditTeamForm = ({
     <form className="space-y-3" action={formAction}>
       <input type="hidden" name="leagueId" value={leagueId} />
       <input type="hidden" name="teamId" value={teamId} />
+      <input type="hidden" name="teamLogo" value={teamLogo} />
 
       {state?.error && (
         <div className="alert alert-error mb-4">
           <span>{state.error}</span>
         </div>
       )}
+
+      <TeamIconSelector
+        selectedIcon={teamLogo}
+        onIconSelect={setTeamLogo}
+      />
 
       <div className="form-control">
         <label className="label py-1" htmlFor="teamName">
@@ -64,33 +71,6 @@ const EditTeamForm = ({
           className="input input-bordered w-full"
           placeholder="Enter team name"
         />
-      </div>
-
-      <div className="form-control">
-        <label className="label py-1" htmlFor="teamLogo">
-          <span className="label-text font-medium">Team Logo URL</span>
-        </label>
-        <input
-          id="teamLogo"
-          name="teamLogo"
-          type="text"
-          value={teamLogo}
-          onChange={(e) => setTeamLogo(e.target.value)}
-          className="input input-bordered w-full"
-          placeholder="Enter team logo URL"
-        />
-        {teamLogo && (
-          <div className="mt-2">
-            <img
-              src={teamLogo}
-              alt="Team logo preview"
-              className="size-16 object-contain"
-              onError={(e) => {
-                e.currentTarget.src = "/icons/baseball-bat.svg";
-              }}
-            />
-          </div>
-        )}
       </div>
 
       <div className="card-actions flex justify-end gap-2 mt-6">
