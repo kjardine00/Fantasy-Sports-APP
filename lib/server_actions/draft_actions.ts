@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { Result } from "@/lib/types";
-import { Draft } from "@/lib/types/database_types";
+import { Draft, DraftQueue } from "@/lib/types/database_types";
 import { requireAuth } from "@/lib/contexts/UserContext";
 import { createClient } from "@/lib/database/server";
 import { DraftService } from "@/lib/services/draft/draft_service";
@@ -444,7 +444,7 @@ export async function getUserQueueAction(draftId: string) {
   }
 
   // Enrich queue items with player data
-  const playerIds = data.map(q => q.player_id).filter(Boolean) as string[];
+  const playerIds = data.map((q: any) => q.player_id).filter(Boolean) as string[];
   
   if (playerIds.length === 0) {
     // Return empty array if no queue items
@@ -462,7 +462,7 @@ export async function getUserQueueAction(draftId: string) {
   );
 
   // Combine queue items with enriched players
-  return data.map(queueItem => ({
+  return data.map((queueItem: DraftQueue) => ({
     ...queueItem,
     player: enrichedMap.get(queueItem.player_id)!,
   }));
@@ -479,7 +479,7 @@ export async function getDraftPicksAction(draftId: string) {
   }
 
   // Enrich picks with player data
-  const playerIds = [...new Set(data.map(pick => pick.player_id).filter(Boolean))] as string[];
+  const playerIds = [...new Set(data.map((pick: any) => pick.player_id).filter(Boolean))] as string[];
   
   if (playerIds.length === 0) {
     return { data: [], error: null };
@@ -496,7 +496,7 @@ export async function getDraftPicksAction(draftId: string) {
   );
 
   // Combine picks with enriched players
-  const picksWithPlayers = data.map(pick => ({
+  const picksWithPlayers = data.map((pick: any) => ({
     ...pick,
     player: enrichedMap.get(pick.player_id)!,
   }));

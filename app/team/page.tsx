@@ -1,10 +1,11 @@
 import React from "react";
 import TeamInfoCard from "./components/TeamInfoCard";
 import RosterCard from "./components/RosterCard";
-import GlossaryCard from "../components/GlossaryCard";
+import GlossaryCard from "./components/GlossaryCard";
 import { MembersService } from "@/lib/services/league/members_service";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { ProfileService } from "@/lib/services/profile/profile_service";
+import { DraftService } from "@/lib/services/draft/draft_service";
 
 type SearchParams = {
   leagueId: string;
@@ -17,28 +18,20 @@ const TeamPage = async ({ searchParams }: { searchParams: SearchParams }) => {
   const teamId = params.teamId as string;
 
   if (!leagueId || !teamId) {
-    console.error("League ID: " + leagueId + " or team ID: " + teamId + " is missing");
+    console.error(
+      "League ID: " + leagueId + " or team ID: " + teamId + " is missing"
+    );
     return <div>Error loading team data</div>;
   }
-  
+
   const member = await MembersService.getMemberInfobyTeamId(leagueId, teamId);
-  if (member.error || !member.data) {
-    console.error(member.error);
-    return <div>Error loading team data</div>;
-  }
-  
-  const league = await LeagueService.getLeague(leagueId);
-  if (league.error || !league.data) {
-    console.error(league.error);
-    return <div>Error loading league data</div>;
-  }
-  
-  const profile = await ProfileService.getProfile(member.data.user_id);
-  if (profile.error || !profile.data) {
-    console.error(profile.error);
-    return <div>Error loading profile data</div>;
-  }
-  
+
+  const [league, profile, draft] = await Promise.all([
+    LeagueService.getLeague(leagueId),
+    ProfileService.getProfile(member.data?.user_id ?? ""),
+    DraftService.getDraftByLeagueId(leagueId),
+  ]);
+
   return (
     <>
       <div className="container mx-auto px-4 py-8">
@@ -50,6 +43,7 @@ const TeamPage = async ({ searchParams }: { searchParams: SearchParams }) => {
             leagueName={league.data?.name ?? ""}
             leagueId={leagueId}
             leagueShortCode={league.data?.short_code ?? ""}
+            teamId={teamId}
           />
         </div>
         <div className="flex flex-col gap-4 py-2">

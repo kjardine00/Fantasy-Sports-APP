@@ -3,6 +3,9 @@
 import { MemberRow } from "../types/members_types";
 import { League, LeagueMember } from "../types/database_types";
 import { MembersService } from "../services/league/members_service";
+import { findByTeamId } from "@/lib/database/queries/leagues_members_queries";
+import { createClient } from "@/lib/database/server";
+import { TABLES } from "@/lib/database/tables";
 
 /**
  * Get members table data using already-fetched members (optimized version)
@@ -59,3 +62,48 @@ export async function getAllLeagueMembersAction(leagueId: string) {
 
     return result.data;
 }
+
+export async function updateTeamAction(
+    prevState: { success: boolean; error?: string } | null,
+    formData: FormData
+  ): Promise<{ success: boolean; error?: string }> {
+    try {
+      const leagueId = formData.get("leagueId") as string;
+      const teamId = formData.get("teamId") as string;
+      const teamName = formData.get("teamName") as string;
+      const teamLogo = formData.get("teamLogo") as string;
+  
+      if (!leagueId || !teamId || !teamName) {
+        return { success: false, error: "Missing required fields" };
+      }
+  
+      // Find the member
+      const memberResult = await findByTeamId(leagueId, teamId);
+      if (memberResult.error || !memberResult.data) {
+        return { success: false, error: memberResult.error || "Team not found" };
+      }
+  
+      // Update the member
+      const supabase = await createClient();
+      const { error } = await supabase
+        .from(TABLES.LEAGUES_MEMBERS)
+        .update({
+          team_name: teamName,
+          team_icon: teamLogo || null,
+        })
+        .eq("league_id", leagueId)
+        .eq("league_number", parseInt(teamId));
+  
+      if (error) {
+        return { success: false, error: error.message };
+      }
+  
+      return { success: true };
+    } catch (error) {
+      console.error("Error updating team:", error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to update team",
+      };
+    }
+  }

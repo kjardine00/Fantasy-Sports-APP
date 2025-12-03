@@ -120,7 +120,7 @@ export async function removePlayerFromAllQueues(
 }
 
 export async function updateRank(queueId: string, newRank: number) {
-  const supabase = createClient();
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.DRAFT_QUEUES)
     .update({

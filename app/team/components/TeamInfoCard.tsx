@@ -2,6 +2,7 @@ import Link from "next/link";
 import React from "react";
 import DraftCard from "@/app/components/DraftCountdown/DraftCard";
 import { getDraftByLeagueIDAction } from "@/lib/server_actions/draft_actions";
+import EditTeamBtn from "./EditTeamBtn";
 
 interface TeamInfoCardProps {
   teamName: string;
@@ -12,16 +13,25 @@ interface TeamInfoCardProps {
   leagueId: string;
   leagueShortCode: string;
   leagueName: string;
+  teamId: string;
 }
 
-const TeamInfoCard = async ({ teamName, teamLogo, teamManager, leagueName, leagueId, leagueShortCode }: TeamInfoCardProps) => {
+const TeamInfoCard = async ({ 
+  teamName, 
+  teamLogo, 
+  teamManager, 
+  leagueName, 
+  leagueId, 
+  leagueShortCode,
+  teamId,
+}: TeamInfoCardProps) => {
 
   const { data: draftData, error: draftError } = await getDraftByLeagueIDAction(leagueId);
 
   return (
     <div className="card bg-base-200 card-xl shadow-sm">
       <div className="card-body">
-        <div className="flex py-4 flex-row items-start justify-between gap-2">
+        <div className="flex flex-row items-start justify-between gap-2">
           <div className="flex flex-row items-start gap-2">
             <img
               src={teamLogo ? teamLogo : "/icons/baseball-bat.svg"}
@@ -49,14 +59,12 @@ const TeamInfoCard = async ({ teamName, teamLogo, teamManager, leagueName, leagu
             </div>
           </div>
 
-          <button className="setting-btn btn btn-outline rounded-full">
-            <img
-              src="/icons/setting-gear-icon.svg"
-              alt="back"
-              className="w-6 h-6 invert text-info"
-            />
-            <h4 className="text-sm text-info font-semibold">Team Settings</h4>
-          </button>
+          <EditTeamBtn
+            teamName={teamName}
+            teamLogo={teamLogo}
+            leagueId={leagueId}
+            teamId={teamId}
+          />
         </div>
 
         <div>

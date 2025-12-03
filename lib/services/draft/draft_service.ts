@@ -52,6 +52,15 @@ export class DraftService {
     return success(data);
   }
 
+  static async getDraftByLeagueId(leagueId: string) {
+    const { data, error } = await findByLeagueId(leagueId);
+    if (error) {
+      console.error("❌ Failed to fetch draft data by league ID: " + error);
+      return failure(error || "Failed to fetch draft data by league ID");
+    }
+    return success(data);
+  }
+
   static async getDraftPicksData(draftId: string) {
     const { data, error } = await findDraftPicks(draftId);
     if (error) {
@@ -101,6 +110,7 @@ export class DraftService {
       total_rounds: totalRounds,
       pick_time_limit_seconds: 90,
       draft_order_type: draftType,
+      is_completed: false,
     };
 
     const { data, error } = await create(newDraft);
@@ -157,7 +167,7 @@ export class DraftService {
 
     if (!members || members.length === 0) return;
 
-    const hasOrder = members.some((m) => m.draft_pick_order !== null);
+    const hasOrder = members.some((m: any) => m.draft_pick_order !== null);
     if (hasOrder) return;
 
     const shuffled = [...members].sort(() => Math.random() - 0.5);
