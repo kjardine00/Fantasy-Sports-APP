@@ -6,6 +6,7 @@ import { MembersService } from "@/lib/services/league/members_service";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { ProfileService } from "@/lib/services/profile/profile_service";
 import { DraftService } from "@/lib/services/draft/draft_service";
+import { TeamService } from "@/lib/services/team/team_service";
 
 type SearchParams = {
   leagueId: string;
@@ -26,10 +27,11 @@ const TeamPage = async ({ searchParams }: { searchParams: SearchParams }) => {
 
   const member = await MembersService.getMemberInfobyTeamId(leagueId, teamId);
 
-  const [league, profile, draft] = await Promise.all([
+  const [league, profile, draft, week] = await Promise.all([
     LeagueService.getLeague(leagueId),
     ProfileService.getProfile(member.data?.user_id ?? ""),
     DraftService.getDraftByLeagueId(leagueId),
+    TeamService.getWeek()
   ]);
 
   return (
@@ -47,7 +49,7 @@ const TeamPage = async ({ searchParams }: { searchParams: SearchParams }) => {
           />
         </div>
         <div className="flex flex-col gap-4 py-2">
-          <RosterCard />
+          <RosterCard week={week.data?.week_number ?? 1} />
         </div>
         <div className="flex flex-col gap-4 py-2">
           <GlossaryCard />

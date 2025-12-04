@@ -9,8 +9,8 @@ import WeekRange from './WeekRange'
 import { SetLineUp } from './SetLineUp'
 import { getPlayerIcon } from '@/lib/assets'
 
-const RosterCard = () => {
-  const [week, setWeek] = useState(1)
+const RosterCard = ({ week }: { week: number }) => {
+  const [weekNumber, setWeekNumber] = useState(week)
   const [pitcher, setPitcher] = useState<EnrichedPlayer | null>(null)
   const [activePlayers, setActivePlayers] = useState<EnrichedPlayer[]>([])
   const [benchPlayers, setBenchPlayers] = useState<EnrichedPlayer[]>([])
@@ -131,7 +131,7 @@ const RosterCard = () => {
     <div className="card bg-base-200 card-xl shadow-sm">
       <div className="card-body">
         <div className="date-range">
-          <WeekRange week={week} setWeek={setWeek} />
+          <WeekRange week={weekNumber} setWeek={setWeekNumber} />
         </div>
 
         <div className="divider w-full my-2 mx-0"></div>

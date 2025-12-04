@@ -11,6 +11,8 @@ export const TABLES = {
     PLAYERS: "players",
     PROFILES: "profiles",
     ROSTERS: "rosters",
+    ROSTER_SNAPSHOTS: "roster_snapshots",
+    WEEKS: "weeks",
     TRADES: "trades",
     DRAFTS: "drafts",
     DRAFT_PICKS: "draft_picks",

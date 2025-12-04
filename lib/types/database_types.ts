@@ -174,3 +174,23 @@ export interface Trade {
   created_at?: string | null;
   completed_at?: string | null;
 }
+
+export interface roster_snapshots {
+  id?: string;
+  league_id: string;
+  user_id: string;
+  week_number: number;
+  slot_role: string;
+  slot_number: number;
+  player_id: string;
+  locked: boolean;
+  player_points: number;
+  created_at?: string | null;  
+}
+
+export interface weeks {
+  week_number: number;
+  start_at: string;
+  end_at: string;
+  status: 'active' | 'inactive';
+}

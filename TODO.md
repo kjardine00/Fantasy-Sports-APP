@@ -30,4 +30,4 @@
 [] Have invite link generic hide itself when the league is full
 
 12/3/2025
-[]
+[] Setup Something for first week for the league? IDK This is weird because schedule stuffs
