@@ -31,3 +31,28 @@
 
 12/3/2025
 [] Setup Something for first week for the league? IDK This is weird because schedule stuffs
+
+
+12/08/2025
+[] Fix bug where when the draft starts manually there isn't a current draft set first and then the page loads and then there isn't a current drafter so nothing loads if you refresh it works but the timer already is started which is bad. 
+
+https://adtjrzxmjarshrlpghsf.supabase.co/functions/v1/draft-auto-pick
+
+
+
+
+
+Caller: should the function require/accept caller and validate it equals drafts.current_user_id? (yes/no/optional)
+    Yes we should validate that the drafts.current_user_id is the caller uuid.
+Picking user: should the pick always use drafts.current_user_id (recommended), or compute the next user via leagues_members?
+    The pick should always use the drafts.current_user_id as that should be the only user ever making picks in the db.
+Queue order: use rank ASC, created_at ASC? (confirm)
+    the queue order should be done only by which rank is #1
+Random fallback: OK to use ORDER BY random() LIMIT 1? (good for N≈100s; if you have 10k+ candidate players we should choose an alternative)
+    There will be roughy 150 total available players if no picks have been made, what do you think is the best option? 
+After inserting pick, should the function automatically advance drafts.current_pick and compute next drafts.current_user_id using leagues_members and draft_order_type? (yes/no — if yes, confirm snake behavior rules).
+    Right now we are using a trigger draft_picks_after_insert_advance_draft to advance the draft after a pick is made. Can this trigger be reused or would it already advance the pick because its waiting to an update to draft_picks? 
+Response format preference: JSON { success, pick, draft } or return draft_picks row directly?
+    The response can be the JSON object. 
+
+Once you confirm these, I’ll produce the complete PL/pgSQL function SQL for review (and then we can run it).

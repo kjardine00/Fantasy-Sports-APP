@@ -15,6 +15,7 @@ import {
   findByLeagueId,
 } from "@/lib/database/queries/draft_queries";
 import { EnrichedPlayer } from "@/lib/types/player_types";
+import { AuthUser } from "@/lib/types/auth_types";
 
 export async function fetchAllDraftData(draftId: string) {
   const draft = await DraftService.getDraftData(draftId);
@@ -256,7 +257,7 @@ export async function updateScheduledStartAction(
 }
 
 export async function makeDraftPickAction(draftId: string, playerId: string) {
-  const { user } = await requireAuth();
+  const { user }: { user: AuthUser } = await requireAuth();
   if (!user) {
     console.error("User not logged in");
     throw new Error("User not logged in");

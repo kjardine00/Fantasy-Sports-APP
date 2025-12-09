@@ -59,37 +59,37 @@ export function useDraftChannel(
       config: { private: true },
     });
 
-    channelDraft.on("broadcast", { event: "*" }, (payload) => {
+    channelDraft.on("broadcast", { event: "*" }, (payload: any) => {
       console.log("🔔 draft broadcast payload", payload);
       refreshDraft();
     });
 
-    channelDraftPicks.on("broadcast", { event: "*" }, (payload) => {
+    channelDraftPicks.on("broadcast", { event: "*" }, (payload: any) => {
       console.log("🔔 picks broadcast payload", payload);
       refreshMyRoster();
       onPickMadeRef.current?.();
     });
 
-    channelDraftQueues.on("broadcast", { event: "*" }, (payload) => {
+    channelDraftQueues.on("broadcast", { event: "*" }, (payload: any) => {
       console.log("🔔 queue broadcast payload", payload);
       refreshMyQueue();
     });
 
-    channelDraft.subscribe((status) => {
+    channelDraft.subscribe((status: string) => {
       if (status === "SUBSCRIBED")
         console.log("✅ subscribed to drafts table updates", draftId);
       if (status === "CHANNEL_ERROR")
         console.log("⚠️ failed to subscribe to drafts table updates", status);
     });
 
-    channelDraftPicks.subscribe((status) => {
+    channelDraftPicks.subscribe((status: string) => {
       if (status === "SUBSCRIBED")
         console.log("✅ subscribed to picks broadcasts");
       if (status === "CHANNEL_ERROR")
         console.log("⚠️ failed to subscribe to picks broadcasts", status);
     });
 
-    channelDraftQueues.subscribe((status) => {
+    channelDraftQueues.subscribe((status: string) => {
       if (status === "SUBSCRIBED")
         console.log("✅ subscribed to queues broadcasts");
       if (status === "CHANNEL_ERROR")
