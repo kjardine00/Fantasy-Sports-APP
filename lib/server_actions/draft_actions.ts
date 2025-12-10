@@ -284,18 +284,9 @@ export async function makeDraftPickAction(draftId: string, playerId: string) {
 /**
  * NOT IMPLEMENTED: Auto-pick for current user (from queue or best available)
  */
-export async function autoDraftPickAction(draftId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+export async function autoDraftPickAction(draftId: string, currentUserId: string) {
 
-  if (!user) {
-    return { data: null, error: "You must be logged in" };
-  }
-
-  const { data, error } = await DraftService.autoPick(draftId);
-
+  const { data, error } = await DraftService.autoPick(draftId, currentUserId);
   if (error) {
     return { data: null, error };
   }
@@ -512,6 +503,18 @@ export async function getActiveDraftAction(leagueId: string) {
   const { data, error } = await DraftService.getActiveDraft(leagueId);
 
   if (error) {
+    return { data: null, error };
+  }
+
+  return { data, error: null };
+}
+
+export async function timeOutAction(draftId: string, userId: string) {
+  // Call the edge function to auto-pick when time runs out
+  const { data, error } = await DraftService.autoPick(draftId, userId);
+
+  if (error) {
+    console.error("❌ Error in timeout auto-pick:", error);
     return { data: null, error };
   }
 

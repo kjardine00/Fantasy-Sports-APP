@@ -297,14 +297,106 @@ export class DraftService {
     return success(result.data);
   }
 
-  static async autoPick(draftId: string) {
-    const { data, error } = await getDraftPicksWithPlayers(draftId);
-
-    if (error) {
-      return { data: null, error: error.message };
+  static async autoPick(draftId: string, callerId?: string) {
+    // Basic validation
+    if (!draftId) {
+      return { data: null, error: "Invalid draft_id" };
     }
 
-    return { data, error: null };
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    
+    if (!serviceRoleKey) {
+      console.error("❌ SUPABASE_SERVICE_ROLE_KEY not configured");
+      return { data: null, error: "Service role key not configured" };
+    }
+
+    if (!anonKey) {
+      console.error("❌ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY not configured");
+      return { data: null, error: "Anon key not configured" };
+    }
+
+    const functionUrl = `${supabaseUrl}/functions/v1/draft-auto-pick`;
+    const requestBody = { 
+      draft_id: draftId,
+      ...(callerId && { caller_id: callerId })
+    };
+
+    try {
+      const response = await fetch(functionUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': anonKey,
+          'Authorization': `Bearer ${serviceRoleKey}`
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      // Get response body
+      const responseText = await response.text();
+      let responseData;
+      
+      try {
+        responseData = JSON.parse(responseText);
+      } catch {
+        responseData = { error: responseText || `HTTP ${response.status}` };
+      }
+
+      // Log response with request ID if available
+      const requestId = response.headers.get('sb-request-id') || 
+                       response.headers.get('x-deno-execution-id') ||
+                       'unknown';
+      
+      console.log(`📝 Edge function response`, {
+        status: response.status,
+        request_id: requestId,
+        draft_id: draftId,
+        success: response.ok,
+        response_data: responseData
+      });
+
+      // Success case
+      if (response.ok) {
+        // Check if response explicitly indicates failure
+        if (responseData && responseData.success === false) {
+          return { data: null, error: responseData.error || "Auto-pick failed" };
+        }
+        // If success is true or undefined, treat as success
+        return { data: responseData, error: null };
+      }
+
+      // Handle error codes
+      if (response.status === 400) {
+        console.error("❌ Bad request (400):", responseData);
+        return { data: null, error: responseData.error || "Invalid request" };
+      }
+
+      if (response.status === 401 || response.status === 403) {
+        console.error("❌ Authentication error:", response.status);
+        return { data: null, error: "Authentication failed" };
+      }
+
+      if (response.status === 409) {
+        console.warn("⚠️ Conflict (409) - concurrent pick detected");
+        return { data: null, error: "Concurrent pick detected" };
+      }
+
+      // Other errors
+      console.error(`❌ Edge function error (${response.status}):`, responseData);
+      return { 
+        data: null, 
+        error: responseData.error || `Edge function failed: ${response.status}` 
+      };
+
+    } catch (err) {
+      console.error("❌ Unexpected error calling edge function:", err);
+      return { 
+        data: null, 
+        error: err instanceof Error ? err.message : "Unknown error" 
+      };
+    }
   }
 
   static async getDraftPicks(draftId: string) {

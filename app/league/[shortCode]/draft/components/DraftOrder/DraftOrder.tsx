@@ -8,6 +8,7 @@ import UpcomingPicks from "./UpcomingPicks";
 import { useDraft } from "../../context/DraftContext";
 import { useLeague } from "../../../LeagueContext";
 import { LeagueMember } from "@/lib/types/database_types";
+import { timeOutAction } from "@/lib/server_actions/draft_actions";
 
 const DraftOrder = () => {
   const { draft, isLoading, error } = useDraft();
@@ -138,8 +139,8 @@ const DraftOrder = () => {
     return <div>No Active Drafter</div>;
   }
 
-  const timeOut = () => {
-    // console.log("Time is up")
+  const timeOut = async () => {
+    await timeOutAction(draft?.id ?? "", currentDrafter.userId);
   };
 
   return (
