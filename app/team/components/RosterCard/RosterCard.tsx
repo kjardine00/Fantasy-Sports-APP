@@ -1,12 +1,9 @@
 "use client"
 
 import React, { useState, useEffect } from 'react'
-import PlayerRow from '../../players/components/PlayerRow'
-import { findByTeam } from '@/lib/database/queries/roster_queries'
-import { Player, Roster } from '@/lib/types/database_types'
 import { EnrichedPlayer } from '@/lib/types/player_types'
 import WeekRange from './WeekRange'
-import { SetLineUp } from './SetLineUp'
+import SetLineUp from './SetLineUp'
 import { getPlayerIcon } from '@/lib/assets'
 
 const RosterCard = ({ week }: { week: number }) => {

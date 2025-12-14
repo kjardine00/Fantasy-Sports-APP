@@ -1,6 +1,6 @@
 import React from "react";
 import TeamInfoCard from "./components/TeamInfoCard";
-import RosterCard from "./components/RosterCard";
+import RosterCard from "./components/RosterCard/RosterCard";
 import GlossaryCard from "./components/GlossaryCard";
 import { MembersService } from "@/lib/services/league/members_service";
 import { LeagueService } from "@/lib/services/league/leagues_service";
