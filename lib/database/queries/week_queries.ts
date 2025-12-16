@@ -1,12 +1,12 @@
 import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
-import { weeks } from "@/lib/types/database_types";
+import { Weeks } from "@/lib/types/database_types";
 import { Result, success, failure } from "@/lib/types";
 
 // Emojis for logging : ❌ ✅ ⚠️ 💾
 // ============== FIND ==============
 
-export async function findWeek() : Promise<Result<weeks>> {
+export async function findWeek() : Promise<Result<Weeks>> {
     const supabase = await createClient();
     const { data, error } = await supabase
         .from(TABLES.WEEKS)

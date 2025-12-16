@@ -17,3 +17,17 @@ export async function findByTeam(user_id: string, league_id: string): Promise<Re
     }
     return success(data ?? []);
 }
+
+export async function findTeamByLeagueIdAndUserId(leagueId: string, userId: string) : Promise<Result<Roster[]>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+    .from(TABLES.ROSTERS)
+    .select('*')
+    .eq('league_id', leagueId)
+    .eq('user_id', userId)
+
+    if (error) {
+        return failure(error.message);
+    }
+    return success(data ?? []);
+}

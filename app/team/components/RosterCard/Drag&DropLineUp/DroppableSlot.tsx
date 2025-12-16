@@ -2,14 +2,14 @@
 
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import { EnrichedPlayer } from '@/lib/types/player_types';
+import { EnrichedRosterPlayer } from '@/lib/types/player_types';
 import { OverTarget } from '../types';
 import PlayerRow from './PlayerRow';
 import PlayerCard from './PlayerCard';
 
 interface DroppableSlotProps {
   id: string;
-  player: EnrichedPlayer | null;
+  player: EnrichedRosterPlayer | null;
   slotIndex: number;
   isOnBench: boolean;
   overTarget?: OverTarget | null;
@@ -40,8 +40,8 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget }: Droppab
           ${willSwap ? 'ring-2 ring-warning' : ''}
         `}
       >
-        {player ? (
-          <PlayerCard player={player} />
+        {player && player.player ? (
+          <PlayerCard player={player.player} />
         ) : (
           <div className="flex items-center justify-center h-full text-base-content/40 text-sm">
             Empty Slot {slotIndex + 1}
@@ -68,8 +68,8 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget }: Droppab
           ${willSwap ? 'ring-2 ring-warning ring-inset' : ''}
         `}
       >
-        {player ? (
-          <PlayerRow player={player} />
+        {player && player.player ? (
+          <PlayerRow player={player.player} />
         ) : (
           <td colSpan={6} className="p-4 text-center text-base-content/40">
             {isTarget && willSwap ? (

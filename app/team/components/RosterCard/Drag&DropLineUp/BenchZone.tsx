@@ -3,11 +3,11 @@
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
 import { OverTarget } from '../types';
-import { EnrichedPlayer } from '@/lib/types/player_types';
+import { EnrichedRosterPlayer } from '@/lib/types/player_types';
 import PlayerCard from './PlayerCard';
 
 interface BenchZoneProps {
-  players: EnrichedPlayer[];
+  players: EnrichedRosterPlayer[];
   overTarget?: OverTarget | null;
 }
 
@@ -39,11 +39,13 @@ const BenchZone = ({ players, overTarget }: BenchZoneProps) => {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {players.map((player) => (
-              <PlayerCard
-                key={player.id}
-                player={player}
-              />
+            {players.map((rosterPlayer) => (
+              rosterPlayer.player && (
+                <PlayerCard
+                  key={rosterPlayer.player.id}
+                  player={rosterPlayer.player}
+                />
+              )
             ))}
           </div>
         )}

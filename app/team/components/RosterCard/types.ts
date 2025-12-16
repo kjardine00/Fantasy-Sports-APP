@@ -1,8 +1,8 @@
-import {EnrichedPlayer} from '@/lib/types/player_types';
+import { EnrichedPlayer, EnrichedRosterPlayer } from '@/lib/types/player_types';
 
 export type ZoneType = 'batting' | 'pitching' | 'bench';
 
-export type Slot = { EnrichedPlayer: EnrichedPlayer | null; }
+export type Slot = { EnrichedPlayer: EnrichedRosterPlayer | null; }
 
 export interface ZoneLimits {
     bench: null;
@@ -16,7 +16,7 @@ export interface PlayerPosition {
 }
 
 export interface LineupState {
-    bench: EnrichedPlayer[];
+    bench: EnrichedRosterPlayer[];
     batting: Slot[];
     pitching: Slot[];
     limits: ZoneLimits;

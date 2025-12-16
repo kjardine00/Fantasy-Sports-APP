@@ -175,7 +175,7 @@ export interface Trade {
   completed_at?: string | null;
 }
 
-export interface roster_snapshots {
+export interface RosterSnapshots {
   id?: string;
   league_id: string;
   user_id: string;
@@ -188,7 +188,7 @@ export interface roster_snapshots {
   created_at?: string | null;  
 }
 
-export interface weeks {
+export interface Weeks {
   week_number: number;
   start_at: string;
   end_at: string;

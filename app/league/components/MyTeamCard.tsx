@@ -12,7 +12,7 @@ const MyTeamCard = () => {
       <div className="card-body">
         <div className="flex justify-between items-center">
           <div className="flex items-center gap-3">
-            <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
+            <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
             <h3 className="card-title text-lg font-semibold">My Team</h3>
           </div>
           <Link href="/team/settings">

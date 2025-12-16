@@ -14,7 +14,7 @@ import {
   closestCenter,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { EnrichedPlayer } from '@/lib/types/player_types';
+import { EnrichedPlayer, EnrichedRosterPlayer } from '@/lib/types/player_types';
 import { LineupState, ZoneLimits, Slot, PlayerPosition, ZoneType, OverTarget } from './types';
 import BenchZone from './Drag&DropLineUp/BenchZone';
 import BattingZone from './Drag&DropLineUp/BattingZone';
@@ -23,9 +23,9 @@ import { getPlayerIcon } from '@/lib/assets';
 import Instructions from './Drag&DropLineUp/Instructions';
 
 interface SetLineUpProps {
-  pitcher: EnrichedPlayer | null;
-  activePlayers: EnrichedPlayer[];
-  benchPlayers: EnrichedPlayer[];
+  pitcher: EnrichedRosterPlayer[];
+  activePlayers: EnrichedRosterPlayer[];
+  benchPlayers: EnrichedRosterPlayer[];
 }
 
 const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => {
@@ -41,17 +41,17 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
     const pitchingSlots: Slot[] = Array(limits.pitching)
       .fill(null)
       .map(() => ({ EnrichedPlayer: null }));
-    if (pitcher) {
-      pitchingSlots[0] = { EnrichedPlayer: pitcher };
+    if (pitcher && pitcher.length > 0) {
+      pitchingSlots[0] = { EnrichedPlayer: pitcher[0] };
     }
 
     // Convert activePlayers to batting slot array
     const battingSlots: Slot[] = Array(limits.batting)
       .fill(null)
       .map(() => ({ EnrichedPlayer: null }));
-    activePlayers.forEach((player, index) => {
+    activePlayers.forEach((rosterPlayer, index) => {
       if (index < limits.batting) {
-        battingSlots[index] = { EnrichedPlayer: player };
+        battingSlots[index] = { EnrichedPlayer: rosterPlayer };
       }
     });
 
@@ -70,16 +70,16 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
     const pitchingSlots: Slot[] = Array(limits.pitching)
       .fill(null)
       .map(() => ({ EnrichedPlayer: null }));
-    if (pitcher) {
-      pitchingSlots[0] = { EnrichedPlayer: pitcher };
+    if (pitcher && pitcher.length > 0) {
+      pitchingSlots[0] = { EnrichedPlayer: pitcher[0] };
     }
 
     const battingSlots: Slot[] = Array(limits.batting)
       .fill(null)
       .map(() => ({ EnrichedPlayer: null }));
-    activePlayers.forEach((player, index) => {
+    activePlayers.forEach((rosterPlayer, index) => {
       if (index < limits.batting) {
-        battingSlots[index] = { EnrichedPlayer: player };
+        battingSlots[index] = { EnrichedPlayer: rosterPlayer };
       }
     });
 
@@ -109,20 +109,24 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
 
   // Helper: Find where a player currently is
   const findPlayerPosition = (playerId: string): PlayerPosition | null => {
-    // Check bench
-    const benchIndex = lineupState.bench.findIndex(p => p.id === playerId);
+    // Check bench - now comparing rosterPlayer.player?.id
+    const benchIndex = lineupState.bench.findIndex(rp => rp.player?.id === playerId);
     if (benchIndex !== -1) {
       return { zone: 'bench', slotIndex: benchIndex };
     }
 
     // Check batting slots
-    const battingIndex = lineupState.batting.findIndex(p => p?.EnrichedPlayer?.id === playerId);
+    const battingIndex = lineupState.batting.findIndex(
+      slot => slot?.EnrichedPlayer?.player?.id === playerId
+    );
     if (battingIndex !== -1) {
       return { zone: 'batting', slotIndex: battingIndex };
     }
 
     // Check pitching slots
-    const pitchingIndex = lineupState.pitching.findIndex(p => p?.EnrichedPlayer?.id === playerId);
+    const pitchingIndex = lineupState.pitching.findIndex(
+      slot => slot?.EnrichedPlayer?.player?.id === playerId
+    );
     if (pitchingIndex !== -1) {
       return { zone: 'pitching', slotIndex: pitchingIndex };
     }
@@ -131,7 +135,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
   };
 
   // Helper: Get player from any zone
-  const getPlayer = (playerId: string): EnrichedPlayer | null => {
+  const getPlayer = (playerId: string): EnrichedRosterPlayer | null => {
     const position = findPlayerPosition(playerId);
     if (!position) return null;
 
@@ -161,7 +165,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
 
       // Remove player from current position
       if (currentPosition.zone === 'bench') {
-        newState.bench = newState.bench.filter(p => p.id !== playerId);
+        newState.bench = newState.bench.filter(p => p.player?.id !== playerId);
       } else if (currentPosition.zone === 'batting') {
         newState.batting = [...newState.batting];
         newState.batting[currentPosition.slotIndex] = { EnrichedPlayer: null };
@@ -218,7 +222,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
       else {
         // Remove both from current positions
         if (pos1.zone === 'bench') {
-          newState.bench = newState.bench.filter(p => p.id !== player1Id);
+          newState.bench = newState.bench.filter(p => p.player?.id !== player1Id);
         } else if (pos1.zone === 'batting') {
           newState.batting = [...newState.batting];
           newState.batting[pos1.slotIndex] = { EnrichedPlayer: null };
@@ -228,7 +232,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
         }
 
         if (pos2.zone === 'bench') {
-          newState.bench = newState.bench.filter(p => p.id !== player2Id);
+          newState.bench = newState.bench.filter(p => p.player?.id !== player2Id);
         } else if (pos2.zone === 'batting') {
           newState.batting = [...newState.batting];
           newState.batting[pos2.slotIndex] = { EnrichedPlayer: null };
@@ -260,7 +264,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
   };
 
   // Track what's being dragged for overlay
-  const [activePlayer, setActivePlayer] = useState<EnrichedPlayer | null>(null);
+  const [activePlayer, setActivePlayer] = useState<EnrichedRosterPlayer | null>(null);
   
   // Track what's being dragged over for visual feedback
   const [overTarget, setOverTarget] = useState<OverTarget | null>(null);
@@ -294,7 +298,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
   };
 
   // Helper: Get player in a slot
-  const getPlayerInSlot = (zone: ZoneType, slotIndex: number): EnrichedPlayer | null => {
+  const getPlayerInSlot = (zone: ZoneType, slotIndex: number): EnrichedRosterPlayer | null => {
     if (zone === 'bench') {
       return lineupState.bench[slotIndex] || null;
     } else if (zone === 'batting') {
@@ -310,8 +314,8 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
     const parsed = parseDragId(active.id.toString());
     
     if (parsed.type === 'player' && parsed.playerId) {
-      const player = getPlayer(parsed.playerId);
-      setActivePlayer(player);
+      const rosterPlayer = getPlayer(parsed.playerId);
+      setActivePlayer(rosterPlayer);
     }
     setOverTarget(null); // Reset on new drag
   };
@@ -402,9 +406,9 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
       // Check if slot is occupied
       const playerInSlot = getPlayerInSlot(targetZone, targetSlotIndex);
 
-      if (playerInSlot) {
+      if (playerInSlot && playerInSlot.player) {
         // Swap: player in slot goes to dragged player's old position
-        swapPlayers(draggedPlayerId, playerInSlot.id);
+        swapPlayers(draggedPlayerId, playerInSlot.player.id);
       } else {
         // Move: place dragged player in empty slot
         movePlayer(draggedPlayerId, targetZone, targetSlotIndex);
@@ -470,17 +474,17 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
       </div>
 
       <DragOverlay>
-        {activePlayer ? (
+        {activePlayer && activePlayer.player ? (
           <div className="card bg-base-200 card-xl shadow-lg opacity-90">
             <div className="player-name flex flex-col items-center gap-2 p-2">
               <div className="w-24 h-24 rounded-full bg-secondary flex items-center justify-center">
                 <img
-                  src={activePlayer.character_icon || getPlayerIcon(activePlayer.name) || ""}
-                  alt={activePlayer.name}
+                  src={activePlayer.player.character_icon || getPlayerIcon(activePlayer.player.name) || ""}
+                  alt={activePlayer.player.name}
                   className="w-20 h-20"
                 />
               </div>
-              <div className="text-lg text-center w-24">{activePlayer.name}</div>
+              <div className="text-lg text-center w-24">{activePlayer.player.name}</div>
             </div>
           </div>
         ) : null}

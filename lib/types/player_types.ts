@@ -1,3 +1,5 @@
+import { Roster } from "./database_types";
+
 export interface EnrichedPlayer {
   // From players table
   id: string;
@@ -20,4 +22,8 @@ export interface EnrichedPlayer {
   chemistry_table_id?: number;
 
   league_stats?: {}
+}
+
+export interface EnrichedRosterPlayer extends Roster {
+  player: EnrichedPlayer | null;
 }

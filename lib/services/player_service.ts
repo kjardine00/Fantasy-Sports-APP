@@ -1,7 +1,7 @@
 import { getCharacterData } from "@/lib/character-data";
-import { EnrichedPlayer } from "@/lib/types/player_types";
+import { EnrichedPlayer, EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { getJerseyIcon, getPlayerIcon } from "@/lib/assets";
-import { Player } from "@/lib/types/database_types";
+import { Player, Roster } from "@/lib/types/database_types";
 import { RealTeams } from "@/lib/types/database_types";
 import { Result, success, failure } from "@/lib/types";
 import { find, findAll } from "../database/queries/players_queries";
@@ -82,5 +82,27 @@ export class PlayerService {
     const enriched = players.map((player) => this.enrichPlayer(player, teams));
 
     return success(enriched);
+  }
+  
+  static async enrichRosterData(roster: Roster[]) : Promise<Result<EnrichedRosterPlayer[]>> {
+    const playerIds = [...new Set(
+      roster
+        .map(r => r.player_id)
+        .filter((id): id is string => id !== null)
+    )];
+
+    const enrichedResult = await this.getEnrichedPlayers(playerIds);
+    if (enrichedResult.error || !enrichedResult.data) {
+      return failure(enrichedResult.error || "Failed to fetch enriched players");
+    }
+    const enrichedMap = new Map(enrichedResult.data?.map((p => [p.id, p]) || []))
+
+    return success(roster.map(roster => {
+      const player = roster.player_id ? enrichedMap.get(roster.player_id) : null;
+      return {
+        ...roster,
+        player: player ? player : null
+      }
+    }))
   }
 }
