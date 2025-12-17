@@ -26,9 +26,11 @@ interface SetLineUpProps {
   pitcher: EnrichedRosterPlayer[];
   activePlayers: EnrichedRosterPlayer[];
   benchPlayers: EnrichedRosterPlayer[];
+  editMode: boolean;
+  onLineupChange: (lineupState: LineupState) => void;
 }
 
-const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => {
+const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupChange }: SetLineUpProps) => {
   // Zone limits configuration (adjustable)
   const [limits] = useState<ZoneLimits>({
     bench: null,
@@ -62,6 +64,12 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
       limits,
     };
   });
+
+  useEffect(() => {
+    if (onLineupChange) {
+      onLineupChange(lineupState);
+    }
+  }, [lineupState, onLineupChange]);
 
   // Update state when props change (important for when data loads asynchronously)
   useEffect(() => {
@@ -315,6 +323,10 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
     
     if (parsed.type === 'player' && parsed.playerId) {
       const rosterPlayer = getPlayer(parsed.playerId);
+
+      if (!editMode || (rosterPlayer && rosterPlayer.locked)) {
+        return;
+      }
       setActivePlayer(rosterPlayer);
     }
     setOverTarget(null); // Reset on new drag
@@ -457,17 +469,20 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers }: SetLineUpProps) => 
           slots={lineupState.pitching} 
           maxSlots={limits.pitching}
           overTarget={overTarget}
+          editMode={editMode}
         />
         
         <BattingZone 
           slots={lineupState.batting} 
           maxSlots={limits.batting}
           overTarget={overTarget}
+          editMode={editMode}
         />
 
         <BenchZone 
           players={lineupState.bench}
           overTarget={overTarget}
+          editMode={editMode}
         />
       
         <Instructions />

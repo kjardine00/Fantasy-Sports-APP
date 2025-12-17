@@ -8,9 +8,10 @@ interface BattingZoneProps {
   slots: Slot[];
   maxSlots: number;
   overTarget?: OverTarget | null;
+  editMode: boolean;
 }
 
-const BattingZone = ({ slots, maxSlots, overTarget }: BattingZoneProps) => {
+const BattingZone = ({ slots, maxSlots, overTarget, editMode }: BattingZoneProps) => {
   return (
     <div className="w-full">
       <h3 className="text-lg font-semibold mb-4">
@@ -39,6 +40,7 @@ const BattingZone = ({ slots, maxSlots, overTarget }: BattingZoneProps) => {
                 slotIndex={index}
                 isOnBench={false}
                 overTarget={overTarget}
+                editMode={editMode}
               />
             ))}
           </tbody>

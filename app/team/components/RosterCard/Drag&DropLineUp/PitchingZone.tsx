@@ -8,9 +8,10 @@ interface PitchingZoneProps {
   slots: Slot[];
   maxSlots: number;
   overTarget?: OverTarget | null;
+  editMode: boolean;
 }
 
-const PitchingZone = ({ slots, maxSlots, overTarget }: PitchingZoneProps) => {
+const PitchingZone = ({ slots, maxSlots, overTarget, editMode }: PitchingZoneProps) => {
   return (
     <div className="w-full">
       <h3 className="text-lg font-semibold mb-4">
@@ -39,6 +40,7 @@ const PitchingZone = ({ slots, maxSlots, overTarget }: PitchingZoneProps) => {
                 slotIndex={index}
                 isOnBench={false}
                 overTarget={overTarget}
+                editMode={editMode}
               />
             ))}
           </tbody>

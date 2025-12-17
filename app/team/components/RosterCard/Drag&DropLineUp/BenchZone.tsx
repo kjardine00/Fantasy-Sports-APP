@@ -9,9 +9,10 @@ import PlayerCard from './PlayerCard';
 interface BenchZoneProps {
   players: EnrichedRosterPlayer[];
   overTarget?: OverTarget | null;
+  editMode: boolean;
 }
 
-const BenchZone = ({ players, overTarget }: BenchZoneProps) => {
+const BenchZone = ({ players, overTarget, editMode }: BenchZoneProps) => {
   const { setNodeRef, isOver } = useDroppable({
     id: 'zone-bench',
   });
@@ -44,6 +45,8 @@ const BenchZone = ({ players, overTarget }: BenchZoneProps) => {
                 <PlayerCard
                   key={rosterPlayer.player.id}
                   player={rosterPlayer.player}
+                  isLocked={rosterPlayer.locked === true}
+                  editMode={editMode}
                 />
               )
             ))}

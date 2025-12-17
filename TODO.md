@@ -41,5 +41,7 @@
 [] take a look at other pages that might also need the above refactor
 [] Fix the pickqueue drag and drop so the delete button is accessible
 
+12/17/2025
+[] Fix supabase convert draft picks to rosters and set slot_role to bench
 
 https://adtjrzxmjarshrlpghsf.supabase.co/functions/v1/draft-auto-pick

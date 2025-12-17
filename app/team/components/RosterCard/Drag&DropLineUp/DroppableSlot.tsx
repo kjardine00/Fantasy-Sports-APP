@@ -13,9 +13,10 @@ interface DroppableSlotProps {
   slotIndex: number;
   isOnBench: boolean;
   overTarget?: OverTarget | null;
+  editMode: boolean;
 }
 
-const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget }: DroppableSlotProps) => {
+const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode }: DroppableSlotProps) => {
   const { setNodeRef, isOver } = useDroppable({
     id,
   });
@@ -26,6 +27,7 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget }: Droppab
     overTarget.slotIndex === slotIndex;
 
   const willSwap = isTarget && overTarget.willSwap;
+  const isLocked = player?.locked === true;
 
   if (isOnBench) {
     // For bench, use card layout
@@ -41,7 +43,11 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget }: Droppab
         `}
       >
         {player && player.player ? (
-          <PlayerCard player={player.player} />
+          <PlayerCard 
+            player={player.player} 
+            isLocked={isLocked}
+            editMode={editMode}
+          />
         ) : (
           <div className="flex items-center justify-center h-full text-base-content/40 text-sm">
             Empty Slot {slotIndex + 1}
@@ -69,7 +75,11 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget }: Droppab
         `}
       >
         {player && player.player ? (
-          <PlayerRow player={player.player} />
+          <PlayerRow 
+            player={player.player}
+            isLocked={isLocked}
+            editMode={editMode}
+          />
         ) : (
           <td colSpan={6} className="p-4 text-center text-base-content/40">
             {isTarget && willSwap ? (
