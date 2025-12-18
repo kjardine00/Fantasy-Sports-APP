@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { EnrichedPlayer, EnrichedRosterPlayer } from "@/lib/types/player_types";
-import { Roster } from "@/lib/types/database_types";
+import React, { useState, useMemo } from "react";
+import { useRosterCard } from "./UseRosterCard";
+import { EnrichedRosterPlayer } from "@/lib/types/player_types";
+import { LineupState } from "./types";
 import WeekRange from "./WeekRange";
 import SetLineUp from "./SetLineUp";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import IconDefault from "@/app/components/Default/IconDefault";
-import { LineupState } from "./types";
-import { updateRosterAction } from "@/lib/server_actions/roster_actions";
+import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
 
 interface RosterCardProps {
   week: number;
@@ -17,16 +17,26 @@ interface RosterCardProps {
 
 const RosterCard = ({ week, roster }: RosterCardProps) => {
   const [weekNumber, setWeekNumber] = useState(week);
-  const [editMode, setEditMode] = useState(false);
-  const [pitcher, setPitcher] = useState<EnrichedRosterPlayer[]>([]);
-  const [activePlayers, setActivePlayers] = useState<EnrichedRosterPlayer[]>(
-    []
-  );
-  const [benchPlayers, setBenchPlayers] = useState<EnrichedRosterPlayer[]>([]);
-  const [lineupState, setLineupState] = useState<LineupState | null>(null);
 
-  useEffect(() => {
-    const pitcher = roster
+  const {
+    editMode,
+    lineupState,
+    showSaveModal,
+    enterEditMode,
+    exitEditMode,
+    updateLineupState,
+    handleSave,
+    handleCancelSave,
+    handleConfirmSave,
+  } = useRosterCard({ roster });
+
+  // Derive display lineupState when not in edit mode
+  const displayLineupState = useMemo((): LineupState | null => {
+    if (editMode && lineupState) {
+      return lineupState;
+    }
+    // When not in edit mode, convert roster to LineupState format for display
+    const pitchers = roster
       .filter((r) => r.slot_role === "Pitcher" && r.player !== null)
       .sort((a, b) => a.slot_number - b.slot_number);
 
@@ -36,107 +46,35 @@ const RosterCard = ({ week, roster }: RosterCardProps) => {
 
     const benchPlayers = roster
       .filter((r) => r.slot_role === "Bench" && r.player !== null)
-      .sort((a, b) => a.slot_number - b.slot_number);
+      .sort((a, b) => (a.slot_number ?? 0) - (b.slot_number ?? 0));
 
-    setPitcher(pitcher);
-    setActivePlayers(activePlayers);
-    setBenchPlayers(benchPlayers);
-  }, [roster]);
-
-  const handleLineupChange = (newLineupState: LineupState) => {
-    setLineupState(newLineupState);
-  };
-
-  const convertLineupToRosterUpdates = (
-    lineupState: LineupState,
-    originalRoster: EnrichedRosterPlayer[]
-  ): Array<{ id: string; player_id: string | null; slot_role: string; slot_number: number | null }> => {
-    const updates: Array<{ id: string; player_id: string | null; slot_role: string; slot_number: number | null }> = [];
-    
-    // Create a map of roster entries by player_id for quick lookup
-    const rosterByPlayerId = new Map<string, EnrichedRosterPlayer>();
-    originalRoster.forEach(r => {
-      if (r.player?.id) {
-        rosterByPlayerId.set(r.player.id, r);
-      }
-    });
-
-    // Process all players in pitching slots
-    lineupState.pitching.forEach((slot, index) => {
-      if (slot.EnrichedPlayer?.player?.id) {
-        const rosterEntry = rosterByPlayerId.get(slot.EnrichedPlayer.player.id);
-        if (rosterEntry) {
-          updates.push({
-            id: rosterEntry.id,
-            player_id: slot.EnrichedPlayer.player.id,
-            slot_role: 'Pitcher',
-            slot_number: index,
-          });
-        }
-      }
-    });
-
-    // Process all players in active/batting slots
-    lineupState.batting.forEach((slot, index) => {
-      if (slot.EnrichedPlayer?.player?.id) {
-        const rosterEntry = rosterByPlayerId.get(slot.EnrichedPlayer.player.id);
-        if (rosterEntry) {
-          updates.push({
-            id: rosterEntry.id,
-            player_id: slot.EnrichedPlayer.player.id,
-            slot_role: 'Active',
-            slot_number: index,
-          });
-        }
-      }
-    });
-
-    // Process all players on bench
-    lineupState.bench.forEach((rosterPlayer) => {
-      if (rosterPlayer.player?.id) {
-        updates.push({
-          id: rosterPlayer.id,
-          player_id: rosterPlayer.player.id,
-          slot_role: 'Bench',
-          slot_number: null,
-        });
-      }
-    });
-
-    return updates;
-  };
-
-  const handleSave = async () => {
-    if (!lineupState) {
-      console.error("No lineup changes to save");
-      return;
+    const pitchingSlots: Array<{ EnrichedPlayer: EnrichedRosterPlayer | null }> = Array(1)
+      .fill(null)
+      .map(() => ({ EnrichedPlayer: null }));
+    if (pitchers.length > 0) {
+      pitchingSlots[0] = { EnrichedPlayer: pitchers[0] };
     }
 
-    // Convert lineup state to roster updates
-    const updates = convertLineupToRosterUpdates(lineupState, roster);
-    
-    if (updates.length === 0) {
-      console.log("No updates to save");
-      setEditMode(false);
-      return;
-    }
+    const battingSlots: Array<{ EnrichedPlayer: EnrichedRosterPlayer | null }> = Array(6)
+      .fill(null)
+      .map(() => ({ EnrichedPlayer: null }));
+    activePlayers.forEach((player, index) => {
+      if (index < 6) {
+        battingSlots[index] = { EnrichedPlayer: player };
+      }
+    });
 
-    console.log("Saving roster updates:", updates);
-
-    // Call server action
-    const result = await updateRosterAction(updates);
-    
-    if (result.error) {
-      console.error("Failed to save roster:", result.error);
-      // TODO: Show error toast/alert
-      return;
-    }
-
-    console.log("Roster saved successfully");
-    setEditMode(false);
-    // Refresh the page to show updated data
-    window.location.reload();
-  };
+    return {
+      bench: benchPlayers,
+      batting: battingSlots,
+      pitching: pitchingSlots,
+      limits: {
+        bench: null,
+        batting: 6,
+        pitching: 1,
+      },
+    };
+  }, [editMode, lineupState, roster]);
 
   return (
     <div className="card bg-base-200 card-xl shadow-sm">
@@ -152,7 +90,7 @@ const RosterCard = ({ week, roster }: RosterCardProps) => {
               <IconDefault name="save" />
               Save
             </ButtonDefault>
-            <ButtonDefault onClick={() => setEditMode(!editMode)}>
+            <ButtonDefault onClick={editMode ? exitEditMode : enterEditMode}>
               <IconDefault name={editMode ? "cancel" : "edit"} />
               {editMode ? "Cancel" : "Edit"}
             </ButtonDefault>
@@ -162,15 +100,27 @@ const RosterCard = ({ week, roster }: RosterCardProps) => {
         <div className="divider w-full my-2 mx-0"></div>
 
         <div className="roster-players">
-          <SetLineUp
-            pitcher={pitcher}
-            activePlayers={activePlayers}
-            benchPlayers={benchPlayers}
-            editMode={editMode}
-            onLineupChange={handleLineupChange}
-          />
+          {displayLineupState && (
+            <SetLineUp
+              lineupState={displayLineupState}
+              editMode={editMode}
+              onLineupChange={updateLineupState}
+            />
+          )}
         </div>
       </div>
+
+      <ConfirmationModal
+        isOpen={showSaveModal}
+        onClose={handleCancelSave}
+        onConfirm={handleConfirmSave}
+        title="Save Roster Changes"
+        description="Are you sure you want to save these roster changes? This will update your lineup."
+        confirmText="Save"
+        cancelText="Cancel"
+        variant="primary"
+        isDismissible={true}
+      />
     </div>
   );
 };

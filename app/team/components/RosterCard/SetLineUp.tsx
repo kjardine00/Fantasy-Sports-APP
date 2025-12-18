@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useId } from 'react';
 import { 
   DndContext, 
   DragStartEvent, 
@@ -14,7 +14,7 @@ import {
   closestCenter,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { EnrichedPlayer, EnrichedRosterPlayer } from '@/lib/types/player_types';
+import { EnrichedRosterPlayer } from '@/lib/types/player_types';
 import { LineupState, ZoneLimits, Slot, PlayerPosition, ZoneType, OverTarget } from './types';
 import BenchZone from './Drag&DropLineUp/BenchZone';
 import BattingZone from './Drag&DropLineUp/BattingZone';
@@ -23,91 +23,20 @@ import { getPlayerIcon } from '@/lib/assets';
 import Instructions from './Drag&DropLineUp/Instructions';
 
 interface SetLineUpProps {
-  pitcher: EnrichedRosterPlayer[];
-  activePlayers: EnrichedRosterPlayer[];
-  benchPlayers: EnrichedRosterPlayer[];
+  lineupState: LineupState | null;
   editMode: boolean;
   onLineupChange: (lineupState: LineupState) => void;
 }
 
-const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupChange }: SetLineUpProps) => {
-  // Zone limits configuration (adjustable)
-  const [limits] = useState<ZoneLimits>({
-    bench: null,
-    batting: 7, // Max batting slots
-    pitching: 2, // Max pitching slots
-  });
+const SetLineUp = ({ lineupState, editMode, onLineupChange }: SetLineUpProps) => {
+  if (!lineupState) return null;
 
-  // Initialize lineup state from props
-  const [lineupState, setLineupState] = useState<LineupState>(() => {
-    const pitchingSlots: Slot[] = Array(limits.pitching)
-      .fill(null)
-      .map(() => ({ EnrichedPlayer: null }));
-    if (pitcher && pitcher.length > 0) {
-      pitchingSlots[0] = { EnrichedPlayer: pitcher[0] };
-    }
+  const dndContextId = useId();
 
-    // Convert activePlayers to batting slot array
-    const battingSlots: Slot[] = Array(limits.batting)
-      .fill(null)
-      .map(() => ({ EnrichedPlayer: null }));
-    activePlayers.forEach((rosterPlayer, index) => {
-      if (index < limits.batting) {
-        battingSlots[index] = { EnrichedPlayer: rosterPlayer };
-      }
-    });
-
-    return {
-      bench: benchPlayers,
-      batting: battingSlots,
-      pitching: pitchingSlots,
-      limits,
-    };
-  });
-
-  useEffect(() => {
-    if (onLineupChange) {
-      onLineupChange(lineupState);
-    }
-  }, [lineupState, onLineupChange]);
-
-  // Update state when props change (important for when data loads asynchronously)
-  useEffect(() => {
-    // Only update if we have data (prevents clearing user's manual changes unnecessarily)
-    // But always update if props change to sync with parent
-    const pitchingSlots: Slot[] = Array(limits.pitching)
-      .fill(null)
-      .map(() => ({ EnrichedPlayer: null }));
-    if (pitcher && pitcher.length > 0) {
-      pitchingSlots[0] = { EnrichedPlayer: pitcher[0] };
-    }
-
-    const battingSlots: Slot[] = Array(limits.batting)
-      .fill(null)
-      .map(() => ({ EnrichedPlayer: null }));
-    activePlayers.forEach((rosterPlayer, index) => {
-      if (index < limits.batting) {
-        battingSlots[index] = { EnrichedPlayer: rosterPlayer };
-      }
-    });
-
-    setLineupState(prev => {
-      // Only update if props have changed meaningfully
-      // This preserves user's drag-and-drop changes
-      return {
-        bench: benchPlayers,
-        batting: battingSlots,
-        pitching: pitchingSlots,
-        limits,
-      };
-    });
-  }, [pitcher, activePlayers, benchPlayers, limits]);
-
-  // Configure sensors for better touch and keyboard support
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8, // Require 8px of movement before activating drag
+        distance: 8,
       },
     }),
     useSensor(KeyboardSensor, {
@@ -115,15 +44,12 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
     })
   );
 
-  // Helper: Find where a player currently is
   const findPlayerPosition = (playerId: string): PlayerPosition | null => {
-    // Check bench - now comparing rosterPlayer.player?.id
     const benchIndex = lineupState.bench.findIndex(rp => rp.player?.id === playerId);
     if (benchIndex !== -1) {
       return { zone: 'bench', slotIndex: benchIndex };
     }
 
-    // Check batting slots
     const battingIndex = lineupState.batting.findIndex(
       slot => slot?.EnrichedPlayer?.player?.id === playerId
     );
@@ -131,7 +57,6 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
       return { zone: 'batting', slotIndex: battingIndex };
     }
 
-    // Check pitching slots
     const pitchingIndex = lineupState.pitching.findIndex(
       slot => slot?.EnrichedPlayer?.player?.id === playerId
     );
@@ -142,7 +67,6 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
     return null;
   };
 
-  // Helper: Get player from any zone
   const getPlayer = (playerId: string): EnrichedRosterPlayer | null => {
     const position = findPlayerPosition(playerId);
     if (!position) return null;
@@ -156,7 +80,6 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
     }
   };
 
-  // Helper: Move player to a new position
   const movePlayer = (
     playerId: string,
     targetZone: ZoneType,
@@ -168,8 +91,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
     const currentPosition = findPlayerPosition(playerId);
     if (!currentPosition) return;
 
-    setLineupState(prev => {
-      const newState = { ...prev };
+    const newState: LineupState = { ...lineupState };
 
       // Remove player from current position
       if (currentPosition.zone === 'bench') {
@@ -197,11 +119,9 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
         }
       }
 
-      return newState;
-    });
+        onLineupChange(newState);
   };
 
-  // Helper: Swap two players
   const swapPlayers = (player1Id: string, player2Id: string) => {
     const player1 = getPlayer(player1Id);
     const player2 = getPlayer(player2Id);
@@ -211,8 +131,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
     const pos2 = findPlayerPosition(player2Id);
     if (!pos1 || !pos2) return;
 
-    setLineupState(prev => {
-      const newState = { ...prev };
+    const newState: LineupState = { ...lineupState };
 
       // Swap in batting zone
       if (pos1.zone === 'batting' && pos2.zone === 'batting') {
@@ -267,17 +186,12 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
         }
       }
 
-      return newState;
-    });
+    onLineupChange(newState);
   };
 
-  // Track what's being dragged for overlay
   const [activePlayer, setActivePlayer] = useState<EnrichedRosterPlayer | null>(null);
-  
-  // Track what's being dragged over for visual feedback
   const [overTarget, setOverTarget] = useState<OverTarget | null>(null);
 
-  // Helper: Parse drag ID to extract information
   const parseDragId = (id: string): { type: 'player' | 'slot' | 'zone'; zone?: ZoneType; slotIndex?: number; playerId?: string } => {
     if (id.startsWith('player-')) {
       return {
@@ -302,10 +216,9 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
         zone: 'bench',
       };
     }
-    return { type: 'player' }; // fallback
+    return { type: 'player' };
   };
 
-  // Helper: Get player in a slot
   const getPlayerInSlot = (zone: ZoneType, slotIndex: number): EnrichedRosterPlayer | null => {
     if (zone === 'bench') {
       return lineupState.bench[slotIndex] || null;
@@ -316,7 +229,6 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
     }
   };
 
-  // Drag handlers
   const handleDragStart = (event: DragStartEvent) => {
     const { active } = event;
     const parsed = parseDragId(active.id.toString());
@@ -329,7 +241,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
       }
       setActivePlayer(rosterPlayer);
     }
-    setOverTarget(null); // Reset on new drag
+    setOverTarget(null);
   };
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -343,13 +255,11 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
     const activeParsed = parseDragId(active.id.toString());
     const overParsed = parseDragId(over.id.toString());
 
-    // Only show feedback if dragging a player
     if (activeParsed.type !== 'player' || !activeParsed.playerId) {
       setOverTarget(null);
       return;
     }
 
-    // Case 1: Over a slot
     if (overParsed.type === 'slot' && overParsed.zone && overParsed.slotIndex !== undefined) {
       const playerInSlot = getPlayerInSlot(overParsed.zone, overParsed.slotIndex);
       setOverTarget({
@@ -357,16 +267,12 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
         slotIndex: overParsed.slotIndex,
         willSwap: playerInSlot !== null,
       });
-    }
-    // Case 2: Over bench zone
-    else if (overParsed.type === 'zone' && overParsed.zone === 'bench') {
+    } else if (overParsed.type === 'zone' && overParsed.zone === 'bench') {
       setOverTarget({
         zone: 'bench',
         willSwap: false,
       });
-    }
-    // Case 3: Over another player
-    else if (overParsed.type === 'player' && overParsed.playerId) {
+    } else if (overParsed.type === 'player' && overParsed.playerId) {
       const targetPosition = findPlayerPosition(overParsed.playerId);
       if (targetPosition) {
         setOverTarget({
@@ -383,17 +289,14 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     
-    // Reset overlay and feedback
     setActivePlayer(null);
     setOverTarget(null);
 
-    // If dropped outside or no over target, do nothing
     if (!over) return;
 
     const activeParsed = parseDragId(active.id.toString());
     const overParsed = parseDragId(over.id.toString());
 
-    // Only handle if we're dragging a player
     if (activeParsed.type !== 'player' || !activeParsed.playerId) {
       return;
     }
@@ -401,55 +304,40 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
     const draggedPlayerId = activeParsed.playerId;
     const currentPosition = findPlayerPosition(draggedPlayerId);
 
-    // Case 1: Dropped on a slot (batting or pitching)
     if (overParsed.type === 'slot' && overParsed.zone && overParsed.slotIndex !== undefined) {
       const targetZone = overParsed.zone;
       const targetSlotIndex = overParsed.slotIndex;
 
-      // Check if this is the same position (no-op)
       if (
         currentPosition &&
         currentPosition.zone === targetZone &&
         currentPosition.slotIndex === targetSlotIndex
       ) {
-        return; // Don't do anything if dropped in same place
+        return;
       }
 
-      // Check if slot is occupied
       const playerInSlot = getPlayerInSlot(targetZone, targetSlotIndex);
 
       if (playerInSlot && playerInSlot.player) {
-        // Swap: player in slot goes to dragged player's old position
         swapPlayers(draggedPlayerId, playerInSlot.player.id);
       } else {
-        // Move: place dragged player in empty slot
         movePlayer(draggedPlayerId, targetZone, targetSlotIndex);
       }
-    }
-    // Case 2: Dropped on bench zone
-    else if (overParsed.type === 'zone' && overParsed.zone === 'bench') {
-      // Check if already on bench (no-op)
+    } else if (overParsed.type === 'zone' && overParsed.zone === 'bench') {
       if (currentPosition && currentPosition.zone === 'bench') {
         return;
       }
-      // Move player to bench
       movePlayer(draggedPlayerId, 'bench', 0);
-    }
-    // Case 3: Dropped on another player
-    else if (overParsed.type === 'player' && overParsed.playerId) {
-      // Don't swap with self
+    } else if (overParsed.type === 'player' && overParsed.playerId) {
       if (draggedPlayerId === overParsed.playerId) {
         return;
       }
 
-      // Find where the target player is
       const targetPosition = findPlayerPosition(overParsed.playerId);
       if (targetPosition) {
         if (targetPosition.zone === 'bench') {
-          // If target is on bench, move dragged player to bench
           movePlayer(draggedPlayerId, 'bench', 0);
         } else {
-          // If target is in a slot, swap them
           swapPlayers(draggedPlayerId, overParsed.playerId);
         }
       }
@@ -458,6 +346,7 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
 
   return (
     <DndContext
+      id={dndContextId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragStart={handleDragStart}
@@ -467,14 +356,14 @@ const SetLineUp = ({ pitcher, activePlayers, benchPlayers, editMode, onLineupCha
       <div className="space-y-6">
         <PitchingZone 
           slots={lineupState.pitching} 
-          maxSlots={limits.pitching}
+          maxSlots={lineupState.limits.pitching}
           overTarget={overTarget}
           editMode={editMode}
         />
         
         <BattingZone 
           slots={lineupState.batting} 
-          maxSlots={limits.batting}
+          maxSlots={lineupState.limits.batting}
           overTarget={overTarget}
           editMode={editMode}
         />

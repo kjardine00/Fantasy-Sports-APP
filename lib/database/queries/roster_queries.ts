@@ -37,12 +37,10 @@ export async function updateRosterEntries(
 ): Promise<Result<Roster[]>> {
   const supabase = await createClient();
   
-  // Use Promise.all to update all entries in parallel
   const updatePromises = updates.map(update =>
     supabase
       .from(TABLES.ROSTERS)
       .update({
-        player_id: update.player_id,
         slot_role: update.slot_role,
         slot_number: update.slot_number,
         updated_at: new Date().toISOString(),
@@ -53,13 +51,11 @@ export async function updateRosterEntries(
   );
 
   const results = await Promise.all(updatePromises);
-  
-  // Check for errors
   const errors = results.filter(r => r.error);
   if (errors.length > 0) {
     return failure(errors[0].error?.message || "Failed to update roster entries");
   }
-
+  
   const updatedRosters = results.map(r => r.data).filter(Boolean) as Roster[];
   return success(updatedRosters);
 }

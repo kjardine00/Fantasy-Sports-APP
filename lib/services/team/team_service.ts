@@ -1,7 +1,10 @@
 import { Result, success, failure } from "@/lib/types";
 import { findWeek } from "@/lib/database/queries/week_queries";
 import { Weeks, Roster } from "@/lib/types/database_types";
-import { findTeamByLeagueIdAndUserId, updateRosterEntries } from "@/lib/database/queries/roster_queries";
+import {
+  findTeamByLeagueIdAndUserId,
+  updateRosterEntries,
+} from "@/lib/database/queries/roster_queries";
 
 // Emojis for logging : ❌ ✅ ⚠️ 💾s
 
@@ -28,7 +31,12 @@ export class TeamService {
   }
 
   static async updateRoster(
-    updates: Array<{ id: string; player_id: string | null; slot_role: string; slot_number: number | null }>
+    updates: Array<{
+      id: string;
+      player_id: string | null;
+      slot_role: string;
+      slot_number: number | null;
+    }>
   ): Promise<Result<Roster[]>> {
     const result = await updateRosterEntries(updates);
     if (result.error || !result.data) {

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
 import {
   DndContext,
   closestCenter,
@@ -32,6 +32,8 @@ export function SortableList<T extends { id: string | number }>({
   strategy = "vertical",
   className = "",
 }: SortableListProps<T>) {
+  const dndContextId = useId();
+  
   const sensors = useSensors(
     useSensor(PointerSensor),
     useSensor(KeyboardSensor, {
@@ -63,6 +65,7 @@ export function SortableList<T extends { id: string | number }>({
 
   return (
     <DndContext
+      id={dndContextId}
       sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={handleDragEnd}
