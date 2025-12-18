@@ -64,6 +64,7 @@ export class SettingsService {
         pick_time_limit_seconds: form.timePerPick,
         draft_order_type: form.draftType,
         scheduled_start: form.scheduledStart || undefined,
+        is_completed: false,
       };
 
       const createdDraftResult = await createDraft(newDraft);

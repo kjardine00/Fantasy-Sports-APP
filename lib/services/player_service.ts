@@ -95,7 +95,7 @@ export class PlayerService {
     if (enrichedResult.error || !enrichedResult.data) {
       return failure(enrichedResult.error || "Failed to fetch enriched players");
     }
-    const enrichedMap = new Map(enrichedResult.data?.map((p => [p.id, p]) || []))
+    const enrichedMap = new Map(enrichedResult.data.map((p) => [p.id, p]))
 
     return success(roster.map(roster => {
       const player = roster.player_id ? enrichedMap.get(roster.player_id) : null;
