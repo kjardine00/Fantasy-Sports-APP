@@ -353,7 +353,7 @@ const SetLineUp = ({ lineupState, editMode, onLineupChange }: SetLineUpProps) =>
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PitchingZone 
           slots={lineupState.pitching} 
           maxSlots={lineupState.limits.pitching}

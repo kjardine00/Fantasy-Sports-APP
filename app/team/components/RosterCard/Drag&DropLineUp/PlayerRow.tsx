@@ -42,8 +42,8 @@ const PlayerRow = ({ player, isLocked = false, editMode = false }: PlayerRowProp
   } : {};
 
   const cellClassName = canDrag 
-    ? "p-2 text-center cursor-grab active:cursor-grabbing" 
-    : "p-2 text-center cursor-not-allowed";
+    ? "p-1 text-center cursor-grab active:cursor-grabbing" 
+    : "p-1 text-center cursor-not-allowed";
 
   return (
     <>
@@ -64,7 +64,7 @@ const PlayerRow = ({ player, isLocked = false, editMode = false }: PlayerRowProp
           <img
             src={player.character_icon || getPlayerIcon(player.name) || ""}
             alt={player.name}
-            className="w-16 h-16"
+            className="w-12 h-12"
           />
         </div>
       </td>
@@ -72,31 +72,31 @@ const PlayerRow = ({ player, isLocked = false, editMode = false }: PlayerRowProp
         {...dragHandlers}
         className={cellClassName}
       >
-        <div className="text-lg">{player.name}</div>
+        <div className="text-sm">{player.name}</div>
       </td>
       <td 
         {...dragHandlers}
         className={cellClassName}
       >
-        <div className="text-sm">{player.team_name || 'N/A'}</div>
+        <div className="text-xs">{player.team_name || 'N/A'}</div>
       </td>
       <td 
         {...dragHandlers}
         className={cellClassName}
       >
-        <div className="text-sm">{player.batting_stat_bar || 0}</div>
+        <div className="text-xs">{player.batting_stat_bar || 0}</div>
       </td>
       <td 
         {...dragHandlers}
         className={cellClassName}
       >
-        <div className="text-sm">{player.pitching_stat_bar || 0}</div>
+        <div className="text-xs">{player.pitching_stat_bar || 0}</div>
       </td>
       <td 
         {...dragHandlers}
         className={cellClassName}
       >
-        <div className="text-sm">{player.chemistry_table_id || 0}</div>
+        <div className="text-xs">{player.chemistry_table_id || 0}</div>
       </td>
     </>
   );

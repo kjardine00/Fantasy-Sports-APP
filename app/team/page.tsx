@@ -38,9 +38,9 @@ const TeamPage = async ({
   const rosterWithPlayers = await PlayerService.enrichRosterData(roster.data ?? [])
 
   return (
-    <>
+    <div className="min-h-screen bg-gradient-to-br from-base-200 to-base-300">
       <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col gap-4 py-2">
+        <div className="flex flex-col gap-4">
           <TeamInfoCard
             teamName={member.data?.team_name ?? ""}
             teamLogo={member.data?.team_icon ?? ""}
@@ -50,16 +50,13 @@ const TeamPage = async ({
             leagueShortCode={league.data?.short_code ?? ""}
             teamId={leagueNumber}
           />
-        </div>
-        <div className="flex flex-col gap-4 py-2">
           <RosterCard week={week.data?.week_number ?? 1} roster={rosterWithPlayers.data ?? []} />
-        </div>
-        <div className="flex flex-col gap-4 py-2">
           <GlossaryCard />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
 export default TeamPage;
+

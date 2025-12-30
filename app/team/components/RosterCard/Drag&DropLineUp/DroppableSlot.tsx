@@ -81,7 +81,7 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode 
             editMode={editMode}
           />
         ) : (
-          <td colSpan={6} className="p-4 text-center text-base-content/40">
+          <td colSpan={6} className="p-2 text-center text-base-content/40 text-sm">
             {isTarget && willSwap ? (
               <span className="text-warning font-semibold">Will swap</span>
             ) : isTarget ? (

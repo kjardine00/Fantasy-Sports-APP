@@ -21,11 +21,11 @@ const BenchZone = ({ players, overTarget, editMode }: BenchZoneProps) => {
 
   return (
     <div className="w-full">
-      <h3 className="text-lg font-semibold mb-4">Bench</h3>
+      <h3 className="text-base font-semibold mb-2">Bench</h3>
       <div
         ref={setNodeRef}
         className={`
-          min-h-[200px] p-4 rounded-lg border-2
+          min-h-[150px] p-2 rounded-lg border-2
           transition-colors duration-200
           ${isOver || isTarget ? 'border-primary bg-primary/10' : 'border-base-300 bg-base-200'}
         `}
@@ -39,7 +39,7 @@ const BenchZone = ({ players, overTarget, editMode }: BenchZoneProps) => {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
             {players.map((rosterPlayer) => (
               rosterPlayer.player && (
                 <PlayerCard
