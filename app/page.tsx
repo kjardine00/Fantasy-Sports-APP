@@ -30,7 +30,7 @@ export default function Home() {
             </div>
             <div className="flex flex-row gap-10 justify-center">
               <CreateALeagueCard />
-              {/* <JoinALeagueCard /> */}
+              <JoinALeagueCard />
             </div>
           </div>
         </div>

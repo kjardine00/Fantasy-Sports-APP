@@ -1,7 +1,7 @@
 import React from "react";
-import Link from "next/link";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
-const Card = () => {
+const JoinALeagueCard = () => {
   return (
     <div className="card bg-base-100 w-96 shadow-sm">
       <figure className="bg-gradient-to-br from-secondary to-warning p-8">
@@ -23,16 +23,16 @@ const Card = () => {
       <div className="card-body">
         <h2 className="card-title">Join a League</h2>
         <p>
-        You're the league manager here. Set up a league to play with your family and friends!
+          Have an invite link or league code? Join an existing league and compete with other managers!
         </p>
         <div className="card-actions justify-end">
-          <Link className="btn btn-secondary rounded" href="/league/join">
+          <ButtonDefault href="/league/join" variant="secondary">
             Join
-          </Link>
+          </ButtonDefault>
         </div>
       </div>
     </div>
   );
 };
 
-export default Card;
+export default JoinALeagueCard;
