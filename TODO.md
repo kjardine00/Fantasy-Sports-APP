@@ -32,7 +32,6 @@
 12/3/2025
 [] Setup Something for first week for the league? IDK This is weird because schedule stuffs
 
-
 12/08/2025
 [] Fix bug where when the draft starts manually there isn't a current draft set first and then the page loads and then there isn't a current drafter so nothing loads if you refresh it works but the timer already is started which is bad. 
 
@@ -41,7 +40,5 @@
 [] take a look at other pages that might also need the above refactor
 [] Fix the pickqueue drag and drop so the delete button is accessible
 
-12/17/2025
-[] Fix supabase convert draft picks to rosters and set slot_role to bench
 
 https://adtjrzxmjarshrlpghsf.supabase.co/functions/v1/draft-auto-pick

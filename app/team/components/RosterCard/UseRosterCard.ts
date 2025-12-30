@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { LineupState, ZoneLimits, Slot } from "./types";
 import { updateRosterAction } from "@/lib/server_actions/roster_actions";
@@ -145,9 +146,12 @@ interface UseRosterCardReturn {
 
 export const useRosterCard = ({
   roster,
+  setLocalRoster,
 }: {
   roster: EnrichedRosterPlayer[];
+  setLocalRoster: (roster: EnrichedRosterPlayer[]) => void;
 }): UseRosterCardReturn => {
+  const router = useRouter();
   const [editMode, setEditMode] = useState(false);
   const [lineupState, setLineupState] = useState<LineupState | null>(null);
   const [originalRoster, setOriginalRoster] =
@@ -203,17 +207,68 @@ export const useRosterCard = ({
       return;
     }
 
+    // Convert lineupState back to roster format for optimistic update
+    const optimisticRoster = [...originalRoster];
+    
+    // Clear existing slot assignments
+    optimisticRoster.forEach((r) => {
+      if (r.slot_role !== "Bench") {
+        r.slot_role = "Bench";
+        r.slot_number = null as any; // Bench players have null slot_number
+      }
+    });
+
+    // Apply new assignments from lineupState
+    lineupState.pitching.forEach((slot, index) => {
+      if (slot.EnrichedPlayer) {
+        const rosterEntry = optimisticRoster.find(
+          (r) => r.player?.id === slot.EnrichedPlayer?.player?.id
+        );
+        if (rosterEntry) {
+          rosterEntry.slot_role = "Pitcher";
+          rosterEntry.slot_number = index;
+        }
+      }
+    });
+
+    lineupState.batting.forEach((slot, index) => {
+      if (slot.EnrichedPlayer) {
+        const rosterEntry = optimisticRoster.find(
+          (r) => r.player?.id === slot.EnrichedPlayer?.player?.id
+        );
+        if (rosterEntry) {
+          rosterEntry.slot_role = "Active";
+          rosterEntry.slot_number = index;
+        }
+      }
+    });
+
+    // Store previous state for rollback
+    const previousRoster = originalRoster;
+
+    // Optimistically update local roster BEFORE exiting edit mode (like settings does)
+    setLocalRoster(optimisticRoster);
+    setOriginalRoster(optimisticRoster);
+    
+    // Close modal and exit edit mode - UI will now show optimistic update
+    setShowSaveModal(false);
+    setLineupState(null);
+    setEditMode(false);
+
+    // Save to server
     const result = await updateRosterAction(updates);
 
     if (result.error) {
       console.error("Failed to save roster:", result.error);
-      setShowSaveModal(false);
+      // Revert optimistic update on error
+      setLocalRoster(previousRoster);
+      setOriginalRoster(previousRoster);
       return;
     }
 
-    exitEditMode();
-    window.location.reload();
-  }, [lineupState, originalRoster, exitEditMode]);
+    // Refresh server data - useEffect in RosterCard will sync localRoster when roster prop updates
+    router.refresh();
+  }, [lineupState, originalRoster, exitEditMode, router, setLocalRoster]);
 
   return {
     editMode,

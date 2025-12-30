@@ -14,10 +14,10 @@ export default function Home() {
 
   return (
     <>
-      <WorkInProgressModal
+      {/* <WorkInProgressModal
         isOpen={showWarning}
         onClose={() => setShowWarning(false)}
-      />
+      /> */}
       <div className="hero min-h-screen">
         <div className="hero-content">
           <div className="max-w-4xl">

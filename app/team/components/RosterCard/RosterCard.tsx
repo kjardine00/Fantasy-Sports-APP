@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useRosterCard } from "./UseRosterCard";
 import { EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { LineupState } from "./types";
@@ -17,6 +17,13 @@ interface RosterCardProps {
 
 const RosterCard = ({ week, roster }: RosterCardProps) => {
   const [weekNumber, setWeekNumber] = useState(week);
+  // Maintain local copy of roster (like settings does with originalSettings)
+  const [localRoster, setLocalRoster] = useState<EnrichedRosterPlayer[]>(roster);
+
+  // Sync local roster when prop changes (from server refresh)
+  useEffect(() => {
+    setLocalRoster(roster);
+  }, [roster]);
 
   const {
     editMode,
@@ -28,23 +35,23 @@ const RosterCard = ({ week, roster }: RosterCardProps) => {
     handleSave,
     handleCancelSave,
     handleConfirmSave,
-  } = useRosterCard({ roster });
+  } = useRosterCard({ roster: localRoster, setLocalRoster });
 
-  // Derive display lineupState when not in edit mode
+  // Derive display lineupState when not in edit mode - use localRoster instead of roster prop
   const displayLineupState = useMemo((): LineupState | null => {
     if (editMode && lineupState) {
       return lineupState;
     }
-    // When not in edit mode, convert roster to LineupState format for display
-    const pitchers = roster
+    // When not in edit mode, convert localRoster to LineupState format for display
+    const pitchers = localRoster
       .filter((r) => r.slot_role === "Pitcher" && r.player !== null)
       .sort((a, b) => a.slot_number - b.slot_number);
 
-    const activePlayers = roster
+    const activePlayers = localRoster
       .filter((r) => r.slot_role === "Active" && r.player !== null)
       .sort((a, b) => a.slot_number - b.slot_number);
 
-    const benchPlayers = roster
+    const benchPlayers = localRoster
       .filter((r) => r.slot_role === "Bench" && r.player !== null)
       .sort((a, b) => (a.slot_number ?? 0) - (b.slot_number ?? 0));
 
@@ -74,7 +81,7 @@ const RosterCard = ({ week, roster }: RosterCardProps) => {
         pitching: 1,
       },
     };
-  }, [editMode, lineupState, roster]);
+  }, [editMode, lineupState, localRoster]);
 
   return (
     <div className="card bg-base-200 card-xl shadow-sm">
