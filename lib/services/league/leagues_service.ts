@@ -1,7 +1,7 @@
 import { League, LeagueMember } from "@/lib/types/database_types";
 import { CreateLeagueData } from "@/lib/types/settings_types";
 import { Result, success, failure } from "@/lib/types";
-import { findAllByUserId, findByShortCode, create as createLeague, findById, existsByShortCode } from "@/lib/database/queries/league_queries";
+import { findAllByUserId, findByShortCode, create as createLeague, findById, existsByShortCode, findPublicLeagues } from "@/lib/database/queries/league_queries";
 import { create as createLeagueMember } from "@/lib/database/queries/leagues_members_queries";
 import { generateShortCode } from "@/utils/short-code-gen";
 import { InviteService } from "../invite/invite_service";
@@ -95,6 +95,16 @@ export class LeagueService {
       return failure(result.error || "League not found");
     }
     return success(result.data);
+  }
+
+  static async getPublicLeagues(): Promise<Result<League[]>> {
+    const result = await findPublicLeagues();
+
+    if (result.error) {
+      return failure(result.error);
+    }
+
+    return success(result.data ?? []);
   }
 
   private static async generateUniqueShortCode(): Promise<string> {

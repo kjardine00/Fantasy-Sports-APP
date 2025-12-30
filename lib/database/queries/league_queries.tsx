@@ -197,3 +197,21 @@ export async function existsByShortCode(shortCode: string) : Promise<Result<bool
     }
     return success(!!data);
 }
+
+/**
+ * Finds all public leagues.
+ * @returns Array of public leagues
+ */
+export async function findPublicLeagues(): Promise<Result<League[]>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+        .from(TABLES.LEAGUES)
+        .select("*")
+        .eq("is_public", true)
+        .order("created_at", { ascending: false });
+        
+    if (error) {
+        return failure(error.message);
+    }
+    return success(data ?? []);
+}

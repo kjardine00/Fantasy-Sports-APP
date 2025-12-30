@@ -9,6 +9,7 @@ import { League, Invite } from "@/lib/types/database_types";
 import { LeagueService } from "../services/league/leagues_service";
 import { InviteService } from "../services/invite/invite_service";
 import { SettingsService } from "../services/league/settings_service";
+import { MembersService } from "../services/league/members_service";
 
 export async function fetchLeagueSettingsAction(leagueId: string): Promise<SettingsFormState> {
   const settings: Result<SettingsFormState> = await SettingsService.getLeagueSettings(leagueId);
@@ -101,4 +102,64 @@ export async function scheduleDraftAction(leagueId: string, settings: SettingsFo
   }
 
   return;
+}
+
+export async function getPublicLeaguesAction(): Promise<League[]> {
+  const result = await LeagueService.getPublicLeagues();
+  
+  if (result.error || !result.data) {
+    console.error(result.error || "Failed to fetch public leagues");
+    return [];
+  }
+
+  return result.data;
+}
+
+export async function joinPublicLeagueAction(leagueId: string): Promise<{ success: boolean; shortCode?: string; error?: string }> {
+  const { user } = await requireAuth();
+  if (!user) {
+    return { success: false, error: "User not logged in" };
+  }
+
+  // Check if user is already a member
+  const member = await MembersService.getLeagueMember(leagueId, user.id);
+  if (member.data && member.data.status === "Joined") {
+    const league = await LeagueService.getLeague(leagueId);
+    if (league.data) {
+      return { success: false, error: "You are already a member of this league", shortCode: league.data.short_code };
+    }
+    return { success: false, error: "You are already a member of this league" };
+  }
+
+  // Check if league is full
+  const leaguesMembers = await MembersService.getAllLeagueMembers(leagueId);
+  if (leaguesMembers.error || !leaguesMembers.data) {
+    return { success: false, error: leaguesMembers.error || "An error occurred finding the league members" };
+  }
+  
+  const league = await LeagueService.getLeague(leagueId);
+  if (league.error || !league.data) {
+    return { success: false, error: league.error || "An error occurred finding the league" };
+  }
+  
+  if (leaguesMembers.data.length >= league.data.settings.numberOfTeams!) {
+    return { success: false, error: "This league is full" };
+  }
+
+  // Create the new member
+  const newMemberResult = await MembersService.createMember({
+    league_id: leagueId,
+    user_id: user.id,
+    role: "member",
+    league_number: 1,
+    abbreviation: null,
+    team_name: null,
+    status: "Joined",
+  });
+
+  if (newMemberResult.error || !newMemberResult.data) {
+    return { success: false, error: newMemberResult.error || "An error occurred creating the member" };
+  }
+
+  return { success: true, shortCode: league.data.short_code };
 }
