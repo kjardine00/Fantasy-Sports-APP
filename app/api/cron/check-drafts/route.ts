@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkAndStartDraftAction } from "@/lib/server_actions/draft_actions";
 
 export async function GET(request: NextRequest) {
-  const authHeader = request.headers.get("authoriztion");
+  const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
 
   if (!cronSecret) {
