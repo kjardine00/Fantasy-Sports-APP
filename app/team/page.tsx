@@ -38,7 +38,7 @@ const TeamPage = async ({
   const rosterWithPlayers = await PlayerService.enrichRosterData(roster.data ?? [])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-base-200 to-base-300">
+    <div className="min-h-screen bg-linear-to-br from-base-200 to-base-300">
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col gap-4">
           <TeamInfoCard

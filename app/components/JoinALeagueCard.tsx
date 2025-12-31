@@ -4,7 +4,7 @@ import ButtonDefault from "@/app/components/Default/ButtonDefault";
 const JoinALeagueCard = () => {
   return (
     <div className="card bg-base-100 w-96 shadow-sm">
-      <figure className="bg-gradient-to-br from-secondary to-warning p-8">
+      <figure className="bg-linear-to-br from-secondary to-warning p-8">
         <svg
           className="w-24 h-24 text-white"
           fill="none"
