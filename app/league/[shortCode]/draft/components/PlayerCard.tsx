@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { getPlayerIcon } from "@/lib/assets";
-import { DraftQueue, Player } from "@/lib/types/database_types";
+import { getPlayerIcon } from "@/lib/constants/assets";
+import { DraftQueue, Player } from "@/lib/types";
 import { fetchPlayerData } from "@/lib/server_actions/draft_actions";
-import { getCharacterData } from "@/lib/character-data";
+import { getCharacterData } from "@/lib/constants/character-data";
 
 interface PlayerCardProps {
   queueItem: DraftQueue;

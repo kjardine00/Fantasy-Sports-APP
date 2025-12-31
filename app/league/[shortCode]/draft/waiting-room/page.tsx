@@ -8,7 +8,7 @@ import {
 } from "@/app/components/Layout";
 import CountdownTimer from "@/app/components/DraftCountdown/CountdownTimer";
 import { getDraftByLeagueIDAction } from "@/lib/server_actions/draft_actions";
-import { Draft } from "@/lib/types/database_types";
+import { Draft } from "@/lib/types";
 import MemberSection from "./components/MemberSection";
 import StartDraftButton from "./components/StartDraftButton";
 import { useWaitingRoomChannel } from "./hooks/useWaitingRoomChannel";
@@ -23,7 +23,7 @@ const WaitingRoomPage = () => {
     currentUserId: leagueMember.user_id,
     managerName: profile.name || "Team Manager",
     teamName: leagueMember.team_name || "Team Name",
-    leagueShortCode: league.short_code,
+    leagueShortCode: league.short_code || "",
   });
 
   // Load draft data
@@ -51,7 +51,7 @@ const WaitingRoomPage = () => {
         title={`${league.name}'s Draft Waiting Room`}
         breadcrumb={{
           label: `${league.name} page`,
-          href: `/league/${league.short_code}`,
+          href: `/league/${league.short_code || ""}`,
         }}
       />
 
@@ -84,7 +84,7 @@ const WaitingRoomPage = () => {
         <StartDraftButton
           draftId={draft?.id || null}
           leagueId={league.id!}
-          leagueShortCode={league.short_code}
+          leagueShortCode={league.short_code || ""}
           sendBroadcast={channelData.sendBroadcast}
         />
       )}

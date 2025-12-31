@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
-import { Draft, DraftPick, DraftQueue } from "@/lib/types/database_types";
+import { Draft, DraftPick, DraftQueue } from "@/lib/types";
 import { EnrichedPlayer } from "@/lib/types/player_types";
 
 // Type for queue items with enriched player data

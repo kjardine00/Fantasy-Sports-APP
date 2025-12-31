@@ -1,5 +1,5 @@
 import {TABLES} from "@/lib/database/tables";
-import { League, LeagueSettings } from "@/lib/types/database_types";
+import { League, LeagueInsert, LeagueSettings } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
 import { createClient } from "@/lib/database/server";
 
@@ -85,7 +85,7 @@ export async function findByUserId(userId: string): Promise<Result<Array<{ leagu
  * Creates a new league in the database.
  * @param league - The league to create.
  */
-export async function create(league: League): Promise<Result<League>> {
+export async function create(league: LeagueInsert): Promise<Result<League>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.LEAGUES)

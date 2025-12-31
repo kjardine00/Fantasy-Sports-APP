@@ -3,7 +3,7 @@
 import React from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
-import { getPlayerIcon } from "@/lib/assets";
+import { getPlayerIcon } from "@/lib/constants/assets";
 import { EnrichedPlayer } from "@/lib/types/player_types";
 
 interface PlayerRowProps {

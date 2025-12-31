@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { getPlayerIcon } from "@/lib/assets";
+import { getPlayerIcon } from "@/lib/constants/assets";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 interface PlayerRowProps {

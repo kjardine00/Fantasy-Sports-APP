@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, ReactNode } from "react";
-import { Draft, DraftPick } from "@/lib/types/database_types";
+import { Draft, DraftPick } from "@/lib/types";
 import { getActiveDraftAction, getUserQueueAction, getDraftPicksAction } from "@/lib/server_actions/draft_actions";
 import { useLeague } from "../../LeagueContext";
 import { DraftContext, DraftContextType, QueueItemWithPlayer, RosterItemWithPlayer } from "./DraftContext";

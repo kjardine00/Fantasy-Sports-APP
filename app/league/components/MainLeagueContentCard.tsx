@@ -20,7 +20,7 @@ const MainLeagueContentCard = () => {
 
           <div className="flex gap-4">
             <ButtonDefault
-              href={`/league/${league.short_code}/settings`}
+              href={`/league/${league.short_code || ""}/settings`}
               variant="accent"
               size="md"
               shape="rounded-full"
@@ -29,7 +29,7 @@ const MainLeagueContentCard = () => {
               Settings
             </ButtonDefault>
             <ButtonDefault
-              href={`/league/${league.short_code}/members`}
+              href={`/league/${league.short_code || ""}/members`}
               variant="primary"
               size="md"
               shape="rounded-full"
@@ -38,7 +38,7 @@ const MainLeagueContentCard = () => {
               Members
             </ButtonDefault>
             <ButtonDefault
-              href={`/league/${league.short_code}/rosters`}
+              href={`/league/${league.short_code || ""}/rosters`}
               variant="secondary"
               size="md"
               shape="rounded-full"

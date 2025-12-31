@@ -28,7 +28,7 @@ const SettingsPage = () => {
     saveDraftSettings,
   } = useSettingsState({
     leagueId: league.id,
-    leagueShortCode: league.short_code,
+    leagueShortCode: league.short_code || "",
     defaultSettings: {
       leagueName: league.name,
       numberOfTeams: 10,
@@ -57,7 +57,7 @@ const SettingsPage = () => {
         title="League Settings"
         breadcrumb={{
           label: `${league.name} page`,
-          href: `/league/${league.short_code}`,
+          href: `/league/${league.short_code || ""}`,
         }}
         actions={
           <SettingsPageActions

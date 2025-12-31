@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useLeague } from "../[shortCode]/LeagueContext";
-import { Draft } from "@/lib/types/database_types";
+import { Draft, LeagueSettings } from "@/lib/types";
 import CountdownTimer from "@/app/components/DraftCountdown/CountdownTimer";
 import { getDraftByLeagueIDAction } from "@/lib/server_actions/draft_actions";
 import {
@@ -102,7 +102,8 @@ const DraftInfoCard = () => {
     fetchDraft();
   }, [league.id]);
 
-  let isLeagueFull = allMembers.length >= league.settings.numberOfTeams!;
+  const settings = league.settings as LeagueSettings | null;
+  let isLeagueFull = allMembers.length >= (settings?.numberOfTeams ?? 0);
   let isDraftScheduled = draft?.scheduled_start ? true : false;
   let isDraftCompleted = league.draft_completed;
   let draftSoon = (() => {
@@ -129,14 +130,14 @@ const DraftInfoCard = () => {
           </h2>
           <div className="card-actions justify-evenly py-4">
             <ButtonDefault
-              href={`/league/${league.short_code}/members`}
+              href={`/league/${league.short_code || ""}/members`}
               variant="primary"
               className="flex-1 max-w-64"
             >
               Invite Managers
             </ButtonDefault>
             <ButtonDefault
-              href={`/league/${league.short_code}/settings`}
+              href={`/league/${league.short_code || ""}/settings`}
               variant="secondary"
               className="flex-1 max-w-64"
             >
@@ -155,13 +156,13 @@ const DraftInfoCard = () => {
               Your League is not full
             </h2>
             <h3 className="card-subtitle text-md">
-              {allMembers.length} out of {league.settings?.numberOfTeams} teams
+              {allMembers.length} out of {settings?.numberOfTeams ?? 0} teams
               have managers
             </h3>
 
             <div className="card-actions justify-center py-4">
               <ButtonDefault
-                href={`/league/${league.short_code}/members`}
+                href={`/league/${league.short_code || ""}/members`}
                 variant="primary"
                 className="flex-1 max-w-64"
               >
@@ -201,7 +202,7 @@ const DraftInfoCard = () => {
           </h2>
           <div className="card-actions justify-evenly py-4">
             <ButtonDefault
-              href={`/league/${league.short_code}/settings`}
+              href={`/league/${league.short_code || ""}/settings`}
               variant="secondary"
               className="flex-1 max-w-64"
             >
@@ -314,7 +315,7 @@ const DraftInfoCard = () => {
                   The Draft is soon!
                 </h2>
                 <ButtonDefault
-                  href={`/league/${league.short_code}/draft/waiting-room`}
+                  href={`/league/${league.short_code || ""}/draft/waiting-room`}
                   variant="secondary"
                 >
                   Join Waiting Room
@@ -338,7 +339,7 @@ const DraftInfoCard = () => {
               <h2 className="text-2xl font-bold text-warning text-center w-full">
                 Your League's Draft has started!
               </h2>
-              <ButtonDefault href={`/league/${league.short_code}/draft`} variant="primary" className="min-w-32 max-w-48">Get in Here!</ButtonDefault>
+              <ButtonDefault href={`/league/${league.short_code || ""}/draft`} variant="primary" className="min-w-32 max-w-48">Get in Here!</ButtonDefault>
             </div>
           </div>
         )}

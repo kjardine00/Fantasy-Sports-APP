@@ -1,6 +1,6 @@
 import React from "react";
-import { Player } from "@/lib/types/database_types";
-import { getPlayerIcon } from "@/lib/assets";
+import { Player } from "@/lib/types";
+import { getPlayerIcon } from "@/lib/constants/assets";
 
 const PlayerIcon = ({ player }: { player: Player }) => {
   if (!player) {

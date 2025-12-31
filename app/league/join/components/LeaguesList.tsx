@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { League } from "@/lib/types/database_types";
+import { League } from "@/lib/types";
 import LeagueRow from "./LeagueRow";
 
 interface LeaguesListProps {

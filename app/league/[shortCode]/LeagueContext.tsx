@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, ReactNode } from "react";
-import { League, LeagueMember, Profile } from "@/lib/types/database_types";
+import { League, LeagueMember, Profile } from "@/lib/types";
 
 interface LeagueContextType {
     league: League;

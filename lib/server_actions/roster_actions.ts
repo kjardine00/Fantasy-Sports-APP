@@ -3,7 +3,7 @@
 import { requireAuth } from "../contexts/UserContext";
 import { TeamService } from "../services/team/team_service";
 import { Result } from "../types";
-import { Roster } from "../types/database_types";
+import { Roster } from "../types";
 
 export async function updateRosterAction(
   updates: Array<{

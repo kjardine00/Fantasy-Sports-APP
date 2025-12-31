@@ -8,7 +8,7 @@ import {
 } from "@/app/components/Layout";
 import { useAlert } from "@/app/components/Alert/AlertContext";
 import { AlertType } from "@/lib/types/alert_types";
-import { League } from "@/lib/types/database_types";
+import { League } from "@/lib/types";
 import LeaguesList from "./components/LeaguesList";
 
 // Placeholder data
@@ -21,6 +21,7 @@ const PLACEHOLDER_LEAGUES: (League & { currentMembers: number; draftDate?: strin
     short_code: "SPRING",
     is_public: true,
     created_at: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+    updated_at: null,
     currentMembers: 7,
     draftDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
     settings: {
@@ -37,6 +38,7 @@ const PLACEHOLDER_LEAGUES: (League & { currentMembers: number; draftDate?: strin
     short_code: "SUMMER",
     is_public: true,
     created_at: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString(),
+    updated_at: null,
     currentMembers: 8,
     draftDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
     settings: {
@@ -53,6 +55,7 @@ const PLACEHOLDER_LEAGUES: (League & { currentMembers: number; draftDate?: strin
     short_code: "ALLSTAR",
     is_public: true,
     created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    updated_at: null,
     currentMembers: 5,
     draftDate: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString(),
     settings: {
@@ -69,6 +72,7 @@ const PLACEHOLDER_LEAGUES: (League & { currentMembers: number; draftDate?: strin
     short_code: "ELITE",
     is_public: true,
     created_at: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+    updated_at: null,
     currentMembers: 6,
     draftDate: new Date(Date.now() - 25 * 24 * 60 * 60 * 1000).toISOString(),
     settings: {
@@ -98,7 +102,7 @@ const JoinLeaguePage = () => {
         type: AlertType.SUCCESS,
         duration: 3000,
       });
-      router.push(`/league/${league.short_code}`);
+      router.push(`/league/${league.short_code || ""}`);
     } else {
       addAlert({
         message: "Failed to join league",

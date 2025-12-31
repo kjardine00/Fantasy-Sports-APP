@@ -45,11 +45,11 @@ const RosterCard = ({ week, roster }: RosterCardProps) => {
     // When not in edit mode, convert localRoster to LineupState format for display
     const pitchers = localRoster
       .filter((r) => r.slot_role === "Pitcher" && r.player !== null)
-      .sort((a, b) => a.slot_number - b.slot_number);
+      .sort((a, b) => (a.slot_number ?? 0) - (b.slot_number ?? 0));
 
     const activePlayers = localRoster
       .filter((r) => r.slot_role === "Active" && r.player !== null)
-      .sort((a, b) => a.slot_number - b.slot_number);
+      .sort((a, b) => (a.slot_number ?? 0) - (b.slot_number ?? 0));
 
     const benchPlayers = localRoster
       .filter((r) => r.slot_role === "Bench" && r.player !== null)

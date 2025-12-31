@@ -1,5 +1,5 @@
 import { TABLES } from "@/lib/database/tables";
-import { LeagueMember } from "@/lib/types/database_types";
+import { LeagueMember, LeagueMemberInsert } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
 import { createClient } from "@/lib/database/server";
 
@@ -55,7 +55,7 @@ import { createClient } from "@/lib/database/server";
   }
   
   // ============== CREATE ==============
-  export async function create(member: LeagueMember) : Promise<Result<LeagueMember>> {
+  export async function create(member: LeagueMemberInsert) : Promise<Result<LeagueMember>> {
     const supabase = await createClient();
     const { data, error } = await supabase
     .from(TABLES.LEAGUES_MEMBERS)

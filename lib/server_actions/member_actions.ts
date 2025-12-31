@@ -1,7 +1,7 @@
 "use server";
 
 import { MemberRow } from "../types/members_types";
-import { League, LeagueMember } from "../types/database_types";
+import { League, LeagueMember, LeagueSettings } from "../types";
 import { MembersService } from "../services/league/members_service";
 import { findByTeamId } from "@/lib/database/queries/leagues_members_queries";
 import { createClient } from "@/lib/database/server";
@@ -22,7 +22,8 @@ export async function getMembersTableDataFromMembers(
         throw new Error(membersTable.error || "Failed to get members table");
     }
 
-    if (league.settings?.numberOfTeams && membersTable.data.length < league.settings.numberOfTeams) {
+    const settings = league.settings as LeagueSettings | null;
+    if (settings?.numberOfTeams && membersTable.data.length < settings.numberOfTeams) {
         // Fill in the blanks and sort - TODO: implement placeholder logic
     }
     
@@ -46,7 +47,8 @@ export async function getMembersTableData(leagueId: string, league: League, user
         throw new Error(membersTable.error || "Failed to get members table");
     }
 
-    if (league.settings?.numberOfTeams && membersTable.data.length < league.settings.numberOfTeams) {
+    const settings = league.settings as LeagueSettings | null;
+    if (settings?.numberOfTeams && membersTable.data.length < settings.numberOfTeams) {
         // Fill in the blanks and sort - TODO: implement placeholder logic
     }
     

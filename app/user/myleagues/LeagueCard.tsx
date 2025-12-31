@@ -1,7 +1,8 @@
-import { League } from '@/lib/types/database_types'
+import { League, LeagueSettings } from '@/lib/types'
 import React from 'react'
 
 export const LeagueCard = ({ league }: { league: League }) => {
+    const settings = league.settings as LeagueSettings | null;
 
     console.log(league);
     return (
@@ -13,8 +14,8 @@ export const LeagueCard = ({ league }: { league: League }) => {
             </figure>
             <div className="card-body">
                 <h2 className="card-title">{league.name}</h2>
-                <p>{league.settings?.numberOfTeams} teams</p>
-                <p>{league.settings?.useChemistry ? 'Chemistry' : 'No Chemistry'}</p>
+                <p>{settings?.numberOfTeams ?? 0} teams</p>
+                <p>{settings?.useChemistry ? 'Chemistry' : 'No Chemistry'}</p>
                 <p>{league.created_at ? new Date(league.created_at).toLocaleDateString() : 'Unknown'}
                     <p>{league.draft_completed ? 'Draft Completed' : 'Draft Not Completed'}</p>
 

@@ -1,6 +1,5 @@
 import { createClient } from "@/lib/database/server";
-import { Draft, DraftPick, DraftQueue } from "@/lib/types/database_types";
-import { Player } from "@/lib/types/database_types";
+import { Draft, DraftInsert, DraftPick, DraftPickInsert, DraftQueue, DraftQueueInsert, Player } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
 import {
   find as findDraft,
@@ -36,7 +35,7 @@ import {
 import { findAll as findAllPlayers } from "@/lib/database/queries/players_queries";
 import { findAll as findAllRealTeams } from "@/lib/database/queries/real_teams_queries";
 import { TABLES } from "@/lib/database/tables";
-import { PlayerService } from "../player_service";
+import { PlayerService } from "../player/player_service";
 import { EnrichedPlayer } from "@/lib/types/player_types";
 
 export class DraftService {
@@ -102,7 +101,7 @@ export class DraftService {
       return failure(existingDraft.error || "Draft not found");
     }
 
-    const newDraft: Draft = {
+    const newDraft: DraftInsert = {
       league_id: leagueId,
       is_active: false,
       current_pick: 1,
@@ -129,8 +128,16 @@ export class DraftService {
       return { data: null, error: "Draft not found" };
     }
 
-    if (draft.is_active) {
+    if (draft.is_active === true) {
       return { data: null, error: "Draft already started" };
+    }
+
+    if (!draft.draft_order_type) {
+      return { data: null, error: "Draft order type not set" };
+    }
+
+    if (!draft.pick_time_limit_seconds) {
+      return { data: null, error: "Pick time limit not set" };
     }
 
     await this.assignPickOrder(draft.league_id);
@@ -138,7 +145,7 @@ export class DraftService {
     const firstUserId = await this.getPickingUserByPickNumber(
       draft.league_id,
       1,
-      draft.draft_order_type
+      draft.draft_order_type as "snake" | "auction"
     );
 
     if (!firstUserId) {
@@ -273,19 +280,24 @@ export class DraftService {
       return failure("It's not your turn to pick");
     }
 
+    if (draft.current_round === null || draft.current_pick === null) {
+      console.error("❌ Draft state is invalid - current round or pick is null");
+      return failure("Draft state is invalid");
+    }
+
     const { exists } = await isPlayerDrafted(draftId, playerId);
     if (exists) {
       console.error("❌ Player already drafted");
       return failure("Player already drafted");
     }
 
-    const pick: DraftPick = {
+    const pick: DraftPickInsert = {
       draft_id: draftId,
       league_id: draft.league_id,
       user_id: userId,
       player_id: playerId,
-      round: draft.current_round,
-      pick_number: draft.current_pick,
+      round: draft.current_round ?? 1,
+      pick_number: draft.current_pick ?? 1,
     };
 
     const result = await createDraftPick(pick);
@@ -432,7 +444,7 @@ export class DraftService {
     }
     const nextRank = (queue.data?.length ?? 0) + 1;
 
-    const queueItem: DraftQueue = {
+    const queueItem: DraftQueueInsert = {
       draft_id: draftId,
       league_id: leagueId,
       user_id: userId,

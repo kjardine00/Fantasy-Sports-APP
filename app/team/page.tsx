@@ -7,8 +7,8 @@ import { LeagueService } from "@/lib/services/league/leagues_service";
 import { ProfileService } from "@/lib/services/profile/profile_service";
 import { DraftService } from "@/lib/services/draft/draft_service";
 import { TeamService } from "@/lib/services/team/team_service";
-import { PlayerService } from "@/lib/services/player_service";
-import { Roster } from "@/lib/types/database_types";
+import { PlayerService } from "@/lib/services/player/player_service";
+import { Roster } from "@/lib/types";
 
 const TeamPage = async ({ 
   searchParams 

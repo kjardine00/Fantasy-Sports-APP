@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
 import { Result, success, failure } from "@/lib/types";
-import { Draft } from "@/lib/types/database_types";
+import { Draft, DraftInsert } from "@/lib/types";
 
 // Emojis for logging : ❌ ✅ ⚠️ 💾
 // ============== FIND ==============
@@ -20,7 +20,7 @@ export async function find(draftId: string) : Promise<Result<Draft>> {
   return success(data);
 }
 
-export async function create(draft: Draft) {
+export async function create(draft: DraftInsert) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.DRAFTS)

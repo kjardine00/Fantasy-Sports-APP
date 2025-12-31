@@ -1,6 +1,5 @@
 import { Result, success, failure } from "@/lib/types";
-import { Invite } from "@/lib/types/database_types";
-import { League } from "@/lib/types/database_types";
+import { Invite, InviteInsert, League } from "@/lib/types";
 import { sendLeagueInvite } from "@/lib/services/email/resend";
 import {
   findById,
@@ -20,7 +19,7 @@ export class InviteService {
     invitedBy: string,
     maxUses: number
   ): Promise<Result<Invite>> {
-    const genericInvite: Invite = {
+    const genericInvite: InviteInsert = {
       league_id: leagueId,
       email: "", // Target Email for generic links is empty
       invited_by: invitedBy,
@@ -41,9 +40,9 @@ export class InviteService {
     return success(newLink.data);
   }
 
-  static async createAndSendInvite(invite: Invite): Promise<Result<Invite>> {
+  static async createAndSendInvite(invite: InviteInsert): Promise<Result<Invite>> {
     // Set default values for email invites
-    const emailInvite: Invite = {
+    const emailInvite: InviteInsert = {
       ...invite,
       invite_type: "email",
       max_uses: 1,

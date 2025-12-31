@@ -20,12 +20,12 @@ const MembersPage = () => {
         title="League Members"
         breadcrumb={{
           label: `${league.name} page`,
-          href: `/league/${league.short_code}`,
+          href: `/league/${league.short_code || ""}`,
         }}
         actions={
           isCommissioner ? (
             <Link
-              href={`/league/${league.short_code}/settings`}
+              href={`/league/${league.short_code || ""}/settings`}
               className="btn btn-primary rounded-full shadow-lg hover:shadow-xl transition-all duration-200 gap-2"
             >
               <svg

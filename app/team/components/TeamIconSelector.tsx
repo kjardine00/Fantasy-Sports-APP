@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { getDefaultTeamIcon } from "@/lib/assets";
+import { getDefaultTeamIcon } from "@/lib/constants/assets";
 
 interface TeamIconSelectorProps {
   selectedIcon: string;

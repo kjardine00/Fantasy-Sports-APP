@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DraftQueue } from "@/lib/types/database_types";
+import { DraftQueue } from "@/lib/types";
 
 /**
  * Placeholder hook for PickQueue component

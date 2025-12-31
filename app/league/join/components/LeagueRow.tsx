@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { League } from "@/lib/types/database_types";
+import { League, LeagueSettings } from "@/lib/types";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 interface LeagueRowProps {
@@ -11,10 +11,11 @@ interface LeagueRowProps {
 }
 
 const LeagueRow = ({ league, isJoining, onJoin }: LeagueRowProps) => {
-  const totalTeams = league.settings?.numberOfTeams ?? 0;
+  const settings = league.settings as LeagueSettings | null;
+  const totalTeams = settings?.numberOfTeams ?? 0;
   const currentMembers = (league as any).currentMembers ?? 0;
-  const rosterSize = league.settings?.rosterSize ?? 0;
-  const chemistryMultiplier = league.settings?.chemistryMultiplier ?? 0;
+  const rosterSize = settings?.rosterSize ?? 0;
+  const chemistryMultiplier = settings?.chemistryMultiplier ?? 0;
   const draftDate = (league as any).draftDate;
 
   return (

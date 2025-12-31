@@ -1,5 +1,5 @@
 import React from 'react'
-import { getPlayerIcon } from "@/lib/assets";
+import { getPlayerIcon } from "@/lib/constants/assets";
 
 //Icon
 //Name

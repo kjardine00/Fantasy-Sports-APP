@@ -1,6 +1,6 @@
 import React from "react";
-import { Player } from "@/lib/types/database_types";
-import { getJerseyIcon } from "@/lib/assets";
+import { Player } from "@/lib/types";
+import { getJerseyIcon } from "@/lib/constants/assets";
 
 const PlayerTeamJerseyIcon = ({ player }: { player: Player }) => {
   // const icon = getJerseyIcon(player.team_id);

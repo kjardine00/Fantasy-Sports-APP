@@ -16,7 +16,7 @@ const RostersPage = () => {
         title="Rosters"
         breadcrumb={{
           label: `${league.name} page`,
-          href: `/league/${league.short_code}`,
+          href: `/league/${league.short_code || ""}`,
         }}
         actions={null}
       />

@@ -1,4 +1,4 @@
-import { Profile } from "@/lib/types/database_types";
+import { Profile } from "@/lib/types";
 import React from "react";
 import Dropdown from "./Dropdown";
 

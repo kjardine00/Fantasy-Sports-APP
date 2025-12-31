@@ -1,5 +1,5 @@
 import React from "react";
-import { getDefaultTeamIcon } from "@/lib/assets";
+import { getDefaultTeamIcon } from "@/lib/constants/assets";
 
 interface UpcomingPickProps {
   upcomingTeams: {

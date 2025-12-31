@@ -5,7 +5,7 @@ import { Result } from "@/lib/types"
 import { requireAuth } from "../contexts/UserContext";
 import { SettingsFormState } from "@/lib/types/settings_types";
 import { LeagueActionError, LeagueActionResult } from "@/lib/types/error_types";
-import { League, Invite } from "@/lib/types/database_types";
+import { League, Invite, LeagueSettings } from "@/lib/types";
 import { LeagueService } from "../services/league/leagues_service";
 import { InviteService } from "../services/invite/invite_service";
 import { SettingsService } from "../services/league/settings_service";
@@ -126,7 +126,7 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
   if (member.data && member.data.status === "Joined") {
     const league = await LeagueService.getLeague(leagueId);
     if (league.data) {
-      return { success: false, error: "You are already a member of this league", shortCode: league.data.short_code };
+      return { success: false, error: "You are already a member of this league", shortCode: league.data.short_code || "" };
     }
     return { success: false, error: "You are already a member of this league" };
   }
@@ -142,7 +142,8 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
     return { success: false, error: league.error || "An error occurred finding the league" };
   }
   
-  if (leaguesMembers.data.length >= league.data.settings.numberOfTeams!) {
+  const settings = league.data.settings as LeagueSettings | null;
+  if (leaguesMembers.data.length >= (settings?.numberOfTeams ?? 0)) {
     return { success: false, error: "This league is full" };
   }
 
@@ -161,5 +162,5 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
     return { success: false, error: newMemberResult.error || "An error occurred creating the member" };
   }
 
-  return { success: true, shortCode: league.data.short_code };
+  return { success: true, shortCode: league.data.short_code || "" };
 }

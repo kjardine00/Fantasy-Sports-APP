@@ -1,6 +1,6 @@
 import { Result, success, failure } from "@/lib/types";
 import { findWeek } from "@/lib/database/queries/week_queries";
-import { Weeks, Roster } from "@/lib/types/database_types";
+import { Week, Roster } from "@/lib/types";
 import {
   findTeamByLeagueIdAndUserId,
   updateRosterEntries,
@@ -9,7 +9,7 @@ import {
 // Emojis for logging : ❌ ✅ ⚠️ 💾s
 
 export class TeamService {
-  static async getWeek(): Promise<Result<Weeks>> {
+  static async getWeek(): Promise<Result<Week>> {
     const result = await findWeek();
     if (result.error || !result.data) {
       console.error("❌ Failed to fetch week: " + result.error);

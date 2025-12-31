@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/database/server'
 import { TABLES } from '@/lib/database/tables'
-import { Roster, Player } from '@/lib/types/database_types'
+import { Roster, Player } from '@/lib/types'
 import { Result, failure, success } from '@/lib/types'
 
 export async function findByTeam(user_id: string, league_id: string): Promise<Result<Roster[]>> {

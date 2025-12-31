@@ -1,9 +1,33 @@
 import { Result, success, failure } from "@/lib/types";
 
 import { SettingsFormState } from "@/lib/types/settings_types";
-import { League, LeagueSettings, Draft } from "@/lib/types/database_types";
+import { League, LeagueSettings, Draft, DraftInsert } from "@/lib/types";
 import { findById, update, updateSettings } from "@/lib/database/queries/league_queries";
 import { findByLeagueId, update as updateDraft, create as createDraft } from "@/lib/database/queries/draft_queries";
+
+/**
+ * Parses and validates league settings from unknown JSON data.
+ * Returns a LeagueSettings object with defaults for any missing or invalid fields.
+ */
+function parseLeagueSettings(settings: unknown): LeagueSettings | null {
+  if (!settings || typeof settings !== 'object') return null;
+  try {
+    const obj = settings as Record<string, unknown>;
+    return {
+      numberOfTeams: typeof obj.numberOfTeams === 'number' ? obj.numberOfTeams : 10,
+      rosterSize: typeof obj.rosterSize === 'number' ? obj.rosterSize : 10,
+      totalStartingPlayers: typeof obj.totalStartingPlayers === 'number' ? obj.totalStartingPlayers : 6,
+      allowDuplicatePicks: typeof obj.allowDuplicatePicks === 'boolean' ? obj.allowDuplicatePicks : false,
+      numberOfDuplicatePicks: typeof obj.numberOfDuplicatePicks === 'number' ? obj.numberOfDuplicatePicks : 0,
+      useChemistry: typeof obj.useChemistry === 'boolean' ? obj.useChemistry : true,
+      chemistryMultiplier: typeof obj.chemistryMultiplier === 'number' ? obj.chemistryMultiplier : 1.5,
+      useBigPlays: typeof obj.useBigPlays === 'boolean' ? obj.useBigPlays : false,
+      bigPlaysMultiplier: typeof obj.bigPlaysMultiplier === 'number' ? obj.bigPlaysMultiplier : 2,
+    };
+  } catch {
+    return null;
+  }
+}
 
 export class SettingsService {
   static async getLeagueSettings(leagueId: string): Promise<Result<SettingsFormState>> {
@@ -19,25 +43,26 @@ export class SettingsService {
       console.error(draft.error || "Draft not found");
     }
 
+    const leagueSettings = parseLeagueSettings(league.data.settings);
     const settings: SettingsFormState = {
       // league name
       leagueName: league.data.name,
       // league settings
-      numberOfTeams: league.data.settings?.numberOfTeams ?? 10,
+      numberOfTeams: leagueSettings?.numberOfTeams ?? 10,
       isPublic: league.data.is_public ?? false,
       // draft settings
-      draftType: draft.data?.draft_order_type ?? "snake",
+      draftType: (draft.data?.draft_order_type as "snake" | "auction") ?? "snake",
       scheduledStart: draft.data?.scheduled_start ?? "",
       timePerPick: draft.data?.pick_time_limit_seconds ?? 90,
       // more league settings
-      rosterSize: league.data.settings.rosterSize ?? 10,
-      totalStartingPlayers: league.data.settings.totalStartingPlayers ?? 6,
-      allowDuplicatePicks: league.data.settings.allowDuplicatePicks ?? false,
-      numberOfDuplicates: league.data.settings.numberOfDuplicatePicks ?? 0,
-      useChemistry: league.data.settings.useChemistry ?? true,
-      chemistryMultiplier: league.data.settings.chemistryMultiplier ?? 1.5,
-      useBigPlays: league.data.settings.useBigPlays ?? false,
-      bigPlaysMultiplier: league.data.settings.bigPlaysMultiplier ?? 2,
+      rosterSize: leagueSettings?.rosterSize ?? 10,
+      totalStartingPlayers: leagueSettings?.totalStartingPlayers ?? 6,
+      allowDuplicatePicks: leagueSettings?.allowDuplicatePicks ?? false,
+      numberOfDuplicates: leagueSettings?.numberOfDuplicatePicks ?? 0,
+      useChemistry: leagueSettings?.useChemistry ?? true,
+      chemistryMultiplier: leagueSettings?.chemistryMultiplier ?? 1.5,
+      useBigPlays: leagueSettings?.useBigPlays ?? false,
+      bigPlaysMultiplier: leagueSettings?.bigPlaysMultiplier ?? 2,
     }
 
     return success(settings);
@@ -55,7 +80,7 @@ export class SettingsService {
     let draft: Result<Draft> = await findByLeagueId(leagueId);
     if (draft.error || !draft.data) {
       // Draft doesn't exist, create it when scheduling
-      const newDraft: Draft = {
+      const newDraft: DraftInsert = {
         league_id: leagueId,
         is_active: false,
         current_pick: 1,
@@ -63,7 +88,7 @@ export class SettingsService {
         total_rounds: form.rosterSize,
         pick_time_limit_seconds: form.timePerPick,
         draft_order_type: form.draftType,
-        scheduled_start: form.scheduledStart || undefined,
+        scheduled_start: form.scheduledStart || null,
         is_completed: false,
       };
 
@@ -80,7 +105,7 @@ export class SettingsService {
     } else {
       // Draft exists, update it
       const draftSettings: Partial<Draft> = {
-        scheduled_start: form.scheduledStart || undefined,
+        scheduled_start: form.scheduledStart || null,
         pick_time_limit_seconds: form.timePerPick,
         draft_order_type: form.draftType,
         total_rounds: form.rosterSize,
@@ -152,7 +177,7 @@ export class SettingsService {
     // Only update draft if it exists (draft is optional)
     if (!draft.error && draft.data) {
       const draftSettings: Partial<Draft> = {
-        scheduled_start: form.scheduledStart || undefined,
+        scheduled_start: form.scheduledStart || null,
         pick_time_limit_seconds: form.timePerPick,
         draft_order_type: form.draftType,
         total_rounds: form.rosterSize, // Update total_rounds if roster size changed

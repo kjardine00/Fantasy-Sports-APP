@@ -1,9 +1,9 @@
 import { createClient } from '@/lib/database/server'
 import { TABLES } from '@/lib/database/tables'
-import { Profile } from '@/lib/types/database_types'
+import { Profile, ProfileInsert } from '@/lib/types'
 import { Result, failure, success } from '@/lib/types'
 
-export async function create(profile: Profile): Promise<Result<Profile>> {
+export async function create(profile: ProfileInsert): Promise<Result<Profile>> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from(TABLES.PROFILES)

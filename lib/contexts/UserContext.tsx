@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/database/server";
 import { findByAuthId } from "@/lib/database/queries/profiles_queries";
-import { Profile } from "@/lib/types/database_types";
+import { Profile } from "@/lib/types";
 import { AuthUser } from "@/lib/types/auth_types";
 
 export type UserContextType = {

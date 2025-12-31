@@ -19,7 +19,7 @@ import { LineupState, ZoneLimits, Slot, PlayerPosition, ZoneType, OverTarget } f
 import BenchZone from './Drag&DropLineUp/BenchZone';
 import BattingZone from './Drag&DropLineUp/BattingZone';
 import PitchingZone from './Drag&DropLineUp/PitchingZone';
-import { getPlayerIcon } from '@/lib/assets';
+import { getPlayerIcon } from '@/lib/constants/assets';
 import Instructions from './Drag&DropLineUp/Instructions';
 
 interface SetLineUpProps {

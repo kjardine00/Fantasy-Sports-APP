@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { createClient } from "@/lib/database/client";
 import { useDraft } from "../context/DraftContext";
-import { Draft } from "@/lib/types/database_types";
+import { Draft } from "@/lib/types";
 
 export function useDraftChannel(
   onPickMade?: () => void,
@@ -27,7 +27,7 @@ export function useDraftChannel(
         return;
       }
 
-    const currentRound = draft.current_round;
+    const currentRound = draft.current_round ?? 0;
     const totalRounds = draft.total_rounds;
     const prevRound = prevRoundRef.current;
 

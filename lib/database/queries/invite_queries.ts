@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
-import { Invite } from "@/lib/types/database_types";
+import { Invite, InviteInsert } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
 
 // Find, Create, Update, Delete, Exists, Count
@@ -69,7 +69,7 @@ export async function findGenericByLeagueId(
 }
 
 // ============== CREATE ==============
-export async function create(invite: Invite): Promise<Result<Invite>> {
+export async function create(invite: InviteInsert): Promise<Result<Invite>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.INVITES)

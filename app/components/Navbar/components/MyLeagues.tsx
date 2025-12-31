@@ -1,7 +1,7 @@
 import Link from "next/link";
 import React from "react";
 import { LeagueService } from "@/lib/services/league/leagues_service";
-import { League } from "@/lib/types/database_types";
+import { League } from "@/lib/types";
 
 const MyLeagues = async ({ userId }: { userId: string }) => {
   const leagues = await LeagueService.getAllLeaguesByUserId(userId);
@@ -22,7 +22,7 @@ const MyLeagues = async ({ userId }: { userId: string }) => {
     <>
       {leagues.data?.map((league: League, index: number) => (
         <li key={index}>
-        <Link href={`/league/${league.short_code}`}>
+        <Link href={`/league/${league.short_code || ""}`}>
           {league.name || "Unnamed League"}
         </Link>
       </li> 

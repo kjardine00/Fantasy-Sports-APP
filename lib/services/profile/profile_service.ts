@@ -1,4 +1,4 @@
-import { Profile } from '@/lib/types/database_types';
+import { Profile } from '@/lib/types';
 import { Result } from '@/lib/types';
 import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 

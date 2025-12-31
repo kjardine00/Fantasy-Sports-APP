@@ -7,7 +7,7 @@ import CurrentDrafter from "./CurrentDrafter";
 import UpcomingPicks from "./UpcomingPicks";
 import { useDraft } from "../../context/DraftContext";
 import { useLeague } from "../../../LeagueContext";
-import { LeagueMember } from "@/lib/types/database_types";
+import { LeagueMember } from "@/lib/types";
 import { timeOutAction } from "@/lib/server_actions/draft_actions";
 
 const DraftOrder = () => {
@@ -75,12 +75,14 @@ const DraftOrder = () => {
       userId: member.user_id,
       teamName: member.team_name ?? "Team Name",
       teamIcon: member.team_icon || "",
-      pickNumber: draft.current_pick,
+      pickNumber: draft.current_pick ?? 0,
     };
   }, [draft?.current_user_id, draft?.current_pick, sortedMembers]);
 
   const upcomingPicks = useMemo(() => {
     if (!draft || !sortedMembers || sortedMembers.length === 0) return [];
+    if (draft.current_pick === null) return [];
+    if (!draft.draft_order_type) return [];
 
     const teamCount = sortedMembers.length;
     const picks: Array<{
@@ -99,7 +101,7 @@ const DraftOrder = () => {
 
       const userId = getUserIdforPickNumber(
         pickNumber,
-        draft.draft_order_type,
+        draft.draft_order_type as "snake" | "auction",
         sortedMembers
       );
 

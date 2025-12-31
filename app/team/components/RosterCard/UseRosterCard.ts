@@ -18,11 +18,11 @@ const rosterToLineupState = (
 ): LineupState => {
   const pitchers = roster
     .filter((r) => r.slot_role === "Pitcher" && r.player !== null)
-    .sort((a, b) => a.slot_number - b.slot_number);
+    .sort((a, b) => (a.slot_number ?? 0) - (b.slot_number ?? 0));
 
   const startingLineup = roster
     .filter((r) => r.slot_role === "Active" && r.player !== null)
-    .sort((a, b) => a.slot_number - b.slot_number);
+    .sort((a, b) => (a.slot_number ?? 0) - (b.slot_number ?? 0));
 
   const benchPlayers = roster
     .filter((r) => r.slot_role === "Bench" && r.player !== null)

@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
 import { Result, success, failure } from "@/lib/types";
-import { DraftQueue } from "@/lib/types/database_types";
+import { DraftQueue, DraftQueueInsert } from "@/lib/types";
 
 // Emojis for logging : ❌ ✅ ⚠️ 💾
 // ============== FIND ==============
@@ -19,7 +19,7 @@ export async function find(draftId: string): Promise<Result<DraftQueue[]>> {
   return success(data);
 }
 
-export async function add(queue: DraftQueue): Promise<Result<DraftQueue>> {
+export async function add(queue: DraftQueueInsert): Promise<Result<DraftQueue>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.DRAFT_QUEUES)

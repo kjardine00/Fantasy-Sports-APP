@@ -43,7 +43,12 @@ const CreateLeagueClient = () => {
       pendingFormDataRef.current = null;
 
       if (retryResult.success) {
-        handleSuccess(retryResult.data.league.short_code);
+        const shortCode = retryResult.data.league.short_code;
+        if (shortCode) {
+          handleSuccess(shortCode);
+        } else {
+          handleError("League created but short code is missing");
+        }
         closeModal();
       } else {
         handleError(retryResult.error);
@@ -61,7 +66,12 @@ const CreateLeagueClient = () => {
       const result = await createLeagueAction(formData);
 
       if (result.success) {
-        handleSuccess(result.data.league.short_code);
+        const shortCode = result.data.league.short_code;
+        if (shortCode) {
+          handleSuccess(shortCode);
+        } else {
+          handleError("League created but short code is missing");
+        }
       } else if (result.errorCode === "AUTH_REQUIRED") {
         pendingFormDataRef.current = formData;
         openAuthModal("login", {

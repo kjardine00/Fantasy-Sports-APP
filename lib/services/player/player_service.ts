@@ -1,11 +1,10 @@
-import { getCharacterData } from "@/lib/character-data";
+import { getCharacterData } from "@/lib/constants/character-data";
 import { EnrichedPlayer, EnrichedRosterPlayer } from "@/lib/types/player_types";
-import { getJerseyIcon, getPlayerIcon } from "@/lib/assets";
-import { Player, Roster } from "@/lib/types/database_types";
-import { RealTeams } from "@/lib/types/database_types";
+import { getJerseyIcon, getPlayerIcon } from "@/lib/constants/assets";
+import { Player, Roster, RealTeam } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
-import { find, findAll } from "../database/queries/players_queries";
-import { findAll as findAllRealTeams } from "../database/queries/real_teams_queries";
+import { find, findAll } from "../../database/queries/players_queries";
+import { findAll as findAllRealTeams } from "../../database/queries/real_teams_queries";
 
 export class PlayerService {
   static async getPlayerData(playerId: string): Promise<Result<Player>> {
@@ -24,7 +23,7 @@ export class PlayerService {
     return success(players.data);
   }
 
-  static async getAllRealTeams(): Promise<Result<RealTeams[]>> {
+  static async getAllRealTeams(): Promise<Result<RealTeam[]>> {
     const realTeams = await findAllRealTeams();
     if (realTeams.error || !realTeams.data) {
       return failure(realTeams.error || "Failed to fetch real teams");
@@ -37,21 +36,21 @@ export class PlayerService {
    */
   private static enrichPlayer(
     player: Player,
-    teams: RealTeams[]
+    teams: RealTeam[]
   ): EnrichedPlayer {
     const characterData = getCharacterData(player.name);
     const team = teams.find((t) => t.id === player.team_id);
 
     return {
       id: player.id!,
-      team_id: player.team_id,
-      character_icon: getPlayerIcon(player.name) || player.icon || "",
+      team_id: player.team_id || "",
+      character_icon: getPlayerIcon(player.name) || "",
       team_name: team?.name,
       team_jersey_icon: team?.name
         ? getJerseyIcon(team.name) || undefined
         : undefined,
-      team_abbrev: undefined, // Add if you have this in RealTeams
-      team_logo: team?.logo,
+      team_abbrev: undefined, // Add if you have this in RealTeam
+      team_logo: team?.logo || undefined,
       ...characterData, // Spreads batting_stat_bar, pitching_stat_bar, etc.
       name: player.name,
     };

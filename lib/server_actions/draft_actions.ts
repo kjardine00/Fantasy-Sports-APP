@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { Result } from "@/lib/types";
-import { Draft, DraftQueue } from "@/lib/types/database_types";
+import { Draft, DraftQueue } from "@/lib/types";
 import { requireAuth } from "@/lib/contexts/UserContext";
 import { createClient } from "@/lib/database/server";
 import { DraftService } from "@/lib/services/draft/draft_service";
 import { MembersService } from "@/lib/services/league/members_service";
-import { PlayerService } from "@/lib/services/player_service";
+import { PlayerService } from "@/lib/services/player/player_service";
 import {
   findById,
   findReadyToStart,
@@ -146,7 +146,7 @@ export async function startDraftNowAction(draftId: string) {
     return { data: null, error: "Draft not found" };
   }
 
-  if (draftData.is_active) {
+  if (draftData.is_active === true) {
     return { data: null, error: "Draft already started" };
   }
 
@@ -225,7 +225,7 @@ export async function updateScheduledStartAction(
     return { data: null, error: "Draft not found" };
   }
 
-  if (draft.is_active) {
+  if (draft.is_active === true) {
     return { data: null, error: "Draft already started" };
   }
 

@@ -1,6 +1,6 @@
 import { Result, success, failure } from "@/lib/types";
 import { MemberRow } from "@/lib/types/members_types";
-import { League, LeagueMember } from "@/lib/types/database_types";
+import { League, LeagueMember, LeagueMemberInsert, LeagueSettings } from "@/lib/types";
 import { findAll, findByUserId, findByTeamId, create } from "@/lib/database/queries/leagues_members_queries";
 import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 
@@ -26,7 +26,8 @@ export class MembersService {
   }
   
   static async getMembersTable(leagueId: string, league: League, allMembers: LeagueMember[]) : Promise<Result<MemberRow[]>> {
-    const numberOfTeams = league.settings?.numberOfTeams;
+    const settings = league.settings as LeagueSettings | null;
+    const numberOfTeams = settings?.numberOfTeams;
     if (!numberOfTeams || numberOfTeams === 0) {
       return failure("No Number of Teams Found");
     }
@@ -68,15 +69,14 @@ export class MembersService {
     return success(result.data);
   }
 
-  static async createMember(member: LeagueMember): Promise<Result<LeagueMember>> {
+  static async createMember(member: LeagueMemberInsert): Promise<Result<LeagueMember>> {
     const leagueMembers = await this.getAllLeagueMembers(member.league_id);
     if (leagueMembers.error || !leagueMembers.data) {
       return failure(leagueMembers.error || "Failed to get league members");
     }
-    const maxLeagueNumber = Math.max(...leagueMembers.data.map(member => member.league_number));
-    member.league_number = maxLeagueNumber + 1;
+    const maxLeagueNumber = Math.max(...leagueMembers.data.map(member => member.league_number ?? 0));
     
-    const newMember : LeagueMember = {
+    const newMember : LeagueMemberInsert = {
       league_id: member.league_id,
       user_id: member.user_id,
       role: member.role,

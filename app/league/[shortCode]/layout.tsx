@@ -4,7 +4,7 @@ import { requireAuth } from "@/lib/contexts/UserContext";
 import { LeagueProvider } from "./LeagueContext";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { MembersService } from "@/lib/services/league/members_service";
-import { League, LeagueMember, Profile } from "@/lib/types/database_types";
+import { League, LeagueMember, Profile } from "@/lib/types";
 
 // Force dynamic rendering to prevent caching issues when members join
 export const dynamic = 'force-dynamic';

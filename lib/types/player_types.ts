@@ -1,4 +1,4 @@
-import { Roster } from "./database_types";
+import { Roster } from "./index";
 
 export interface EnrichedPlayer {
   // From players table

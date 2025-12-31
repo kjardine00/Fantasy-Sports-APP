@@ -4,7 +4,7 @@ import React, { useState, useCallback, useEffect } from "react";
 import PlayerTable from "./PlayerTable";
 import { useDraftablePlayers } from "../../hooks/useDraftablePlayers";
 import { useDraft } from "../../context/DraftContext";
-import { getCharacterData } from "@/lib/character-data";
+import { getCharacterData } from "@/lib/constants/character-data";
 import {
   makeDraftPickAction,
   addToQueueAction,
