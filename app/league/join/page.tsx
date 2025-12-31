@@ -1,18 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import {
-  PageContainer,
-  PageHeader,
-} from "@/app/components/Layout";
+import { PageContainer, PageHeader } from "@/app/components/Layout";
 import { useAlert } from "@/app/components/Alert/AlertContext";
 import { AlertType } from "@/lib/types/alert_types";
 import { League } from "@/lib/types";
 import LeaguesList from "./components/LeaguesList";
+import WorkInProgressModal from "@/app/components/WorkInProgressModal";
 
 // Placeholder data
-const PLACEHOLDER_LEAGUES: (League & { currentMembers: number; draftDate?: string })[] = [
+const PLACEHOLDER_LEAGUES: (League & {
+  currentMembers: number;
+  draftDate?: string;
+})[] = [
   {
     id: "1",
     name: "Spring Baseball League",
@@ -88,14 +89,20 @@ const JoinLeaguePage = () => {
   const { addAlert } = useAlert();
   const [leagues] = useState<League[]>(PLACEHOLDER_LEAGUES);
   const [joiningLeagueId, setJoiningLeagueId] = useState<string | null>(null);
+  const [showWarning, setShowWarning] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Show warning modal on page load
+    setShowWarning(true);
+  }, []);
 
   const handleJoinLeague = async (leagueId: string) => {
     setJoiningLeagueId(leagueId);
-    
+
     // Simulate API call delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    const league = leagues.find(l => l.id === leagueId);
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    const league = leagues.find((l) => l.id === leagueId);
     if (league) {
       addAlert({
         message: "Successfully joined the league!",
@@ -115,6 +122,10 @@ const JoinLeaguePage = () => {
 
   return (
     <PageContainer>
+      <WorkInProgressModal
+        isOpen={showWarning}
+        onClose={() => setShowWarning(false)}
+      />
       <PageHeader
         title="Join a League"
         breadcrumb={{
