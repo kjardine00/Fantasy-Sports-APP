@@ -187,20 +187,20 @@ export async function checkAndStartDraftAction() {
   const results = [];
 
   for (const draft of draftsToStart) {
-    {
-      const { data, error: startError } = await DraftService.startDraft(
-        draft.id
-      );
+    const { data, error: startError } = await DraftService.startDraft(
+      draft.id
+    );
 
-      if (!startError) {
-        results.push({ id: draft.id, error: null });
-        //TODO: Make this go to the page that it should be for each draft
-        revalidatePath(`/draft}`);
-      }
+    if (!startError) {
+      results.push({ id: draft.id, error: null });
+      //TODO: Make this go to the page that it should be for each draft
+      revalidatePath(`/league/${draft.league_id}/draft`);
+    } else {
+      results.push({ id: draft.id, error: startError });
     }
-
-    return { started: results.length, draftIds: results, error: null };
   }
+
+  return { started: results.length, draftIds: results, error: null };
 }
 
 export async function updateScheduledStartAction(

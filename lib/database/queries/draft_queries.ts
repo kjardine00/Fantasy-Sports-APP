@@ -47,7 +47,7 @@ export async function findReadyToStart() {
 
     const { data: draftsToStart, error } = await supabase
     .from(TABLES.DRAFTS)
-    .select("id")
+    .select("id, league_id")
     .eq("is_active", false)
     .not("scheduled_start", "is", null)
     .lte("scheduled_start", new Date().toISOString());

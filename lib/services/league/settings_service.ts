@@ -37,7 +37,7 @@ export class SettingsService {
       return failure(league.error || "Failed to get league settings");
     }
 
-    // If draft is missing, let settings handle defaults
+    // If draft is missing, let settings handle defaults 
     const draft: Result<Draft> = await findByLeagueId(leagueId)
     if (draft.error || !draft.data) {
       console.error(draft.error || "Draft not found");
