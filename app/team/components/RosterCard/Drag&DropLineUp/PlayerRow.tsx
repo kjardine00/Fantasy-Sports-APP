@@ -43,7 +43,7 @@ const PlayerRow = ({ player, isLocked = false, editMode = false }: PlayerRowProp
 
   const cellClassName = canDrag 
     ? "p-1 text-center cursor-grab active:cursor-grabbing" 
-    : "p-1 text-center cursor-not-allowed";
+    : "p-1 text-center";
 
   return (
     <>

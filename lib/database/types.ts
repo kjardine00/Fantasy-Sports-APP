@@ -519,6 +519,8 @@ export type Database = {
           created_at: string | null
           id: string
           league_id: string
+          locked: boolean | null
+          locked_at: string | null
           player_id: string | null
           player_points: number | null
           slot_number: number | null
@@ -530,6 +532,8 @@ export type Database = {
           created_at?: string | null
           id?: string
           league_id: string
+          locked?: boolean | null
+          locked_at?: string | null
           player_id?: string | null
           player_points?: number | null
           slot_number?: number | null
@@ -541,6 +545,8 @@ export type Database = {
           created_at?: string | null
           id?: string
           league_id?: string
+          locked?: boolean | null
+          locked_at?: string | null
           player_id?: string | null
           player_points?: number | null
           slot_number?: number | null

@@ -27,15 +27,21 @@ const TeamPage = async ({
   }
 
   const member = await MembersService.getMemberInfobyTeamId(leagueId, leagueNumber);
-  const [league, profile, draft, week, roster] = await Promise.all([
+  const [league, profile, draft, week] = await Promise.all([
     LeagueService.getLeague(leagueId),
     ProfileService.getProfile(member.data?.user_id ?? ""),
     DraftService.getDraftByLeagueId(leagueId),
     TeamService.getWeek(),
-    TeamService.getRoster(leagueId, member.data?.user_id ?? "")
   ]);
   
-  const rosterWithPlayers = await PlayerService.enrichRosterData(roster.data ?? [])
+  // Get roster for the current week (falls back to base roster if no snapshot exists)
+  const rosterResult = await TeamService.getRosterForWeek(
+    leagueId,
+    member.data?.user_id ?? "",
+    week.data?.week_number ?? 1
+  );
+  
+  const rosterWithPlayers = await PlayerService.enrichRosterData(rosterResult.data ?? [])
 
   return (
     <div className="min-h-screen bg-linear-to-br from-base-200 to-base-300">
@@ -50,7 +56,12 @@ const TeamPage = async ({
             leagueShortCode={league.data?.short_code ?? ""}
             teamId={leagueNumber}
           />
-          <RosterCard week={week.data?.week_number ?? 1} roster={rosterWithPlayers.data ?? []} />
+          <RosterCard 
+            week={week.data?.week_number ?? 1} 
+            roster={rosterWithPlayers.data ?? []}
+            leagueId={leagueId}
+            userId={member.data?.user_id ?? ""}
+          />
           <GlossaryCard />
         </div>
       </div>

@@ -37,7 +37,7 @@ const PlayerCard = ({ player, isLocked = false, editMode = false }: PlayerCardPr
       style={style}
       {...(canDrag ? listeners : {})}
       {...attributes}
-      className={canDrag ? "cursor-grab active:cursor-grabbing" : "cursor-not-allowed"}
+      className={canDrag ? "cursor-grab active:cursor-grabbing" : ""}
       role={canDrag ? "button" : undefined}
       aria-label={canDrag ? `Drag ${player.name} to move between zones` : isLocked ? `${player.name} is locked` : "Edit mode disabled"}
       tabIndex={canDrag ? 0 : undefined}

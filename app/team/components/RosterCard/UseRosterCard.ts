@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { LineupState, ZoneLimits, Slot } from "./types";
-import { updateRosterAction } from "@/lib/server_actions/roster_actions";
+import { updateRosterSnapshotAction } from "@/lib/server_actions/roster_actions";
 
 const ZONE_LIMITS: ZoneLimits = {
   bench: null,
@@ -54,24 +54,22 @@ const rosterToLineupState = (
   };
 };
 
-const lineupStateToRosterUpdates = (
+const lineupStateToSnapshotUpdates = (
   lineupState: LineupState,
   originalRoster: EnrichedRosterPlayer[]
 ): Array<{
-  id: string;
   player_id: string | null;
   slot_role: string;
   slot_number: number | null;
 }> => {
   const updates: Array<{
-    id: string;
     player_id: string | null;
     slot_role: string;
     slot_number: number | null;
   }> = [];
-  const updatedRosterIds = new Set<string>();
+  const updatedPlayerIds = new Set<string>();
 
-  // Build map of player ID to roster entry
+  // Build map of player ID to roster entry (for getting player_id)
   const rosterByPlayerId = new Map<string, EnrichedRosterPlayer>();
   originalRoster.forEach((r) => {
     if (r.player?.id) {
@@ -82,15 +80,14 @@ const lineupStateToRosterUpdates = (
   // Update pitchers
   lineupState.pitching.forEach((slot, index) => {
     if (slot.EnrichedPlayer?.player?.id) {
-      const rosterEntry = rosterByPlayerId.get(slot.EnrichedPlayer.player.id);
-      if (rosterEntry && !updatedRosterIds.has(rosterEntry.id)) {
+      const playerId = slot.EnrichedPlayer.player.id;
+      if (!updatedPlayerIds.has(playerId)) {
         updates.push({
-          id: rosterEntry.id,
-          player_id: rosterEntry.player_id,
+          player_id: slot.EnrichedPlayer.player_id,
           slot_role: "Pitcher",
           slot_number: index,
         });
-        updatedRosterIds.add(rosterEntry.id);
+        updatedPlayerIds.add(playerId);
       }
     }
   });
@@ -98,15 +95,14 @@ const lineupStateToRosterUpdates = (
   // Update active players
   lineupState.batting.forEach((slot, index) => {
     if (slot.EnrichedPlayer?.player?.id) {
-      const rosterEntry = rosterByPlayerId.get(slot.EnrichedPlayer.player.id);
-      if (rosterEntry && !updatedRosterIds.has(rosterEntry.id)) {
+      const playerId = slot.EnrichedPlayer.player.id;
+      if (!updatedPlayerIds.has(playerId)) {
         updates.push({
-          id: rosterEntry.id,
-          player_id: rosterEntry.player_id,
+          player_id: slot.EnrichedPlayer.player_id,
           slot_role: "Active",
           slot_number: index,
         });
-        updatedRosterIds.add(rosterEntry.id);
+        updatedPlayerIds.add(playerId);
       }
     }
   });
@@ -114,16 +110,14 @@ const lineupStateToRosterUpdates = (
   // Update bench players
   lineupState.bench.forEach((rosterPlayer) => {
     if (rosterPlayer.player?.id) {
-      const rosterEntry =
-        rosterByPlayerId.get(rosterPlayer.player.id) || rosterPlayer;
-      if (!updatedRosterIds.has(rosterEntry.id)) {
+      const playerId = rosterPlayer.player.id;
+      if (!updatedPlayerIds.has(playerId)) {
         updates.push({
-          id: rosterEntry.id,
-          player_id: rosterEntry.player_id,
+          player_id: rosterPlayer.player_id,
           slot_role: "Bench",
           slot_number: null,
         });
-        updatedRosterIds.add(rosterEntry.id);
+        updatedPlayerIds.add(playerId);
       }
     }
   });
@@ -147,9 +141,17 @@ interface UseRosterCardReturn {
 export const useRosterCard = ({
   roster,
   setLocalRoster,
+  leagueId,
+  userId,
+  weekNumber,
+  onSaveSuccess,
 }: {
   roster: EnrichedRosterPlayer[];
   setLocalRoster: (roster: EnrichedRosterPlayer[]) => void;
+  leagueId: string;
+  userId: string;
+  weekNumber: number;
+  onSaveSuccess?: (roster: EnrichedRosterPlayer[]) => void;
 }): UseRosterCardReturn => {
   const router = useRouter();
   const [editMode, setEditMode] = useState(false);
@@ -183,7 +185,7 @@ export const useRosterCard = ({
 
   const handleSave = useCallback(() => {
     if (!lineupState) return;
-    const updates = lineupStateToRosterUpdates(lineupState, originalRoster);
+    const updates = lineupStateToSnapshotUpdates(lineupState, originalRoster);
     if (updates.length === 0) {
       exitEditMode();
       return;
@@ -201,7 +203,7 @@ export const useRosterCard = ({
       return;
     }
 
-    const updates = lineupStateToRosterUpdates(lineupState, originalRoster);
+    const updates = lineupStateToSnapshotUpdates(lineupState, originalRoster);
     if (updates.length === 0) {
       exitEditMode();
       return;
@@ -255,20 +257,30 @@ export const useRosterCard = ({
     setLineupState(null);
     setEditMode(false);
 
-    // Save to server
-    const result = await updateRosterAction(updates);
+    // Save to roster snapshot for this week
+    const result = await updateRosterSnapshotAction(
+      leagueId,
+      userId,
+      weekNumber,
+      updates
+    );
 
     if (result.error) {
-      console.error("Failed to save roster:", result.error);
+      console.error("Failed to save roster snapshot:", result.error);
       // Revert optimistic update on error
       setLocalRoster(previousRoster);
       setOriginalRoster(previousRoster);
       return;
     }
 
+    // Call onSaveSuccess callback to update cache
+    if (onSaveSuccess) {
+      onSaveSuccess(optimisticRoster);
+    }
+
     // Refresh server data - useEffect in RosterCard will sync localRoster when roster prop updates
     router.refresh();
-  }, [lineupState, originalRoster, exitEditMode, router, setLocalRoster]);
+  }, [lineupState, originalRoster, exitEditMode, router, setLocalRoster, leagueId, userId, weekNumber, onSaveSuccess]);
 
   return {
     editMode,

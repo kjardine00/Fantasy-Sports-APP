@@ -1,0 +1,133 @@
+import { createClient } from '@/lib/database/server'
+import { TABLES } from '@/lib/database/tables'
+import { RosterSnapshot } from '@/lib/types'
+import { Result, failure, success } from '@/lib/types'
+
+/**
+ * Find all roster snapshots for a team (all weeks)
+ */
+export async function findByTeam(
+    leagueId: string, 
+    userId: string
+): Promise<Result<RosterSnapshot[]>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+        .from(TABLES.ROSTER_SNAPSHOTS)
+        .select('*')
+        .eq('league_id', leagueId)
+        .eq('user_id', userId)
+        .order('week_number', { ascending: true });
+
+    if (error) {
+        return failure(error.message);
+    }
+    return success(data ?? []);
+}
+
+/**
+ * Find roster snapshots for a specific week
+ */
+export async function findByTeamAndWeek(
+    leagueId: string,
+    userId: string,
+    weekNumber: number
+): Promise<Result<RosterSnapshot[]>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+        .from(TABLES.ROSTER_SNAPSHOTS)
+        .select('*')
+        .eq('league_id', leagueId)
+        .eq('user_id', userId)
+        .eq('week_number', weekNumber)
+        .order('slot_number', { ascending: true, nullsFirst: true });
+
+    if (error) {
+        return failure(error.message);
+    }
+    return success(data ?? []);
+}
+
+/**
+ * Upsert a single roster snapshot
+ * Uses the unique constraint on (league_id, user_id, week_number, player_id)
+ * If a snapshot exists, it will be updated; otherwise, a new one will be inserted
+ */
+export async function upsertRosterSnapshot(
+    snapshot: {
+        league_id: string;
+        user_id: string;
+        week_number: number;
+        player_id: string;
+        slot_role: string;
+        slot_number: number | null;
+    }
+): Promise<Result<RosterSnapshot>> {
+    const supabase = await createClient();
+    
+    const { data, error } = await supabase
+        .from(TABLES.ROSTER_SNAPSHOTS)
+        .upsert(snapshot, {
+            onConflict: 'league_id,user_id,week_number,player_id',
+            ignoreDuplicates: false,
+        })
+        .select()
+        .single();
+    
+    if (error) {
+        return failure(error.message);
+    }
+    return success(data);
+}
+
+/**
+ * Upsert multiple roster snapshots in a batch operation
+ * Uses the unique constraint on (league_id, user_id, week_number, player_id)
+ */
+export async function upsertRosterSnapshots(
+    snapshots: Array<{
+        league_id: string;
+        user_id: string;
+        week_number: number;
+        player_id: string;
+        slot_role: string;
+        slot_number: number | null;
+    }>
+): Promise<Result<RosterSnapshot[]>> {
+    const supabase = await createClient();
+    
+    const { data, error } = await supabase
+        .from(TABLES.ROSTER_SNAPSHOTS)
+        .upsert(snapshots, {
+            onConflict: 'league_id,user_id,week_number,player_id',
+            ignoreDuplicates: false,
+        })
+        .select();
+
+    if (error) {
+        return failure(error.message);
+    }
+    return success(data ?? []);
+}
+
+/**
+ * Delete all roster snapshots for a specific week
+ * Useful for resetting a week's lineup
+ */
+export async function deleteByTeamAndWeek(
+    leagueId: string,
+    userId: string,
+    weekNumber: number
+): Promise<Result<void>> {
+    const supabase = await createClient();
+    const { error } = await supabase
+        .from(TABLES.ROSTER_SNAPSHOTS)
+        .delete()
+        .eq('league_id', leagueId)
+        .eq('user_id', userId)
+        .eq('week_number', weekNumber);
+
+    if (error) {
+        return failure(error.message);
+    }
+    return success(undefined);
+}

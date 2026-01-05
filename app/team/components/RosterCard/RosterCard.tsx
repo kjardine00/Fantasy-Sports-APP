@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { useRosterCard } from "./UseRosterCard";
 import { EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { LineupState } from "./types";
@@ -9,21 +9,94 @@ import SetLineUp from "./SetLineUp";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import IconDefault from "@/app/components/Default/IconDefault";
 import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
+import { getAllEnrichedRostersByWeekAction } from "@/lib/server_actions/roster_actions";
 
 interface RosterCardProps {
   week: number;
   roster: EnrichedRosterPlayer[];
+  leagueId: string;
+  userId: string;
 }
 
-const RosterCard = ({ week, roster }: RosterCardProps) => {
+const RosterCard = ({ week, roster, leagueId, userId }: RosterCardProps) => {
   const [weekNumber, setWeekNumber] = useState(week);
-  // Maintain local copy of roster (like settings does with originalSettings)
-  const [localRoster, setLocalRoster] = useState<EnrichedRosterPlayer[]>(roster);
+  // Cache all rosters by week number (index = week number) - use ref to avoid dependency issues
+  const rostersByWeekRef = useRef<Map<number, EnrichedRosterPlayer[]>>(new Map());
+  const [cacheVersion, setCacheVersion] = useState(0); // Used to trigger re-renders when cache updates
+  const [isLoading, setIsLoading] = useState(true);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+  const cacheInitializedRef = useRef(false);
+  const initialWeekRef = useRef(week);
+  const initialRosterRef = useRef(roster);
 
-  // Sync local roster when prop changes (from server refresh)
+  // Update refs when props change (for fallback scenarios)
   useEffect(() => {
-    setLocalRoster(roster);
-  }, [roster]);
+    initialWeekRef.current = week;
+    initialRosterRef.current = roster;
+  }, [week, roster]);
+
+  // Load all rosters upfront on mount
+  useEffect(() => {
+    setIsLoading(true);
+    const currentWeek = initialWeekRef.current;
+    const currentRoster = initialRosterRef.current;
+    
+    getAllEnrichedRostersByWeekAction(leagueId, userId, 20)
+      .then((result) => {
+        if (result.data) {
+          const weekMap = new Map<number, EnrichedRosterPlayer[]>();
+          result.data.forEach((weekRoster, index) => {
+            if (weekRoster) {
+              weekMap.set(index, weekRoster);
+            }
+          });
+          // If no data for current week, use the prop roster
+          if (!weekMap.has(currentWeek)) {
+            weekMap.set(currentWeek, currentRoster);
+          }
+          rostersByWeekRef.current = weekMap;
+          setCacheVersion((prev) => prev + 1);
+          cacheInitializedRef.current = true;
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to fetch all rosters:", error);
+        // Fallback: use prop roster
+        const weekMap = new Map<number, EnrichedRosterPlayer[]>();
+        weekMap.set(currentWeek, currentRoster);
+        rostersByWeekRef.current = weekMap;
+        setCacheVersion((prev) => prev + 1);
+        cacheInitializedRef.current = true;
+      })
+      .finally(() => {
+        setIsLoading(false);
+        setIsInitialLoad(false);
+      });
+  }, [leagueId, userId]); // Only run once on mount
+
+  // Get current week's roster from cache
+  const localRoster = useMemo(() => {
+    const cached = rostersByWeekRef.current.get(weekNumber);
+    if (cached) {
+      return cached;
+    }
+    // Fallback to prop roster if cache doesn't have this week yet
+    return weekNumber === week ? roster : [];
+  }, [weekNumber, roster, week, cacheVersion]); // cacheVersion triggers update when cache changes
+
+  // Update cache when roster prop changes (from server refresh) - only for initial week
+  useEffect(() => {
+    if (cacheInitializedRef.current && weekNumber === week) {
+      rostersByWeekRef.current.set(week, roster);
+      setCacheVersion((prev) => prev + 1);
+    }
+  }, [roster, week, weekNumber]);
+
+  // Update cache for a specific week
+  const updateWeekCache = useCallback((weekNum: number, weekRoster: EnrichedRosterPlayer[]) => {
+    rostersByWeekRef.current.set(weekNum, weekRoster);
+    setCacheVersion((prev) => prev + 1);
+  }, []);
 
   const {
     editMode,
@@ -35,7 +108,17 @@ const RosterCard = ({ week, roster }: RosterCardProps) => {
     handleSave,
     handleCancelSave,
     handleConfirmSave,
-  } = useRosterCard({ roster: localRoster, setLocalRoster });
+  } = useRosterCard({ 
+    roster: localRoster, 
+    setLocalRoster: (newRoster) => updateWeekCache(weekNumber, newRoster),
+    leagueId,
+    userId,
+    weekNumber,
+    onSaveSuccess: (savedRoster) => {
+      // Update cache with saved roster
+      updateWeekCache(weekNumber, savedRoster);
+    },
+  });
 
   // Derive display lineupState when not in edit mode - use localRoster instead of roster prop
   const displayLineupState = useMemo((): LineupState | null => {
@@ -107,13 +190,17 @@ const RosterCard = ({ week, roster }: RosterCardProps) => {
         <div className="divider w-full my-2 mx-0"></div>
 
         <div className="roster-players">
-          {displayLineupState && (
+          {isInitialLoad ? (
+            <div className="flex justify-center items-center py-8">
+              <span className="loading loading-spinner loading-lg"></span>
+            </div>
+          ) : displayLineupState ? (
             <SetLineUp
               lineupState={displayLineupState}
               editMode={editMode}
               onLineupChange={updateLineupState}
             />
-          )}
+          ) : null}
         </div>
       </div>
 
