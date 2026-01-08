@@ -1,5 +1,6 @@
 import {TABLES} from "@/lib/database/tables";
 import { League, LeagueInsert, LeagueSettings } from "@/lib/types";
+import { LeagueUpdate } from "@/lib/database/type-aliases";
 import { Result, success, failure } from "@/lib/types";
 import { createClient } from "@/lib/database/server";
 
@@ -33,9 +34,15 @@ export async function findByShortCode(shortCode: string) : Promise<Result<League
         .select("*")
         .eq("short_code", shortCode)
         .single();
-    if (error) {
-        return failure(error.message);
-    }
+
+        if (error) {
+            console.error("findByShortCode error:", error);
+            console.error("shortCode:", shortCode);
+            return failure(error.message);
+        }
+        if (!data) {
+            return failure("League not found");
+        }
     return success(data);
 }
 
@@ -102,14 +109,15 @@ export async function create(league: LeagueInsert): Promise<Result<League>> {
 // ============== UPDATE ==============
 /**
  * Updates a league in the database.
- * @param league - The league to update.
+ * @param league - The league fields to update (must include id).
  */
-export async function update(league: League) : Promise<Result<League>> {
+export async function update(league: LeagueUpdate & { id: string }) : Promise<Result<League>> {
     const supabase = await createClient();
+    const { id, ...updateData } = league;
     const { data, error } = await supabase
         .from(TABLES.LEAGUES)
-        .update(league)
-        .eq("id", league.id)
+        .update(updateData)
+        .eq("id", id)
         .select()
         .single();
         

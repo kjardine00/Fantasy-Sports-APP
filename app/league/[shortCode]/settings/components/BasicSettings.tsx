@@ -78,11 +78,7 @@ const BasicSettings = ({ settings, isEditing, onInputChange } : BasicSettingsPro
                           onInputChange("isPublic", e.target.checked)
                         }
                         className="toggle toggle-primary opacity-50"
-                        disabled
                       />
-                      <span className="text-sm text-base-content/40 italic">
-                        Coming Soon
-                      </span>
                     </label>
                   </div>
                 }

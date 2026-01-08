@@ -164,6 +164,21 @@ const CreateLeagueClient = () => {
               </select>
             </div>
 
+            <div className="form-control">
+              <label className="label py-1" htmlFor="isPublic">
+                <span className="label-text font-medium">Make League Viewable to Public:</span>
+              </label>
+              <select
+                id="isPublic"
+                className="select select-bordered w-full"
+                defaultValue="No"
+                name="isPublic"
+              >
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+
             <div className="card-actions justify-end mt-6">
               <ButtonDefault
                 variant="primary"

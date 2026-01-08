@@ -158,10 +158,12 @@ export class SettingsService {
       // isPublic
     };
 
-    league.data!.name = form.leagueName;
-
-    // Update league name
-    const updatedLeague = await update(league.data!)
+    // Update league name and is_public
+    const updatedLeague = await update({
+      id: league.data!.id!,
+      name: form.leagueName,
+      is_public: form.isPublic,
+    })
     if (updatedLeague.error || !updatedLeague.data) {
       console.error(updatedLeague.error || "Failed to update league");
       return failure(updatedLeague.error || "Failed to update league");

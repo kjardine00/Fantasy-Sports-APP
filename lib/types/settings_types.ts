@@ -20,4 +20,5 @@ export interface CreateLeagueData {
   numberOfTeams: number;
   useChemistry: boolean;
   numOfDuplicatePlayers: number;
+  isPublic: boolean;
 }
