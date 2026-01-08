@@ -65,13 +65,13 @@ export async function getEnrichedRosterForWeekAction(
   const rosterResult = await TeamService.getRosterForWeek(leagueId, userId, weekNumber);
   if (rosterResult.error || !rosterResult.data) {
     console.error("Failed to fetch roster for week:", rosterResult.error);
-    return { error: rosterResult.error, data: undefined };
+    return { error: rosterResult.error, data: null };
   }
 
   const enrichedResult = await PlayerService.enrichRosterData(rosterResult.data);
   if (enrichedResult.error || !enrichedResult.data) {
     console.error("Failed to enrich roster data:", enrichedResult.error);
-    return { error: enrichedResult.error, data: undefined };
+    return { error: enrichedResult.error, data: null };
   }
 
   return enrichedResult;
@@ -91,7 +91,7 @@ export async function getAllEnrichedRostersByWeekAction(
   const rostersResult = await TeamService.getAllRostersByWeek(leagueId, userId, maxWeeks);
   if (rostersResult.error || !rostersResult.data) {
     console.error("Failed to fetch all rosters by week:", rostersResult.error);
-    return { error: rostersResult.error, data: undefined };
+    return { error: rostersResult.error, data: null };
   }
 
   // Enrich all rosters
@@ -102,13 +102,13 @@ export async function getAllEnrichedRostersByWeekAction(
       const enrichedResult = await PlayerService.enrichRosterData(weekRoster);
       if (enrichedResult.error || !enrichedResult.data) {
         console.error(`Failed to enrich roster for week ${week}:`, enrichedResult.error);
-        return { error: enrichedResult.error, data: undefined };
+        return { error: enrichedResult.error, data: null };
       }
       enrichedRosters[week] = enrichedResult.data;
     }
   }
 
-  return { error: undefined, data: enrichedRosters };
+  return { error: null, data: enrichedRosters };
 }
 
 /**
