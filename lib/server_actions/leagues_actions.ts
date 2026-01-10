@@ -149,7 +149,7 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
   const settings = leagueResult.data.settings as LeagueSettings | null;
   const memberCount = memberCountResult.data;
   
-  if (memberCount >= (settings?.numberOfTeams ?? 0)) {
+  if (memberCount === null || memberCount >= (settings?.numberOfTeams ?? 0)) {
     return { success: false, error: "This league is full" };
   }
 

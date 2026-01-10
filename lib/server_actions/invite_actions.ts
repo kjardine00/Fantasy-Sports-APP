@@ -107,7 +107,7 @@ export async function acceptInviteAction(token: string, userId: string) {
   const settings = leagueResult.data.settings as LeagueSettings | null;
   const memberCount = memberCountResult.data;
 
-  if (!settings?.numberOfTeams || memberCount >= settings.numberOfTeams) {
+  if (!settings?.numberOfTeams || memberCount === null || memberCount >= settings.numberOfTeams) {
     throw new Error("This league is full");
   }
 
