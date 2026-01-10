@@ -44,12 +44,6 @@
 https://adtjrzxmjarshrlpghsf.supabase.co/functions/v1/draft-auto-pick
 
 
-Delete Btn on members page
-
-name requires a space kinda bad design
-
-email validation didn't check for "."
-
 settings a tooltip Passover
 	snake type explain how it works
 

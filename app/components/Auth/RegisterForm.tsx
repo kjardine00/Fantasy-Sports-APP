@@ -45,7 +45,7 @@ const RegisterForm = () => {
           <form className="space-y-3" action={formAction}>
             <div className="form-control">
               <label className="label py-1" htmlFor="name">
-                <span className="label-text font-medium">Name</span>
+                <span className="label-text font-medium">Manager Name</span>
               </label>
               <input
                 id="name"
@@ -53,9 +53,10 @@ const RegisterForm = () => {
                 type="text"
                 required
                 className="input input-bordered w-full"
-                pattern="^[a-zA-Z]+$"
-                title="Must be only letters"
-                placeholder="Enter your name"
+                pattern="^[a-zA-Z\s]+$"
+                maxLength={32}
+                title="Must be only letters and spaces, maximum 32 characters"
+                placeholder="Enter your manager name"
               />
             </div>
 
@@ -69,7 +70,8 @@ const RegisterForm = () => {
                 type="email"
                 required
                 className="input input-bordered w-full"
-                title="Must be a valid email address"
+                pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
+                title="Must be a valid email address in the format: name@domain.com"
                 placeholder="Enter your email"
               />
             </div>
