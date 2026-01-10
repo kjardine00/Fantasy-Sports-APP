@@ -87,113 +87,105 @@ const CreateLeagueClient = () => {
   };
 
   return (
-    <div className="min-h-screen bg-base-200 flex items-center justify-center p-4">
-      <div className="card w-full max-w-2xl bg-base-100 shadow-xl">
-        <div className="card-body p-8">
-          <h1 className="card-title text-2xl mb-2">Create League</h1>
-
-          <form action={handleSubmit} className="space-y-3">
-            <div className="form-control">
-              <label className="label py-1" htmlFor="name">
-                <span className="label-text font-medium">League Name</span>
-              </label>
-              <input
-                id="name"
-                type="text"
-                className="input input-bordered w-full"
-                placeholder="Enter league name"
-                name="name"
-                required
-              />
-            </div>
-
-            <div className="form-control">
-              <label className="label py-1" htmlFor="numberOfTeams">
-                <span className="label-text font-medium">Number of Teams</span>
-              </label>
-              <select
-                id="numberOfTeams"
-                className="select select-bordered w-full"
-                defaultValue="10"
-                name="numberOfTeams"
-              >
-                <option disabled={true}>Number of Teams</option>
-                <option value="4">4</option>
-                <option value="6">6</option>
-                <option value="8">8</option>
-                <option value="10">10</option>
-                <option value="12">12</option>
-              </select>
-            </div>
-
-            <div className="form-control">
-              <label className="label cursor-pointer py-1 justify-between">
-                <span className="label-text font-medium">Use Chemistry</span>
-                <div
-                  className="tooltip tooltip-right"
-                  data-tip="Players with Chemistry will gain bonus points if they are both active when one scores"
-                >
-                  <input
-                    id="useChemistry"
-                    type="checkbox"
-                    defaultChecked
-                    className="toggle"
-                    name="useChemistry"
-                  />
-                </div>
-              </label>
-            </div>
-
-            <div className="form-control">
-              <label className="label py-1" htmlFor="numOfDuplicatePlayers">
-                <span className="label-text font-medium">
-                  Number of Duplicate Players
-                </span>
-              </label>
-              <select
-                id="numOfDuplicatePlayers"
-                defaultValue="10"
-                className="select select-bordered w-full"
-                name="numOfDuplicatePlayers"
-              >
-                <option disabled={true}>Number of Duplicate Players</option>
-                <option>None</option>
-                <option>1</option>
-                <option>2</option>
-                <option>3</option>
-              </select>
-            </div>
-
-            <div className="form-control">
-              <label className="label py-1" htmlFor="isPublic">
-                <span className="label-text font-medium">Make League Viewable to Public:</span>
-              </label>
-              <select
-                id="isPublic"
-                className="select select-bordered w-full"
-                defaultValue="No"
-                name="isPublic"
-              >
-                <option value="No">No</option>
-                <option value="Yes">Yes</option>
-              </select>
-            </div>
-
-            <div className="card-actions justify-end mt-6">
-              <ButtonDefault
-                variant="primary"
-                size="lg"
-                type="submit"
-                isLoading={isSubmitting}
-                loadingText="Creating..."
-              >
-                Create League
-              </ButtonDefault>
-            </div>
-          </form>
-        </div>
+    <form action={handleSubmit} className="space-y-3">
+      <div className="form-control">
+        <label className="label py-1" htmlFor="name">
+          <span className="label-text font-medium">League Name</span>
+        </label>
+        <input
+          id="name"
+          type="text"
+          className="input input-bordered w-full"
+          placeholder="Enter league name"
+          name="name"
+          required
+        />
       </div>
-    </div>
+
+      <div className="form-control">
+        <label className="label py-1" htmlFor="numberOfTeams">
+          <span className="label-text font-medium">Number of Teams</span>
+        </label>
+        <select
+          id="numberOfTeams"
+          className="select select-bordered w-full"
+          defaultValue="10"
+          name="numberOfTeams"
+        >
+          <option disabled={true}>Number of Teams</option>
+          <option value="4">4</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+
+      <div className="form-control">
+        <label className="label cursor-pointer py-1 justify-between">
+          <span className="label-text font-medium">Use Chemistry</span>
+          <div
+            className="tooltip tooltip-right"
+            data-tip="Players with Chemistry will gain bonus points if they are both active when one scores"
+          >
+            <input
+              id="useChemistry"
+              type="checkbox"
+              defaultChecked
+              className="toggle"
+              name="useChemistry"
+            />
+          </div>
+        </label>
+      </div>
+
+      <div className="form-control">
+        <label className="label py-1" htmlFor="numOfDuplicatePlayers">
+          <span className="label-text font-medium">
+            Number of Duplicate Players
+          </span>
+        </label>
+        <select
+          id="numOfDuplicatePlayers"
+          defaultValue="10"
+          className="select select-bordered w-full"
+          name="numOfDuplicatePlayers"
+        >
+          <option disabled={true}>Number of Duplicate Players</option>
+          <option>None</option>
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+        </select>
+      </div>
+
+      <div className="form-control">
+        <label className="label py-1" htmlFor="isPublic">
+          <span className="label-text font-medium">Make League Viewable to Public:</span>
+        </label>
+        <select
+          id="isPublic"
+          className="select select-bordered w-full"
+          defaultValue="No"
+          name="isPublic"
+        >
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </div>
+
+      <div className="flex justify-end mt-6">
+        <ButtonDefault
+          variant="primary"
+          size="lg"
+          type="submit"
+          isLoading={isSubmitting}
+          loadingText="Creating..."
+        >
+          Create League
+        </ButtonDefault>
+      </div>
+    </form>
   );
 };
 
