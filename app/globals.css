@@ -1,4 +1,39 @@
 @import "tailwindcss";
 @plugin "daisyui" {
-  themes: forest, dracula, light, dark
+  themes: forest, dracula, light, dark, Mario, abyss;
 }
+@plugin "daisyui/theme" {
+  name: "Mario";
+  default: false;
+  prefersdark: false;
+  color-scheme: "dark";
+  --color-base-100: oklch(20% 0 0);
+  --color-base-200: oklch(26% 0 0);
+  --color-base-300: oklch(37% 0 0);
+  --color-base-content: oklch(97% 0.001 106.424);
+  --color-primary: #00944a;
+  --color-primary-content: oklch(98% 0 0);
+  --color-secondary: #dead18;
+  --color-secondary-content: oklch(98% 0.026 102.212);
+  --color-accent: #ce1821;
+  --color-accent-content: oklch(97% 0.014 308.299);
+  --color-neutral: oklch(44% 0.011 73.639);
+  --color-neutral-content: oklch(98% 0.001 106.423);
+  --color-info: #004a94;
+  --color-info-content: oklch(97% 0.014 254.604);
+  --color-success: oklch(72% 0.219 149.579);
+  --color-success-content: oklch(97% 0.021 166.113);
+  --color-warning: oklch(87% 0.169 91.605);
+  --color-warning-content: oklch(98% 0.016 73.684);
+  --color-error: oklch(63% 0.237 25.331);
+  --color-error-content: oklch(97% 0.013 17.38);
+  --radius-selector: 1rem;
+  --radius-field: 1rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
