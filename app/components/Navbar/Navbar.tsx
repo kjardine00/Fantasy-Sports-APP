@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/contexts/UserContext";
 import DefaultLinks from "./components/DefaultLinks";
 import ProfileIcon from "./components/ProfileIcon";
 import AuthButtons from "./components/AuthButtons";
+import MyLeaguesDropdown from "./components/MyLeaguesDropdown";
 
 const Navbar = async ({ visible }: { visible: boolean }) => {
   const { user, profile } = await getCurrentUser();
@@ -27,7 +28,8 @@ const Navbar = async ({ visible }: { visible: boolean }) => {
           // Signed in mode
           <>
             <DefaultLinks />
-            <ProfileIcon profile={profile} userId={user.id} />
+            <MyLeaguesDropdown userId={user.id} />
+            <ProfileIcon profile={profile} />
           </>
         ) : (
           // Not signed in mode

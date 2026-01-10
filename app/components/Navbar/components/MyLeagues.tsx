@@ -12,9 +12,11 @@ const MyLeagues = async ({ userId }: { userId: string }) => {
 
   if (!leagues.data || leagues.data?.length === 0) {
     return (
-      <Link href="/league/create" className="btn btn-primary">
-        Create League
-      </Link>
+      <li>
+        <Link href="/league/create" className="btn btn-primary">
+          Create League
+        </Link>
+      </li>
     );
   }
 
