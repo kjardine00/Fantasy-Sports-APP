@@ -51,8 +51,6 @@ Delete Btn on members page
 name requires a space kinda bad design
 email validation didn't check for "."
 
-chemistry option create league is not clear
-create or join league in navbar
 settings a tooltip Passover
 	snake type explain how it works
 

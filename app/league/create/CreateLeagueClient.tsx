@@ -122,21 +122,40 @@ const CreateLeagueClient = () => {
       </div>
 
       <div className="form-control">
-        <label className="label cursor-pointer py-1 justify-between">
-          <span className="label-text font-medium">Use Chemistry</span>
-          <div
-            className="tooltip tooltip-right"
-            data-tip="Players with Chemistry will gain bonus points if they are both active when one scores"
-          >
-            <input
-              id="useChemistry"
-              type="checkbox"
-              defaultChecked
-              className="toggle"
-              name="useChemistry"
-            />
-          </div>
+        <label className="label py-1" htmlFor="isPublic">
+          <span className="label-text font-medium">Make a Public League</span>
         </label>
+        <select
+          id="isPublic"
+          className="select select-bordered w-full"
+          defaultValue="No"
+          name="isPublic"
+        >
+          <option value="No">No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </div>
+
+      <div className="form-control">
+        <label className="label py-1" htmlFor="useChemistry">
+          <span className="label-text font-medium">
+            Enable Chemistry Bonus
+            <div
+              className="tooltip tooltip-right inline-block ml-2"
+              data-tip="Players with Chemistry will gain bonus points if they are both active when one scores"
+            >
+            </div>
+          </span>
+        </label>
+        <select
+          id="useChemistry"
+          className="select select-bordered w-full"
+          defaultValue="Yes"
+          name="useChemistry"
+        >
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
       </div>
 
       <div className="form-control">
@@ -156,21 +175,6 @@ const CreateLeagueClient = () => {
           <option>1</option>
           <option>2</option>
           <option>3</option>
-        </select>
-      </div>
-
-      <div className="form-control">
-        <label className="label py-1" htmlFor="isPublic">
-          <span className="label-text font-medium">Make League Viewable to Public:</span>
-        </label>
-        <select
-          id="isPublic"
-          className="select select-bordered w-full"
-          defaultValue="No"
-          name="isPublic"
-        >
-          <option value="No">No</option>
-          <option value="Yes">Yes</option>
         </select>
       </div>
 

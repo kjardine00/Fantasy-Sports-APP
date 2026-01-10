@@ -42,7 +42,7 @@ export async function createLeagueAction(formData: FormData): Promise<LeagueActi
   const data = {
     name: formData.get("name") as string,
     numberOfTeams: parseInt(formData.get("numberOfTeams") as string),
-    useChemistry: formData.get("useChemistry") as string === "true",
+    useChemistry: formData.get("useChemistry") as string === "Yes",
     numOfDuplicatePlayers: parseInt(formData.get("numOfDuplicatePlayers") as string),
     isPublic: formData.get("isPublic") as string === "Yes",
   };

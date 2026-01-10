@@ -30,7 +30,7 @@ const TokenValidator = ({ token, user, autoJoin = false }: TokenValidatorProps) 
         setIsJoining(true);
         try {
             const result = await acceptInviteAction(token, user.id);
-            router.push(`/league/${result.shortCode}`);
+            router.push(`/league/${result.shortCode}?fromInvite=true`);
             addAlert({
                 message: "Successfully joined the league!",
                 type: AlertType.SUCCESS,
