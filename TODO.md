@@ -81,4 +81,6 @@ do something with rosters tab before draft happens to be more clear
 
 team page - edit mode changing weeks doesn't show the different weeks rosters. 
 
+Draft auto pick / realtime subscription doesn't work in vercel
 
+rework the draft countdown. 

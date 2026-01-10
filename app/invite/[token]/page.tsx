@@ -6,10 +6,14 @@ interface InvitePageProps {
   params: Promise<{
     token: string;
   }>;
+  searchParams: Promise<{
+    autoJoin?: string;
+  }>;
 }
 
-export default async function InvitePage({ params }: InvitePageProps) {
+export default async function InvitePage({ params, searchParams }: InvitePageProps) {
   const { token } = await params;
+  const { autoJoin } = await searchParams;
   const { user, isAuthenticated } = await getCurrentUser();
   
   // If user is not authenticated, show them a login/register prompt
@@ -27,5 +31,5 @@ export default async function InvitePage({ params }: InvitePageProps) {
     );
   }
   
-  return <TokenValidator token={token} user={user} />;
+  return <TokenValidator token={token} user={user} autoJoin={autoJoin === 'true'} />;
 }

@@ -90,21 +90,24 @@ export async function acceptInviteAction(token: string, userId: string) {
     throw new Error("You are already a member of this league");
   }
 
-  // 4. Check if the league is full
-  const leaguesMembers = await MembersService.getAllLeagueMembers(
-    invite.data.league_id
-  );
-  if (leaguesMembers.error || !leaguesMembers.data) {
-    throw new Error(
-      leaguesMembers.error || "An error occurred finding the league members"
-    );
+  // 4. Check if the league is full - using count instead of fetching all members
+  const [leagueResult, memberCountResult] = await Promise.all([
+    LeagueService.getLeague(invite.data.league_id),
+    MembersService.getLeagueMemberCount(invite.data.league_id)
+  ]);
+
+  if (leagueResult.error || !leagueResult.data) {
+    throw new Error(leagueResult.error || "An error occurred finding the league");
   }
-  const league = await LeagueService.getLeague(invite.data.league_id);
-  if (league.error || !league.data) {
-    throw new Error(league.error || "An error occurred finding the league");
+
+  if (memberCountResult.error) {
+    throw new Error(memberCountResult.error || "An error occurred counting league members");
   }
-  const settings = league.data.settings as LeagueSettings | null;
-  if (!settings?.numberOfTeams || leaguesMembers.data.length >= settings.numberOfTeams) {
+
+  const settings = leagueResult.data.settings as LeagueSettings | null;
+  const memberCount = memberCountResult.data;
+
+  if (!settings?.numberOfTeams || memberCount >= settings.numberOfTeams) {
     throw new Error("This league is full");
   }
 
@@ -146,5 +149,5 @@ export async function acceptInviteAction(token: string, userId: string) {
       );
     }
   }
-  return { success: true, shortCode: league.data.short_code || "" };
+  return { success: true, shortCode: leagueResult.data.short_code || "" };
 }

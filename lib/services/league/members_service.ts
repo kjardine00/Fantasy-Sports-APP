@@ -1,7 +1,7 @@
 import { Result, success, failure } from "@/lib/types";
 import { MemberRow } from "@/lib/types/members_types";
 import { League, LeagueMember, LeagueMemberInsert, LeagueSettings } from "@/lib/types";
-import { findAll, findByUserId, findByTeamId, create } from "@/lib/database/queries/leagues_members_queries";
+import { findAll, findByUserId, findByTeamId, create, countMembers } from "@/lib/database/queries/leagues_members_queries";
 import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 
 export class MembersService {
@@ -22,6 +22,20 @@ export class MembersService {
       return failure(result.error || "Failed to get all league members");
     }
 
+    return success(result.data);
+  }
+
+  /**
+   * Gets the count of members in a league.
+   * More efficient than getAllLeagueMembers when you only need the count.
+   */
+  static async getLeagueMemberCount(leagueId: string): Promise<Result<number>> {
+    const result = await countMembers(leagueId);
+    
+    if (result.error) {
+      return failure(result.error);
+    }
+    
     return success(result.data);
   }
   

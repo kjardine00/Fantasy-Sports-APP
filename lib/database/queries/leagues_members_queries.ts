@@ -69,6 +69,25 @@ import { createClient } from "@/lib/database/server";
     return success(data);
   }
 
+// ============== COUNT ==============
+/**
+ * Counts the number of members in a league.
+ * @param leagueId - The ID of the league to count members for.
+ */
+export async function countMembers(leagueId: string): Promise<Result<number>> {
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from(TABLES.LEAGUES_MEMBERS)
+    .select('*', { count: 'exact', head: true })
+    .eq('league_id', leagueId);
+
+  if (error) {
+    return failure(error.message);
+  }
+  
+  return success(count ?? 0);
+}
+
 // ============== REFACTORED LINE ==============
 
 export async function countTeams(leagueId: string) {

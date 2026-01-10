@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation';
 import { validateTokenAction, acceptInviteAction } from '@/lib/server_actions/invite_actions'
 import { useAlert } from '@/app/components/Alert/AlertContext'
@@ -11,18 +11,50 @@ import { User } from '@supabase/supabase-js';
 interface TokenValidatorProps {
     token: string
     user: User
+    autoJoin?: boolean
 }
 
-const TokenValidator = ({ token, user }: TokenValidatorProps) => {
+const TokenValidator = ({ token, user, autoJoin = false }: TokenValidatorProps) => {
     const { addAlert } = useAlert();
     const router = useRouter();
     const [tokenStatus, setTokenStatus] = useState<'loading' | 'valid' | 'invalid' | 'expired' | 'max_uses_reached' | 'joined'>('loading');
     const [shortCode, setShortCode] = useState<string | null>(null);
     const [isJoining, setIsJoining] = useState(false);
+    const [hasAutoJoined, setHasAutoJoined] = useState(false);
 
     useEffect(() => {
         validateToken(token);
     }, [token]);
+
+    const handleJoinLeague = useCallback(async () => {
+        setIsJoining(true);
+        try {
+            const result = await acceptInviteAction(token, user.id);
+            router.push(`/league/${result.shortCode}`);
+            addAlert({
+                message: "Successfully joined the league!",
+                type: AlertType.SUCCESS,
+                duration: 3000,
+            });
+        } catch (error) {
+            console.error('Error joining league:', error instanceof Error ? error.message : String(error));
+            addAlert({
+                message: "An error occurred joining the league",
+                type: AlertType.ERROR,
+                duration: 3000,
+            });
+            setIsJoining(false);
+            setHasAutoJoined(false); // Reset so user can try again
+        }
+    }, [token, user.id, router, addAlert]);
+
+    // Auto-join when token becomes valid and autoJoin is true
+    useEffect(() => {
+        if (tokenStatus === 'valid' && autoJoin && !hasAutoJoined && !isJoining) {
+            setHasAutoJoined(true);
+            handleJoinLeague();
+        }
+    }, [tokenStatus, autoJoin, hasAutoJoined, isJoining, handleJoinLeague]);
 
     const validateToken = async (token: string) => {
         try {
@@ -86,26 +118,6 @@ const TokenValidator = ({ token, user }: TokenValidatorProps) => {
         }
     }
 
-    const handleJoinLeague = async () => {
-        setIsJoining(true);
-        try {
-            const result = await acceptInviteAction(token, user.id);
-            router.push(`/league/${result.shortCode}`);
-            addAlert({
-                message: "Successfully joined the league!",
-                type: AlertType.SUCCESS,
-                duration: 3000,
-            });
-        } catch (error) {
-            console.error('Error joining league:', error instanceof Error ? error.message : String(error));
-            addAlert({
-                message: "An error occurred joining the league",
-                type: AlertType.ERROR,
-                duration: 3000,
-            });
-            setIsJoining(false);
-        }
-    }
 
     if (tokenStatus === 'loading') {
         return (

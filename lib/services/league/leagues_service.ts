@@ -1,10 +1,9 @@
-import { League, LeagueInsert, LeagueMember, LeagueMemberInsert } from "@/lib/types";
+import { League, LeagueInsert, LeagueMemberInsert, LeagueSettings } from "@/lib/types";
 import { CreateLeagueData } from "@/lib/types/settings_types";
 import { Result, success, failure } from "@/lib/types";
 import { findAllByUserId, findByShortCode, create as createLeague, findById, existsByShortCode, findPublicLeagues } from "@/lib/database/queries/league_queries";
 import { create as createLeagueMember } from "@/lib/database/queries/leagues_members_queries";
 import { generateShortCode } from "@/utils/short-code-gen";
-import { InviteService } from "../invite/invite_service";
 
 export class LeagueService {
   static async getAllLeaguesByUserId(userId: string): Promise<Result<League[]>> {
@@ -105,7 +104,17 @@ export class LeagueService {
       return failure(result.error);
     }
 
-    return success(result.data ?? []);
+    // Filter out full leagues using the member_count
+    const nonFullLeagues = result.data?.filter((league) => {
+      const settings = league.settings as LeagueSettings | null;
+      const maxTeams = settings?.numberOfTeams ?? 0;
+      return maxTeams > league.member_count;
+    });
+
+    // Remove member_count from the returned data to match League type
+    const leaguesWithoutCount = (nonFullLeagues ?? []).map(({ member_count, ...league }) => league);
+
+    return success(leaguesWithoutCount);
   }
 
   private static async generateUniqueShortCode(): Promise<string> {

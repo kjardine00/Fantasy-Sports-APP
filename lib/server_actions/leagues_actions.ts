@@ -132,19 +132,24 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
     return { success: false, error: "You are already a member of this league" };
   }
 
-  // Check if league is full
-  const leaguesMembers = await MembersService.getAllLeagueMembers(leagueId);
-  if (leaguesMembers.error || !leaguesMembers.data) {
-    return { success: false, error: leaguesMembers.error || "An error occurred finding the league members" };
+  // Get league and member count in parallel for better performance
+  const [leagueResult, memberCountResult] = await Promise.all([
+    LeagueService.getLeague(leagueId),
+    MembersService.getLeagueMemberCount(leagueId)
+  ]);
+
+  if (leagueResult.error || !leagueResult.data) {
+    return { success: false, error: leagueResult.error || "An error occurred finding the league" };
   }
-  
-  const league = await LeagueService.getLeague(leagueId);
-  if (league.error || !league.data) {
-    return { success: false, error: league.error || "An error occurred finding the league" };
+
+  if (memberCountResult.error) {
+    return { success: false, error: memberCountResult.error || "An error occurred counting league members" };
   }
+
+  const settings = leagueResult.data.settings as LeagueSettings | null;
+  const memberCount = memberCountResult.data;
   
-  const settings = league.data.settings as LeagueSettings | null;
-  if (leaguesMembers.data.length >= (settings?.numberOfTeams ?? 0)) {
+  if (memberCount >= (settings?.numberOfTeams ?? 0)) {
     return { success: false, error: "This league is full" };
   }
 
@@ -163,5 +168,5 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
     return { success: false, error: newMemberResult.error || "An error occurred creating the member" };
   }
 
-  return { success: true, shortCode: league.data.short_code || "" };
+  return { success: true, shortCode: leagueResult.data.short_code || "" };
 }

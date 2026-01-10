@@ -4,13 +4,18 @@ import React from "react";
 import { League } from "@/lib/types";
 import LeagueRow from "./LeagueRow";
 
-interface LeaguesListProps {
-  leagues: League[];
-  joiningLeagueId: string | null;
-  onJoinLeague: (leagueId: string) => void;
+interface LeagueWithMembers extends League {
+  currentMembers: number;
+  inviteToken?: string;
 }
 
-const LeaguesList = ({ leagues, joiningLeagueId, onJoinLeague }: LeaguesListProps) => {
+interface LeaguesListProps {
+  leagues: LeagueWithMembers[];
+  joiningLeagueId: string | null;
+  setJoiningLeagueId: (id: string | null) => void;
+}
+
+const LeaguesList = ({ leagues, joiningLeagueId, setJoiningLeagueId }: LeaguesListProps) => {
   if (leagues.length === 0) {
     return (
       <div className="text-center py-12">
@@ -27,7 +32,7 @@ const LeaguesList = ({ leagues, joiningLeagueId, onJoinLeague }: LeaguesListProp
           key={league.id}
           league={league}
           isJoining={joiningLeagueId === league.id}
-          onJoin={onJoinLeague}
+          setJoiningLeagueId={setJoiningLeagueId}
         />
       ))}
     </div>
