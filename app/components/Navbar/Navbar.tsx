@@ -2,12 +2,12 @@ import Link from "next/link";
 import React from "react";
 import { getCurrentUser } from "@/lib/contexts/UserContext";
 import DefaultLinks from "./components/DefaultLinks";
-import ProfileIcon from "./components/ProfileIcon";
 import AuthButtons from "./components/AuthButtons";
 import MyLeaguesDropdown from "./components/MyLeaguesDropdown";
+import LogoutButton from "@/app/components/LogoutButton";
 
 const Navbar = async ({ visible }: { visible: boolean }) => {
-  const { user, profile } = await getCurrentUser();
+  const { user } = await getCurrentUser();
 
   if (!visible) {
     return null;
@@ -29,7 +29,7 @@ const Navbar = async ({ visible }: { visible: boolean }) => {
           <>
             <DefaultLinks />
             <MyLeaguesDropdown userId={user.id} />
-            <ProfileIcon profile={profile} />
+            <LogoutButton className="w-auto btn-primary" />
           </>
         ) : (
           // Not signed in mode

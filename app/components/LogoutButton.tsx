@@ -5,7 +5,7 @@ import { useAlert } from "./Alert/AlertContext";
 import { AlertType } from "@/lib/types/alert_types";
 import ButtonDefault from "./Default/ButtonDefault";
 
-export default function LogoutButton() {
+export default function LogoutButton({ className }: { className?: string }) {
   const { addAlert } = useAlert();
 
   const handleLogout = async () => {
@@ -20,8 +20,8 @@ export default function LogoutButton() {
   };
 
   return (
-    <ButtonDefault variant="error" onClick={handleLogout} className="w-full">
-      Logout
+    <ButtonDefault variant="error" onClick={handleLogout} className={className || "w-full"}>
+      Log Out
     </ButtonDefault>
   );
 }
