@@ -2,6 +2,7 @@ import React from "react";
 import TeamInfoCard from "./components/TeamInfoCard";
 import RosterCard from "./components/RosterCard/RosterCard";
 import GlossaryCard from "./components/GlossaryCard";
+import DraftCard from "@/app/components/DraftCountdown/DraftCard";
 import { MembersService } from "@/lib/services/league/members_service";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { ProfileService } from "@/lib/services/profile/profile_service";
@@ -42,6 +43,7 @@ const TeamPage = async ({
   );
   
   const rosterWithPlayers = await PlayerService.enrichRosterData(rosterResult.data ?? [])
+  const isDraftCompleted = draft.data?.is_completed ?? false;
 
   return (
     <div className="min-h-screen bg-linear-to-br from-base-200 to-base-300">
@@ -56,12 +58,23 @@ const TeamPage = async ({
             leagueShortCode={league.data?.short_code ?? ""}
             teamId={leagueNumber}
           />
-          <RosterCard 
-            week={week.data?.week_number ?? 1} 
-            roster={rosterWithPlayers.data ?? []}
-            leagueId={leagueId}
-            userId={member.data?.user_id ?? ""}
-          />
+          {!isDraftCompleted ? (
+            <div className="card bg-base-200 card-xl shadow-sm">
+              <div className="card-body">
+                <DraftCard
+                  draftType={draft.data?.draft_order_type === "snake" ? "Snake" : "Auction"}
+                  draftDate={draft.data?.scheduled_start ? new Date(draft.data.scheduled_start) : undefined}
+                />
+              </div>
+            </div>
+          ) : (
+            <RosterCard 
+              week={week.data?.week_number ?? 1} 
+              roster={rosterWithPlayers.data ?? []}
+              leagueId={leagueId}
+              userId={member.data?.user_id ?? ""}
+            />
+          )}
           <GlossaryCard />
         </div>
       </div>

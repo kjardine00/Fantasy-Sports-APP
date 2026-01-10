@@ -86,55 +86,42 @@ const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate, className =
     );
   }
 
+  // Format numbers with leading zero for single digits
+  const formatTime = (value: number): string => {
+    return String(value).padStart(2, '0');
+  };
+
   return (
-    <div className={`grid grid-flow-col gap-5 text-center auto-cols-max ${className}`}>
-      <div className="flex flex-col p-2 bg-neutral rounded-box text-neutral-content">
-        <span className="countdown font-mono text-5xl">
-          <span 
-            style={{"--value": countdown.days} as React.CSSProperties} 
-            aria-live="polite" 
-            aria-label={`${countdown.days} days`}
-          >
-            {countdown.days}
+    <div className={`grid grid-flow-col gap-6 text-center auto-cols-max ${className}`}>
+      {countdown.days > 0 && (
+        <div className="flex flex-col p-4 bg-neutral rounded-box text-neutral-content">
+          <span className="font-mono text-6xl font-bold" aria-live="polite" aria-label={`${countdown.days} days`}>
+            {formatTime(countdown.days)}
           </span>
-        </span>
-        days
-      </div>
-      <div className="flex flex-col p-2 bg-neutral rounded-box text-neutral-content">
-        <span className="countdown font-mono text-5xl">
-          <span 
-            style={{"--value": countdown.hours} as React.CSSProperties} 
-            aria-live="polite" 
-            aria-label={`${countdown.hours} hours`}
-          >
-            {countdown.hours}
+          <span className="text-lg font-semibold mt-1">days</span>
+        </div>
+      )}
+      {countdown.hours > 0 && (
+        <div className="flex flex-col p-4 bg-neutral rounded-box text-neutral-content">
+          <span className="font-mono text-6xl font-bold" aria-live="polite" aria-label={`${countdown.hours} hours`}>
+            {formatTime(countdown.hours)}
           </span>
-        </span>
-        hours
-      </div>
-      <div className="flex flex-col p-2 bg-neutral rounded-box text-neutral-content">
-        <span className="countdown font-mono text-5xl">
-          <span 
-            style={{"--value": countdown.minutes} as React.CSSProperties} 
-            aria-live="polite" 
-            aria-label={`${countdown.minutes} minutes`}
-          >
-            {countdown.minutes}
+          <span className="text-lg font-semibold mt-1">hours</span>
+        </div>
+      )}
+      {countdown.minutes > 0 && (
+        <div className="flex flex-col p-4 bg-neutral rounded-box text-neutral-content">
+          <span className="font-mono text-6xl font-bold" aria-live="polite" aria-label={`${countdown.minutes} minutes`}>
+            {formatTime(countdown.minutes)}
           </span>
+          <span className="text-lg font-semibold mt-1">min</span>
+        </div>
+      )}
+      <div className="flex flex-col p-4 bg-neutral rounded-box text-neutral-content">
+        <span className="font-mono text-6xl font-bold" aria-live="polite" aria-label={`${countdown.seconds} seconds`}>
+          {formatTime(countdown.seconds)}
         </span>
-        min
-      </div>
-      <div className="flex flex-col p-2 bg-neutral rounded-box text-neutral-content">
-        <span className="countdown font-mono text-5xl">
-          <span 
-            style={{"--value": countdown.seconds} as React.CSSProperties} 
-            aria-live="polite" 
-            aria-label={`${countdown.seconds} seconds`}
-          >
-            {countdown.seconds}
-          </span>
-        </span>
-        sec
+        <span className="text-lg font-semibold mt-1">sec</span>
       </div>
     </div>
   );

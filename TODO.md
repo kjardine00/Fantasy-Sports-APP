@@ -44,15 +44,7 @@
 https://adtjrzxmjarshrlpghsf.supabase.co/functions/v1/draft-auto-pick
 
 
-need to refresh the profile dropdown with new leagues upon league creation
-
-countdown 0
-
-popup on league creation to set team name and icon
-
-team icon selector doesn't select the icon if using only the arrows
-
-team roster page check if draft is completed or not
+countdown 0 in the tens place during countdown
 
 team page the draft countdown doesn't convert correctly
 

@@ -24,7 +24,6 @@ const DraftCard: React.FC<DraftCardProps> = ({
             minute: '2-digit',
             hour12: true
           }) : "Loading Draft Date..."}</h2>
-          <p className="text-sm text-base-content/70">*Draft order is randomized 1 hour before the draft begins</p>
         </div>
 
         <div className="draft-countdown shrink-0">

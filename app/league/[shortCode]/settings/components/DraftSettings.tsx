@@ -128,7 +128,7 @@ const DraftSettings = ({
           <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
           <h2 className="text-2xl font-bold text-base-content">Draft Settings</h2>
         </div>
-        {!isDraftScheduled && isCommissioner && !isEditing && (
+        {!isDraftScheduled && isCommissioner && (
           <button
             onClick={handleScheduleDraft}
             className="btn btn-primary rounded-full shadow-lg hover:shadow-xl transition-all duration-200 gap-2"

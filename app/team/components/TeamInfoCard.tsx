@@ -1,7 +1,5 @@
 import Link from "next/link";
 import React from "react";
-import DraftCard from "@/app/components/DraftCountdown/DraftCard";
-import { getDraftByLeagueIDAction } from "@/lib/server_actions/draft_actions";
 import EditTeamBtn from "./EditTeamBtn";
 
 interface TeamInfoCardProps {
@@ -16,7 +14,7 @@ interface TeamInfoCardProps {
   teamId: string;
 }
 
-const TeamInfoCard = async ({ 
+const TeamInfoCard = ({ 
   teamName, 
   teamLogo, 
   teamManager, 
@@ -25,9 +23,6 @@ const TeamInfoCard = async ({
   leagueShortCode,
   teamId,
 }: TeamInfoCardProps) => {
-
-  const { data: draftData, error: draftError } = await getDraftByLeagueIDAction(leagueId);
-
   return (
     <div className="card bg-base-200 card-xl shadow-sm">
       <div className="card-body">
@@ -65,18 +60,6 @@ const TeamInfoCard = async ({
             leagueId={leagueId}
             teamId={teamId}
           />
-        </div>
-
-        <div>
-        {!draftError && draftData && !draftData.is_completed ? (
-          <DraftCard
-            draftType={draftData?.draft_order_type === "snake" ? "Snake" : "Auction"}
-            draftDate={draftData?.scheduled_start ? new Date(draftData.scheduled_start) : undefined}
-            
-          />
-        ) : (
-          <></>
-        )}
         </div>
       </div>
     </div>
