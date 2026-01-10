@@ -1,7 +1,7 @@
 import { Result, success, failure } from "@/lib/types";
 import { MemberRow } from "@/lib/types/members_types";
 import { League, LeagueMember, LeagueMemberInsert, LeagueSettings } from "@/lib/types";
-import { findAll, findByUserId, findByTeamId, create, countMembers } from "@/lib/database/queries/leagues_members_queries";
+import { findAll, findByUserId, findByTeamId, create, countMembers, updateStatusToDeleted } from "@/lib/database/queries/leagues_members_queries";
 import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 
 export class MembersService {
@@ -36,7 +36,7 @@ export class MembersService {
       return failure(result.error);
     }
     
-    return success(result.data);
+    return success(result.data ?? 0);
   }
   
   static async getMembersTable(leagueId: string, league: League, allMembers: LeagueMember[]) : Promise<Result<MemberRow[]>> {
@@ -69,6 +69,7 @@ export class MembersService {
         manager_name: managerName,
         status: member.status || "",
         user_id: member.user_id, // Keep user_id for sorting
+        role: member.role ?? undefined, // Include role for UI checks
       };
     });
 
@@ -105,5 +106,13 @@ export class MembersService {
       return failure(result.error || "Failed to create member");
     }
     return success(result.data);
+  }
+
+  static async deleteMemberFromLeague(userId: string, leagueId: string) : Promise<Result<void>> {
+    const result = await updateStatusToDeleted(userId, leagueId);
+    if (result.error) {
+      return failure(result.error);
+    }
+    return success(undefined);
   }
 }

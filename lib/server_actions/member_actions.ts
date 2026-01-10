@@ -23,11 +23,32 @@ export async function getMembersTableDataFromMembers(
     }
 
     const settings = league.settings as LeagueSettings | null;
-    if (settings?.numberOfTeams && membersTable.data.length < settings.numberOfTeams) {
-        // Fill in the blanks and sort - TODO: implement placeholder logic
+    let result = membersTable.data;
+    
+    if (settings?.numberOfTeams && result.length < settings.numberOfTeams) {
+        // Get all existing league numbers
+        const existingNumbers = new Set(result.map(m => m.league_number));
+        
+        // Create placeholder rows for missing numbers
+        const placeholderRows: MemberRow[] = [];
+        for (let i = 1; i <= settings.numberOfTeams; i++) {
+            if (!existingNumbers.has(i)) {
+                placeholderRows.push({
+                    league_number: i,
+                    abbreviation: "",
+                    team_icon: "",
+                    team_name: "",
+                    manager_name: "",
+                    status: "empty",
+                });
+            }
+        }
+        
+        // Combine and sort by league_number
+        result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
     }
     
-    return membersTable.data;
+    return result;
 }
 
 /**
@@ -48,11 +69,32 @@ export async function getMembersTableData(leagueId: string, league: League, user
     }
 
     const settings = league.settings as LeagueSettings | null;
-    if (settings?.numberOfTeams && membersTable.data.length < settings.numberOfTeams) {
-        // Fill in the blanks and sort - TODO: implement placeholder logic
+    let result = membersTable.data;
+    
+    if (settings?.numberOfTeams && result.length < settings.numberOfTeams) {
+        // Get all existing league numbers
+        const existingNumbers = new Set(result.map(m => m.league_number));
+        
+        // Create placeholder rows for missing numbers
+        const placeholderRows: MemberRow[] = [];
+        for (let i = 1; i <= settings.numberOfTeams; i++) {
+            if (!existingNumbers.has(i)) {
+                placeholderRows.push({
+                    league_number: i,
+                    abbreviation: "",
+                    team_icon: "",
+                    team_name: "",
+                    manager_name: "",
+                    status: "empty",
+                });
+            }
+        }
+        
+        // Combine and sort by league_number
+        result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
     }
     
-    return membersTable.data;
+    return result;
 }
 
 export async function getAllLeagueMembersAction(leagueId: string) {
@@ -109,3 +151,29 @@ export async function updateTeamAction(
       };
     }
   }
+
+export async function deleteMemberAction(userId: string, leagueId: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    // First, check if the member is a commissioner - they cannot be deleted
+    const memberResult = await MembersService.getLeagueMember(leagueId, userId);
+    if (memberResult.error || !memberResult.data) {
+      return { success: false, error: memberResult.error || "Member not found" };
+    }
+
+    if (memberResult.data.role === "commissioner") {
+      return { success: false, error: "Cannot delete the commissioner from the league" };
+    }
+
+    const result = await MembersService.deleteMemberFromLeague(userId, leagueId);
+    if (result.error) {
+      return { success: false, error: result.error };
+    }
+    return { success: true };
+  } catch (error) {
+    console.error("Error deleting member:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to delete member",
+    };
+  }
+}

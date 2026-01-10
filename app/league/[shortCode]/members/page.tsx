@@ -5,6 +5,7 @@ import Link from "next/link";
 import MembersTable from "./MembersTable";
 import InviteLinkCard from "../../components/invite/InviteLinkCard";
 import { useLeague } from "../LeagueContext";
+import { LeagueSettings } from "@/lib/types";
 import {
   PageContainer,
   PageHeader,
@@ -12,7 +13,10 @@ import {
 } from "@/app/components/Layout";
 
 const MembersPage = () => {
-  const { league, isCommissioner } = useLeague();
+  const { league, isCommissioner, allMembers } = useLeague();
+  const settings = league.settings as LeagueSettings | null;
+  const numberOfTeams = settings?.numberOfTeams || 0;
+  const isLeagueFull = allMembers && allMembers.length >= numberOfTeams;
 
   return (
     <PageContainer>
@@ -54,9 +58,11 @@ const MembersPage = () => {
         }
       />
 
-      <div className="mx-6 px-4 py-6">
-        <InviteLinkCard leagueId={league.id!} />
-      </div>
+      {!isLeagueFull && (
+        <div className="mx-6 px-4 py-6">
+          <InviteLinkCard leagueId={league.id!} />
+        </div>
+      )}
 
       <PageSection title="Members List" showBorderTop>
         <div className="overflow-x-auto">

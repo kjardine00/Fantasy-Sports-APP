@@ -29,11 +29,9 @@ import {
   removePlayerFromAll as removePlayerFromAllQueues,
 } from "@/lib/database/queries/draft_queue_queries";
 import {
-  countTeams,
   findPickOrderByUser,
 } from "@/lib/database/queries/leagues_members_queries";
 import { findAll as findAllPlayers } from "@/lib/database/queries/players_queries";
-import { findAll as findAllRealTeams } from "@/lib/database/queries/real_teams_queries";
 import { TABLES } from "@/lib/database/tables";
 import { PlayerService } from "../player/player_service";
 import { EnrichedPlayer } from "@/lib/types/player_types";

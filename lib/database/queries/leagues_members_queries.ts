@@ -18,6 +18,7 @@ import { createClient } from "@/lib/database/server";
   .select("*")
   .eq("user_id", userId)
   .eq("league_id", leagueId)
+  .neq("status", "Deleted")
   .limit(1);
    
    if (error) {
@@ -34,6 +35,7 @@ import { createClient } from "@/lib/database/server";
     .select("*")
     .eq("league_id", leagueId)
     .eq("league_number", teamId)
+    .neq("status", "Deleted")
     .single();
 
     if (error) {
@@ -47,11 +49,16 @@ import { createClient } from "@/lib/database/server";
     const { data, error } = await supabase
     .from(TABLES.LEAGUES_MEMBERS)
     .select("*")
-    .eq("league_id", leagueId);
+    .eq("league_id", leagueId)
+    .neq("status", "Deleted");
     if (error) {
       return failure(error.message);
     }
-    return success(data);
+    // Filter out deleted members in case status is null
+    const filteredData = Array.isArray(data) 
+      ? data.filter((member: LeagueMember) => member.status !== "Deleted")
+      : [];
+    return success(filteredData);
   }
   
   // ============== CREATE ==============
@@ -69,6 +76,26 @@ import { createClient } from "@/lib/database/server";
     return success(data);
   }
 
+  // ============== UPDATE ==============
+  /**
+   * Updates a member's status to "Deleted" instead of actually deleting the row.
+   * @param userId - The ID of the user
+   * @param leagueId - The ID of the league
+   */
+  export async function updateStatusToDeleted(userId: string, leagueId: string): Promise<Result<void>> {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from(TABLES.LEAGUES_MEMBERS)
+      .update({ status: "Deleted" })
+      .eq("user_id", userId)
+      .eq("league_id", leagueId);
+
+    if (error) {
+      return failure(error.message);
+    }
+    return success(undefined);
+  }
+
 // ============== COUNT ==============
 /**
  * Counts the number of members in a league.
@@ -79,7 +106,8 @@ export async function countMembers(leagueId: string): Promise<Result<number>> {
   const { count, error } = await supabase
     .from(TABLES.LEAGUES_MEMBERS)
     .select('*', { count: 'exact', head: true })
-    .eq('league_id', leagueId);
+    .eq('league_id', leagueId)
+    .neq('status', 'Deleted');
 
   if (error) {
     return failure(error.message);
@@ -88,14 +116,13 @@ export async function countMembers(leagueId: string): Promise<Result<number>> {
   return success(count ?? 0);
 }
 
-// ============== REFACTORED LINE ==============
-
 export async function countTeams(leagueId: string) {
   const supabase = await createClient();
   const { count: teamCount, error } = await supabase
   .from(TABLES.LEAGUES_MEMBERS)
   .select('*', { count: 'exact', head: true })
-  .eq('league_id', leagueId);
+  .eq('league_id', leagueId)
+  .neq('status', 'Deleted');
 
   return { data: teamCount, error: "No teams found in league" };
 }
@@ -107,6 +134,7 @@ export async function findPickOrderByUser(leagueId: string) {
       .from(TABLES.LEAGUES_MEMBERS)
       .select('user_id, draft_pick_order')
       .eq('league_id', leagueId)
+      .neq('status', 'Deleted')
       .order('draft_pick_order', { ascending: true });
 
     return { data: members, error: "No members found in league" };

@@ -56,16 +56,23 @@ const MembersTable = () => {
         <thead>
           <tr>
             <th>#</th>
-            <th>ABBRV</th>
-            <th>TEAM NAME</th>
             <th>MANAGER NAME</th>
-            <th>STATUS</th>
-            {isCommissioner && <th>ACTION</th>}
+            <th></th>
+            <th>TEAM NAME</th>
+            {isCommissioner && <th></th>}
           </tr>
         </thead>
         <tbody>
           {membersTableData.map((member: MemberRow, index: number) => {
-            return <MemberTableRow key={index} member={member} userId={userId} isCommissioner={isCommissioner} />
+            return (
+              <MemberTableRow 
+                key={index} 
+                member={member} 
+                userId={userId} 
+                isCommissioner={isCommissioner}
+                leagueId={league.id!}
+              />
+            );
           })}
         </tbody>
       </table>

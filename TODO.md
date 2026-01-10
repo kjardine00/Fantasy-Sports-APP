@@ -43,27 +43,23 @@
 
 https://adtjrzxmjarshrlpghsf.supabase.co/functions/v1/draft-auto-pick
 
-change for the sake of change
-
-Doesn't have the public 
 
 Delete Btn on members page
+
 name requires a space kinda bad design
+
 email validation didn't check for "."
 
 settings a tooltip Passover
 	snake type explain how it works
 
-
 league creation use chem doesn't save that setting, 
 
 need to refresh the profile dropdown with new leagues upon league creation
 
-
 countdown 0
 
 popup on league creation to set team name and icon
-
 
 team icon selector doesn't select the icon if using only the arrows
 
