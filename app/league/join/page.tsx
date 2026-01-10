@@ -3,6 +3,8 @@ import { PageContainer, PageHeader } from "@/app/components/Layout";
 import { findPublicLeagues } from "@/lib/database/queries/league_queries";
 import { League, LeagueSettings } from "@/lib/types";
 import JoinLeagueClient from "./components/JoinLeagueClient";
+import ButtonDefault from "@/app/components/Default/ButtonDefault";
+import IconDefault from "@/app/components/Default/IconDefault";
 
 const JoinLeaguePage = async () => {
   // Fetch leagues on the server with member_count
@@ -33,6 +35,16 @@ const JoinLeaguePage = async () => {
           label: "Home",
           href: "/",
         }}
+        actions={
+          <ButtonDefault
+            variant="primary"
+            className="min-w-16 max-w-64"
+            href="/league/create"
+          >
+            <IconDefault name="plus" />
+            Create A League
+          </ButtonDefault>
+        }
       />
       <div className="p-6">
         <JoinLeagueClient initialLeagues={leaguesWithMembers} />
