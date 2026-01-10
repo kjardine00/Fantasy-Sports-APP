@@ -60,11 +60,25 @@ const TeamIconSelector = ({
   }, [currentIndex]);
 
   const handlePrevious = () => {
-    setCurrentIndex((prev) => (prev > 0 ? prev - 1 : teamIcons.length - 1));
+    setCurrentIndex((prev) => {
+      const newIndex = prev > 0 ? prev - 1 : teamIcons.length - 1;
+      const newIcon = teamIcons[newIndex];
+      if (newIcon?.url) {
+        onIconSelect(newIcon.url);
+      }
+      return newIndex;
+    });
   };
 
   const handleNext = () => {
-    setCurrentIndex((prev) => (prev < teamIcons.length - 1 ? prev + 1 : 0));
+    setCurrentIndex((prev) => {
+      const newIndex = prev < teamIcons.length - 1 ? prev + 1 : 0;
+      const newIcon = teamIcons[newIndex];
+      if (newIcon?.url) {
+        onIconSelect(newIcon.url);
+      }
+      return newIndex;
+    });
   };
 
   const handleIconClick = (iconUrl: string, index: number) => {

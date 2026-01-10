@@ -11,6 +11,7 @@ interface EditTeamModalProps {
   teamLogo: string;
   leagueId: string;
   teamId: string;
+  isDismissible?: boolean;
 }
 
 const EditTeamModal = ({
@@ -20,8 +21,11 @@ const EditTeamModal = ({
   teamLogo,
   leagueId,
   teamId,
+  isDismissible = true,
 }: EditTeamModalProps) => {
   useEffect(() => {
+    if (!isDismissible) return;
+    
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -30,29 +34,34 @@ const EditTeamModal = ({
       document.addEventListener("keydown", handleEsc);
       return () => document.removeEventListener("keydown", handleEsc);
     }
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, isDismissible]);
 
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div
-        className="absolute inset-0 bg-black/50"
-        style={{ backgroundColor: "rgba(0, 0, 0, 0.5)" }}
-        onClick={onClose}
+        className={`absolute inset-0 ${isDismissible ? 'bg-black/50' : 'bg-black/90'}`}
+        style={{ backgroundColor: isDismissible ? "rgba(0, 0, 0, 0.5)" : "rgba(0, 0, 0, 0.9)" }}
+        onClick={isDismissible ? onClose : undefined}
       />
       <div className="relative z-10">
         <div className="flex items-center justify-center">
-          <ExitButtonDefault onClick={onClose} aria-label="Close" />
+          {isDismissible && (
+            <ExitButtonDefault onClick={onClose} aria-label="Close" />
+          )}
           <div className="card w-full max-w-2xl bg-base-100 shadow-xl">
             <div className="card-body p-8">
-              <h2 className="card-title text-2xl mb-4">Edit Team</h2>
+              <h2 className="card-title text-2xl mb-4">
+                {isDismissible ? "Edit Team" : "Create Your Team"}
+              </h2>
               <EditTeamForm
                 initialTeamName={teamName}
                 initialTeamLogo={teamLogo}
                 leagueId={leagueId}
                 teamId={teamId}
                 onSuccess={onClose}
+                isDismissible={isDismissible}
               />
             </div>
           </div>

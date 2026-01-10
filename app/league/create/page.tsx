@@ -19,7 +19,7 @@ const CreateLeaguePage = async () => {
             className="min-w-16 max-w-64"
             href="/league/join"
           >
-            <IconDefault name="arrow-left" />
+            <IconDefault name="plus" />
             Join A League
           </ButtonDefault>
         }
