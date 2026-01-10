@@ -21,7 +21,7 @@ interface DraftSettingsProps {
   isCommissioner: boolean;
   onInputChange: (field: keyof SettingsFormState, value: any) => void;
   onSaveDraftSettings: (draftSettings: {
-    draftType: "snake" | "auction";
+    draftType: "snake";
     draftDate: string;
     draftTime: string;
     timePerPick: number;
@@ -102,7 +102,7 @@ const DraftSettings = ({
   };
 
   const handleSaveDraftSettings = async (draftSettings: {
-    draftType: "snake" | "auction";
+    draftType: "snake";
     draftDate: string;
     draftTime: string;
     timePerPick: number;
@@ -158,28 +158,12 @@ const DraftSettings = ({
               {/* Draft Type Row */}
               <SettingsTableRow
                 label="Draft Type"
-                isEditing={isEditing && isDraftScheduled}
-                editComponent={
-                  <select
-                    value={settings.draftType}
-                    onChange={(e) =>
-                      onInputChange(
-                        "draftType",
-                        e.target.value as "snake" | "auction"
-                      )
-                    }
-                    className="select select-bordered w-full max-w-xs focus:select-primary transition-all"
-                  >
-                    <option disabled={true}>Draft Type</option>
-                    <option value="snake">Snake</option>
-                    <option value="auction" disabled>
-                      Auction (Coming Soon)
-                    </option>
-                  </select>
-                }
+                tooltip="Draft order reverses each round (1st becomes last, then repeats)"
+                isEditing={false}
+                editComponent={null}
                 displayComponent={
                   <span className="badge badge-md badge-outline capitalize">
-                    {settings.draftType}
+                    Snake
                   </span>
                 }
               />
@@ -250,6 +234,7 @@ const DraftSettings = ({
               {/* Time per Pick row */}
               <SettingsTableRow
                 label="Time per Pick"
+                tooltip="Auto-picks if time expires"
                 isEditing={isEditing && isDraftScheduled}
                 editComponent={
                   <div className="form-control">
@@ -291,7 +276,7 @@ const DraftSettings = ({
         isOpen={isScheduleModalOpen}
         onClose={() => setIsScheduleModalOpen(false)}
         onSave={handleSaveDraftSettings}
-        initialDraftType={settings.draftType}
+        initialDraftType="snake"
         initialDraftDate={draftDateLocal}
         initialDraftTime={parsedDraftTime}
         initialTimePerPick={settings.timePerPick}

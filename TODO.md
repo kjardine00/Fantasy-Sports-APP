@@ -44,11 +44,6 @@
 https://adtjrzxmjarshrlpghsf.supabase.co/functions/v1/draft-auto-pick
 
 
-settings a tooltip Passover
-	snake type explain how it works
-
-league creation use chem doesn't save that setting, 
-
 need to refresh the profile dropdown with new leagues upon league creation
 
 countdown 0
@@ -72,3 +67,10 @@ team page - edit mode changing weeks doesn't show the different weeks rosters.
 Draft auto pick / realtime subscription doesn't work in vercel
 
 rework the draft countdown. 
+
+figure out if all the settings actually do anything, 
+    - Allow duplicate players
+    - Number of duplicates
+
+Write FAQ/Explainer Articles
+

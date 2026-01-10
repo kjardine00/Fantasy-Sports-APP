@@ -21,6 +21,7 @@ const RosterSettings = ({
           <tbody>
             <SettingsTableRow
               label="Roster Size"
+              tooltip="Total players on roster (starters + bench)"
               isEditing={isEditing}
               editComponent={
                 <div className="form-control">
@@ -53,6 +54,7 @@ const RosterSettings = ({
             />
             <SettingsTableRow
               label="Total Starting Players"
+              tooltip="Active players scoring points each week"
               isEditing={isEditing}
               editComponent={
                 <div className="form-control">
@@ -88,6 +90,7 @@ const RosterSettings = ({
             />
             <SettingsTableRow
               label="Allow Duplicate Draft Picks"
+              tooltip="Multiple teams can draft the same player"
               isEditing={isEditing}
               editComponent={
                 <div className="form-control">
@@ -114,6 +117,7 @@ const RosterSettings = ({
             />
             <SettingsTableRow
               label="Number of Draftable Duplicates"
+              tooltip="Max times the same player can be drafted"
               isEditing={isEditing}
               editComponent={
                 <div className="form-control">

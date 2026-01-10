@@ -66,7 +66,8 @@ const BasicSettings = ({ settings, isEditing, onInputChange } : BasicSettingsPro
                 }
               />
               <SettingsTableRow
-                label="Make League Viewable to Public"
+                label="Public League"
+                tooltip="Visible to all users in public listings"
                 isEditing={isEditing}
                 editComponent={
                   <div className="form-control">
@@ -79,6 +80,9 @@ const BasicSettings = ({ settings, isEditing, onInputChange } : BasicSettingsPro
                         }
                         className="toggle toggle-primary opacity-50"
                       />
+                      <span className="text-sm text-base-content/60">
+                        {settings.isPublic ? "Public" : "Private"}
+                      </span>
                     </label>
                   </div>
                 }

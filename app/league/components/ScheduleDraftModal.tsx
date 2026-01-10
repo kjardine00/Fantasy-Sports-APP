@@ -9,12 +9,12 @@ interface ScheduleDraftModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (draftSettings: {
-    draftType: "snake" | "auction";
+    draftType: "snake";
     draftDate: string;
     draftTime: string;
     timePerPick: number;
   }) => void | Promise<void>;
-  initialDraftType: "snake" | "auction";
+  initialDraftType: "snake";
   initialDraftDate: string;
   initialDraftTime: string;
   initialTimePerPick: number;
@@ -30,9 +30,6 @@ const ScheduleDraftModal = ({
   initialTimePerPick,
 }: ScheduleDraftModalProps) => {
   const [isProcessing, setIsProcessing] = useState(false);
-  const [draftType, setDraftType] = useState<"snake" | "auction">(
-    initialDraftType
-  );
   const [draftDate, setDraftDate] = useState<string>(initialDraftDate);
   const [draftTime, setDraftTime] = useState<string>(initialDraftTime);
   const [timePerPick, setTimePerPick] = useState<number>(initialTimePerPick);
@@ -87,14 +84,12 @@ const ScheduleDraftModal = ({
   // Reset form when modal opens/closes or initial values change
   useEffect(() => {
     if (isOpen) {
-      setDraftType(initialDraftType);
       setDraftDate(initialDraftDate);
       setDraftTime(initialDraftTime);
       setTimePerPick(initialTimePerPick);
     }
   }, [
     isOpen,
-    initialDraftType,
     initialDraftDate,
     initialDraftTime,
     initialTimePerPick,
@@ -119,7 +114,7 @@ const ScheduleDraftModal = ({
     setIsProcessing(true);
     try {
       await onSave({
-        draftType,
+        draftType: "snake",
         draftDate,
         draftTime,
         timePerPick,
@@ -146,26 +141,6 @@ const ScheduleDraftModal = ({
           <h2 className="card-title text-2xl mb-6">Schedule Draft</h2>
 
           <div className="space-y-4">
-            <div className="form-control">
-              <label className="label py-1">
-                <span className="label-text font-medium">Draft Type</span>
-              </label>
-              <select
-                value={draftType}
-                onChange={(e) =>
-                  setDraftType(e.target.value as "snake" | "auction")
-                }
-                className="select select-bordered w-full focus:select-primary transition-all"
-                disabled={isProcessing}
-              >
-                <option disabled>Draft Type</option>
-                <option value="snake">Snake</option>
-                <option value="auction" disabled>
-                  Auction (Coming Soon)
-                </option>
-              </select>
-            </div>
-
             <div className="form-control">
               <label className="label py-1">
                 <span className="label-text font-medium">Draft Date</span>
