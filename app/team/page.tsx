@@ -1,8 +1,9 @@
 import React from "react";
-import TeamInfoCard from "./components/TeamInfoCard";
 import RosterCard from "./components/RosterCard/RosterCard";
 import GlossaryCard from "./components/GlossaryCard";
 import DraftCard from "@/app/components/DraftCountdown/DraftCard";
+import EditTeamHeaderButton from "./components/EditTeamHeaderButton";
+import Scores from "./components/Scores";
 import { MembersService } from "@/lib/services/league/members_service";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { ProfileService } from "@/lib/services/profile/profile_service";
@@ -10,6 +11,10 @@ import { DraftService } from "@/lib/services/draft/draft_service";
 import { TeamService } from "@/lib/services/team/team_service";
 import { PlayerService } from "@/lib/services/player/player_service";
 import { Roster } from "@/lib/types";
+import {
+  PageContainer,
+  PageHeader,
+} from "@/app/components/Layout";
 
 const TeamPage = async ({ 
   searchParams 
@@ -46,39 +51,57 @@ const TeamPage = async ({
   const isDraftCompleted = draft.data?.is_completed ?? false;
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-base-200 to-base-300">
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col gap-4">
-          <TeamInfoCard
+    <PageContainer>
+      <PageHeader
+        title="Your Team"
+        breadcrumb={{
+          label: `${league.data?.name ?? "League"} page`,
+          href: `/league/${league.data?.short_code ?? ""}`,
+        }}
+        actions={
+          <EditTeamHeaderButton
             teamName={member.data?.team_name ?? ""}
             teamLogo={member.data?.team_icon ?? ""}
-            teamManager={profile.data?.name ?? ""}
-            leagueName={league.data?.name ?? ""}
             leagueId={leagueId}
-            leagueShortCode={league.data?.short_code ?? ""}
             teamId={leagueNumber}
           />
-          {!isDraftCompleted ? (
-            <div className="card bg-base-200 card-xl shadow-sm">
-              <div className="card-body">
-                <DraftCard
-                  draftType={draft.data?.draft_order_type === "snake" ? "Snake" : "Auction"}
-                  draftDate={draft.data?.scheduled_start ? new Date(draft.data.scheduled_start) : undefined}
-                />
-              </div>
-            </div>
-          ) : (
-            <RosterCard 
-              week={week.data?.week_number ?? 1} 
-              roster={rosterWithPlayers.data ?? []}
-              leagueId={leagueId}
-              userId={member.data?.user_id ?? ""}
-            />
-          )}
-          <GlossaryCard />
+        }
+      />
+      <div className="flex flex-row items-start justify-between gap-2 px-6 py-6">
+        <div className="flex flex-row items-start gap-2">
+          <img
+            src={member.data?.team_icon ? member.data.team_icon : "/icons/baseball-bat.svg"}
+            alt="team-logo"
+            className="size-32"
+          />
+          <div className="team-info p-4">
+            <h1 className="text-2xl font-bold py-1">
+              {member.data?.team_name ? member.data.team_name : "Loading Team Name..."}
+            </h1>
+            <h4 className="text-sm font-semibold">
+              {profile.data?.name ? profile.data.name : "Loading Team Manager..."}
+            </h4>
+          </div>
         </div>
+        <Scores wins={1} losses={2} draws={3} />
       </div>
-    </div>
+      <div className="flex flex-col gap-4 px-6 pb-6">
+        {!isDraftCompleted ? (
+          <DraftCard
+            draftType={draft.data?.draft_order_type === "snake" ? "Snake" : "Auction"}
+            draftDate={draft.data?.scheduled_start ? new Date(draft.data.scheduled_start) : undefined}
+          />
+        ) : (
+          <RosterCard 
+            week={week.data?.week_number ?? 1} 
+            roster={rosterWithPlayers.data ?? []}
+            leagueId={leagueId}
+            userId={member.data?.user_id ?? ""}
+          />
+        )}
+        <GlossaryCard />
+      </div>
+    </PageContainer>
   );
 };
 

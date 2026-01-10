@@ -12,28 +12,25 @@ const DraftCard: React.FC<DraftCardProps> = ({
 }) => {
 
   return (
-    <div className="py-4 card bg-base-100 card-lg shadow-sm">
-      <div className="card-body flex flex-row justify-between items-center gap-4">
-        <div className="draft-info flex flex-col gap-2 flex-1">
-          <h2 className="card-title text-lg">Your {draftType} Draft is scheduled for</h2>
-          <h2 className="text-lg font-semibold">{draftDate ? draftDate.toLocaleDateString('en-US', { 
-            weekday: 'long', 
-            month: 'long', 
-            day: 'numeric',
-            hour: 'numeric',
-            minute: '2-digit',
-            hour12: true
-          }) : "Loading Draft Date..."}</h2>
-        </div>
-
-        <div className="draft-countdown shrink-0">
-          <CountdownTimer targetDate={draftDate} />
-        </div>
-
-        {/*TODO: Add an invite members button if the members are not full */}
-        
-        </div>
+    <div className="p-6 bg-base-200/50 rounded-xl flex flex-row justify-between items-center gap-4">
+      <div className="draft-info flex flex-col gap-2 flex-1">
+        <h2 className="text-lg font-bold">Your {draftType} Draft is scheduled for</h2>
+        <h2 className="text-lg font-semibold">{draftDate ? draftDate.toLocaleDateString('en-US', { 
+          weekday: 'long', 
+          month: 'long', 
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        }) : "Loading Draft Date..."}</h2>
       </div>
+
+      <div className="draft-countdown shrink-0">
+        <CountdownTimer targetDate={draftDate} />
+      </div>
+
+      {/*TODO: Add an invite members button if the members are not full */}
+    </div>
   );
 };
 

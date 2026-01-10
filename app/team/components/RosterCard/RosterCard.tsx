@@ -167,8 +167,8 @@ const RosterCard = ({ week, roster, leagueId, userId }: RosterCardProps) => {
   }, [editMode, lineupState, localRoster]);
 
   return (
-    <div className="card bg-base-200 card-xl shadow-sm">
-      <div className="card-body">
+    <>
+      <div className="p-6 bg-base-200/50 rounded-xl">
         <div className="flex items-center justify-between">
           <WeekRange week={weekNumber} setWeek={setWeekNumber} />
           <div className="flex items-center gap-2">
@@ -215,7 +215,7 @@ const RosterCard = ({ week, roster, leagueId, userId }: RosterCardProps) => {
         variant="primary"
         isDismissible={true}
       />
-    </div>
+    </>
   );
 };
 

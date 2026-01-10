@@ -48,10 +48,6 @@ countdown 0 in the tens place during countdown
 
 team page the draft countdown doesn't convert correctly
 
-revisit text on draft countdown card
-
-breadcrumb back button on the team is not obvious
-
 do something with rosters tab before draft happens to be more clear
 
 team page - edit mode changing weeks doesn't show the different weeks rosters. 
@@ -66,3 +62,7 @@ figure out if all the settings actually do anything,
 
 Write FAQ/Explainer Articles
 
+FEATURES FOR MVP
+    Matchmaking
+    Score Tracking
+    Stat Retrieval 
