@@ -5,46 +5,17 @@
 [] Supabase - Setup Email
 [] Supabase - Invite Email Migration from Resend I think? :shrug:
 
-10/23/2025
-[] Create an Error page where the UserContext can throw the user to when it errors
-
-11/3/2025
-[] CountDownTimer shouldn't show zeroed values like hours or days if there is only minutes left. DraftInfoCard and Waiting Room and Teams Page
-[] Draft page are you sure if you want to navigate away from this page before letting you leave the current page
-
-11/5/2025
-[] Remove Player from queue PickQueue.tsx
-[] Reorder Queue PickQueue.tsx
-
 11/16/2025
 [] Create a way to get all the player data on load so the ux doesnt need to refresh or request so much data from the backend
 [] Loading page while we wait for a realtime subscription to connect so the no actions can be made until that is connected
 
-11/19/2025
-[] Drop the pick_order column in draft_picks
-
 11/21/2025
 [] Change the RLS and the Realtime Subscription events from '*' to a specific type 'INSERT" etc.
-
-11/25/25
-[] Have invite link generic hide itself when the league is full
-
-12/3/2025
-[] Setup Something for first week for the league? IDK This is weird because schedule stuffs
-
-12/08/2025
-[] Fix bug where when the draft starts manually there isn't a current draft set first and then the page loads and then there isn't a current drafter so nothing loads if you refresh it works but the timer already is started which is bad. 
 
 12/14/2025
 [] refactor DraftProvider to accept initial SSR data while keeping the real-time update functionality?
 [] take a look at other pages that might also need the above refactor
 [] Fix the pickqueue drag and drop so the delete button is accessible
-
-
-https://adtjrzxmjarshrlpghsf.supabase.co/functions/v1/draft-auto-pick
-
-
-countdown 0 in the tens place during countdown
 
 team page the draft countdown doesn't convert correctly
 
@@ -66,3 +37,6 @@ FEATURES FOR MVP
     Matchmaking
     Score Tracking
     Stat Retrieval 
+    Player Trading?
+
+Draft page are you sure if you want to navigate away from this page before letting you leave the current page = TEST THIS I VIBED IT

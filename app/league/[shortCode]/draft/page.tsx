@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import React, { useCallback, useState, useEffect, useRef } from "react";
+import { useParams, useRouter, usePathname } from "next/navigation";
 import Banner from "./components/Banner";
 import DraftOrder from "./components/DraftOrder/DraftOrder";
 import PickQueue from "./components/Roster&Queue/PickQueue";
@@ -16,9 +16,13 @@ import { useLeague } from "../LeagueContext";
 const DraftPage = () => {
   const router = useRouter();
   const params = useParams();
+  const pathname = usePathname();
   const shortCode = params.shortCode as string;
   const { draft, refreshDraft } = useDraft();
   const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [showNavigationModal, setShowNavigationModal] = useState(false);
+  const pendingNavigationRef = useRef<string | null>(null);
+  const shouldBlockNavigationRef = useRef(true);
 
   
   const handlePickMade = useCallback(() => {
@@ -26,6 +30,7 @@ const DraftPage = () => {
   }, [refreshDraft]);
 
   const handleDraftEnd = useCallback(() => {
+    shouldBlockNavigationRef.current = false;
     setShowCompletionModal(true);
   }, [])
 
@@ -34,6 +39,69 @@ const DraftPage = () => {
   // }, [router, leagueShortCode])
 
   useDraftChannel(handlePickMade, handleDraftEnd);
+
+  // Warn user before navigating away from draft page (browser-level navigation)
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (shouldBlockNavigationRef.current) {
+        e.preventDefault();
+        // Modern browsers ignore custom messages and show their own
+        e.returnValue = "";
+        return "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
+
+  // Intercept link clicks for internal navigation
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (!shouldBlockNavigationRef.current) return;
+
+      const target = e.target as HTMLElement;
+      const link = target.closest('a[href]') as HTMLAnchorElement;
+      
+      if (link && link.href) {
+        const url = new URL(link.href);
+        const currentUrl = new URL(window.location.href);
+        
+        // Only intercept internal navigation (same origin)
+        if (url.origin === currentUrl.origin && url.pathname !== currentUrl.pathname) {
+          e.preventDefault();
+          e.stopPropagation();
+          pendingNavigationRef.current = url.pathname;
+          setShowNavigationModal(true);
+        }
+      }
+    };
+
+    document.addEventListener('click', handleClick, true);
+
+    return () => {
+      document.removeEventListener('click', handleClick, true);
+    };
+  }, []);
+
+  // Handle navigation confirmation
+  const handleConfirmNavigation = useCallback(() => {
+    shouldBlockNavigationRef.current = false;
+    setShowNavigationModal(false);
+    
+    if (pendingNavigationRef.current) {
+      router.push(pendingNavigationRef.current);
+      pendingNavigationRef.current = null;
+    }
+  }, [router]);
+
+  const handleCancelNavigation = useCallback(() => {
+    setShowNavigationModal(false);
+    pendingNavigationRef.current = null;
+  }, []);
 
   return (
     <div>
@@ -79,9 +147,10 @@ const DraftPage = () => {
       </div>
 
       <ConfirmationModal
-        isOpen={false}
+        isOpen={showCompletionModal}
         onClose={() => {}}
         onConfirm={() => {
+          shouldBlockNavigationRef.current = false;
           router.push(`/league/${shortCode}/rosters`);
         }}
         title="Draft Complete! 🎉"
@@ -91,6 +160,18 @@ const DraftPage = () => {
         variant="primary"
         showIcon={true}
         isDismissible={false}
+      />
+
+      <ConfirmationModal
+        isOpen={showNavigationModal}
+        onClose={handleCancelNavigation}
+        onConfirm={handleConfirmNavigation}
+        title="Leave Draft Page?"
+        description="Are you sure you want to navigate away from the draft? You may lose your place in the draft."
+        confirmText="Leave"
+        cancelText="Stay"
+        variant="warning"
+        isDismissible={true}
       />
     </div>
   );
