@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useCallback, ReactNode } from "react";
 import { Draft, DraftPick } from "@/lib/types";
-import { getActiveDraftAction, getUserQueueAction, getDraftPicksAction } from "@/lib/server_actions/draft_actions";
+import { getActiveDraftAction, getDraftByLeagueIDAction, getUserQueueAction, getDraftPicksAction } from "@/lib/server_actions/draft_actions";
+import { createClient } from "@/lib/database/client";
 import { useLeague } from "../../LeagueContext";
 import { DraftContext, DraftContextType, QueueItemWithPlayer, RosterItemWithPlayer } from "./DraftContext";
 
@@ -23,31 +24,130 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
     const [error, setError] = useState<string | null>(null)
 
     // Fetch draft metadata (current pick, round, timer, status)
+    // Includes retry logic to handle timing issues when draft is just starting
     const refreshDraft = useCallback(async () => {
+        console.log("[DraftProvider] refreshDraft called", { leagueId: league?.id });
+        
         if (!league?.id) {
+            console.error("[DraftProvider] ❌ No league ID");
             setError("League ID not found")
             setIsLoading(false)
             return;
         }
 
+        const maxRetries = 3;
+        const retryDelayMs = 300;
+        let lastError: string | null = null;
+
+        // First, try to get active draft (preferred method)
+        for (let attempt = 0; attempt < maxRetries; attempt++) {
+            try {
+                console.log("[DraftProvider] Attempting getActiveDraftAction", { attempt: attempt + 1, maxRetries, leagueId: league.id });
+                const result = await getActiveDraftAction(league.id!);
+
+                if (result.error) {
+                    lastError = result.error;
+                    console.log("[DraftProvider] getActiveDraftAction returned error", { attempt: attempt + 1, error: result.error });
+                    // If it's an error and we haven't exhausted retries, continue
+                    // This handles cases where draft data isn't immediately available
+                    if (attempt < maxRetries - 1) {
+                        await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+                        continue;
+                    }
+                    // Last attempt failed - try fallback
+                    break;
+                }
+
+                if (result.data) {
+                    console.log("[DraftProvider] getActiveDraftAction returned data", { 
+                        attempt: attempt + 1, 
+                        draftId: result.data.id, 
+                        is_active: result.data.is_active,
+                        current_user_id: result.data.current_user_id 
+                    });
+                    // Check if draft is active (for initial load after redirect)
+                    if (result.data.is_active) {
+                        setDraft(result.data);
+                        setError(null);
+                        console.log("[DraftProvider] ✅ Draft loaded successfully (active)", { draftId: result.data.id });
+                        return; // Success!
+                    } else {
+                        // Draft exists but not active yet - retry if we have attempts left
+                        if (attempt < maxRetries - 1) {
+                            console.log("[DraftProvider] Draft not active yet, retrying...", { attempt: attempt + 1 });
+                            await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+                            continue;
+                        }
+                        // Last attempt - draft not active yet, but set it anyway
+                        setDraft(result.data);
+                        setError(null);
+                        console.log("[DraftProvider] Draft loaded but not active (last attempt)", { draftId: result.data.id });
+                        return;
+                    }
+                } else {
+                    // No data returned - retry if we have attempts left
+                    console.log("[DraftProvider] getActiveDraftAction returned no data", { attempt: attempt + 1 });
+                    if (attempt < maxRetries - 1) {
+                        await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+                        continue;
+                    }
+                    // Last attempt - no data, try fallback
+                    break;
+                }
+            } catch (err) {
+                lastError = err instanceof Error ? err.message : "Failed to fetch draft";
+                console.error("[DraftProvider] Exception in getActiveDraftAction", { attempt: attempt + 1, error: lastError });
+                // Retry if we have attempts left
+                if (attempt < maxRetries - 1) {
+                    await new Promise(resolve => setTimeout(resolve, retryDelayMs));
+                    continue;
+                }
+                // Last attempt failed - try fallback
+                break;
+            }
+        }
+
+        // Fallback: Try to get draft by league ID (regardless of active status)
+        // This handles race conditions where draft was just activated but query hasn't seen it yet
+        console.log("[DraftProvider] Trying fallback: getDraftByLeagueIDAction", { leagueId: league.id });
         try {
-            const result = await getActiveDraftAction(league.id!)
-
-            if (result.error) {
-                setError(result.error)
-                setDraft(null);
-
+            const fallbackResult = await getDraftByLeagueIDAction(league.id!);
+            
+            if (fallbackResult.data) {
+                console.log("[DraftProvider] Fallback returned data", { 
+                    draftId: fallbackResult.data.id, 
+                    is_active: fallbackResult.data.is_active,
+                    current_user_id: fallbackResult.data.current_user_id 
+                });
+                // We got the draft - check if it's active
+                if (fallbackResult.data.is_active) {
+                    setDraft(fallbackResult.data);
+                    setError(null);
+                    console.log("[DraftProvider] ✅ Draft loaded via fallback (active)", { draftId: fallbackResult.data.id });
+                    return; // Success with fallback!
+                } else {
+                    // Draft exists but not active yet
+                    setDraft(fallbackResult.data);
+                    setError(null);
+                    console.log("[DraftProvider] Draft loaded via fallback but not active", { draftId: fallbackResult.data.id });
+                    return;
+                }
             } else {
-                setDraft(result.data)
-                setError(null)
+                // Fallback also failed - no draft found
+                console.error("[DraftProvider] ❌ Fallback also failed", { error: fallbackResult.error || lastError });
+                setError(fallbackResult.error || lastError || "Draft data not available");
+                setDraft(null);
             }
         } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : "Failed to fetch draft"
-            setError(errorMessage)
-            setDraft(null)
-        } finally {
-            setIsLoading(false)
+            // Fallback also threw an error
+            const errorMessage = err instanceof Error ? err.message : (lastError || "Failed to fetch draft");
+            console.error("[DraftProvider] ❌ Fallback exception", { error: errorMessage });
+            setError(errorMessage);
+            setDraft(null);
         }
+
+        setIsLoading(false);
+        console.log("[DraftProvider] refreshDraft completed", { hasDraft: !!draft, isLoading: false });
     }, [league?.id]);
 
     // Fetch the current queue
@@ -92,13 +192,17 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
 
     // Initial load
     useEffect(() => {
+        console.log("[DraftProvider] Initial load effect", { leagueId, hasDraft: !!draft });
         if (!leagueId) {
+            console.log("[DraftProvider] No leagueId, skipping initial load");
             setIsLoading(false)
             return;
         }
 
+        console.log("[DraftProvider] Starting initial draft fetch", { leagueId });
         setIsLoading(true)
         refreshDraft().finally(() => {
+            console.log("[DraftProvider] Initial draft fetch completed", { leagueId, hasDraft: !!draft });
             setIsLoading(false)
         });
     }, [leagueId, refreshDraft])
@@ -112,6 +216,99 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
             setMyRoster([])
         }
     }, [draft?.id, currentUserId, refreshMyQueue, refreshMyRoster])
+
+    // Subscribe to database changes for draft updates
+    // This catches:
+    // 1. When the draft becomes active (activation)
+    // 2. When pick_deadline, current_pick, current_round, etc. are updated (active draft updates)
+    useEffect(() => {
+        if (!leagueId || !draft?.id) {
+            return;
+        }
+
+        console.log("[DraftProvider] Setting up postgres_changes subscription for draft updates", {
+            leagueId,
+            draftId: draft.id,
+            isActive: draft.is_active,
+            timestamp: new Date().toISOString(),
+        });
+
+        const supabase = createClient();
+        const channel = supabase
+            .channel(`draft-updates:${draft.id}`)
+            .on(
+                'postgres_changes',
+                {
+                    event: 'UPDATE',
+                    schema: 'public',
+                    table: 'drafts',
+                    filter: `id=eq.${draft.id}`,
+                },
+                (payload) => {
+                    const wasInactive = !draft.is_active;
+                    const isNowActive = payload.new.is_active === true;
+                    
+                    console.log("[DraftProvider] 🔔 Draft database update received", {
+                        draftId: draft.id,
+                        wasInactive,
+                        isNowActive,
+                        pick_deadline: payload.new.pick_deadline,
+                        current_pick: payload.new.current_pick,
+                        current_round: payload.new.current_round,
+                        current_user_id: payload.new.current_user_id,
+                        timestamp: new Date().toISOString(),
+                    });
+                    
+                    // Refresh draft data for:
+                    // 1. Draft activation (was inactive, now active)
+                    // 2. Active draft updates (pick_deadline, current_pick, etc.)
+                    if (wasInactive && isNowActive) {
+                        console.log("[DraftProvider] Draft activated via database update, refreshing...");
+                    } else {
+                        console.log("[DraftProvider] Active draft updated, refreshing...");
+                    }
+                    refreshDraft();
+                }
+            )
+            .subscribe((status) => {
+                if (status === "SUBSCRIBED") {
+                    console.log("[DraftProvider] ✅ Subscribed to draft updates", { draftId: draft.id });
+                } else if (status === "CHANNEL_ERROR") {
+                    console.error("[DraftProvider] ⚠️ Draft subscription error", { status, draftId: draft.id });
+                }
+            });
+
+        return () => {
+            console.log("[DraftProvider] Cleaning up draft subscription", { draftId: draft.id });
+            supabase.removeChannel(channel);
+        };
+    }, [leagueId, draft?.id, draft?.is_active, refreshDraft]);
+
+    // Polling fallback: If draft exists but isn't active, poll for a short period
+    // This handles cases where realtime subscription might miss the update
+    useEffect(() => {
+        if (!draft?.id || draft.is_active || isLoading) {
+            return;
+        }
+
+        console.log("[DraftProvider] Starting polling for draft activation", { draftId: draft.id });
+        
+        const pollInterval = setInterval(async () => {
+            console.log("[DraftProvider] Polling for draft activation", { draftId: draft.id });
+            await refreshDraft();
+        }, 500); // Poll every 500ms
+
+        // Stop polling after 5 seconds (10 attempts)
+        const timeout = setTimeout(() => {
+            console.log("[DraftProvider] Stopping polling for draft activation", { draftId: draft.id });
+            clearInterval(pollInterval);
+        }, 5000);
+
+        return () => {
+            clearInterval(pollInterval);
+            clearTimeout(timeout);
+        };
+    }, [draft?.id, draft?.is_active, isLoading, refreshDraft]);
 
 const contextValue: DraftContextType = {
     // State

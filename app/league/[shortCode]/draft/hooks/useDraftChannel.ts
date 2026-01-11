@@ -17,20 +17,12 @@ export function useDraftChannel(
   const prevRoundRef = useRef<number | null>(null);
 
   useEffect(() => {
-    console.log("[useDraftChannel] Callback refs updated", {
-      hasOnPickMade: !!onPickMade,
-      hasOnDraftEnd: !!onDraftEnd,
-    });
     onPickMadeRef.current = onPickMade;
     onDraftEndRef.current = onDraftEnd;
   }, [onPickMade, onDraftEnd]);
 
   useEffect(() => {
     if (!draftId || !draft) {
-      console.log("[useDraftChannel] Draft end check skipped - no draftId or draft", {
-        draftId,
-        hasDraft: !!draft,
-      });
       prevRoundRef.current = null;
       return;
     }
@@ -38,13 +30,6 @@ export function useDraftChannel(
     const currentRound = draft.current_round ?? 0;
     const totalRounds = draft.total_rounds;
     const prevRound = prevRoundRef.current;
-
-    console.log("[useDraftChannel] Draft round check", {
-      draftId,
-      currentRound,
-      totalRounds,
-      prevRound,
-    });
 
     if (
       currentRound > totalRounds &&
@@ -58,182 +43,82 @@ export function useDraftChannel(
   }, [draftId, draft?.current_round, draft?.total_rounds]);
 
   useEffect(() => {
-    console.log("[useDraftChannel] Effect running", {
-      draftId,
-      hasDraft: !!draft,
-      timestamp: new Date().toISOString(),
-    });
-
     if (!draftId) {
-      console.log("[useDraftChannel] ⚠️ No draftId - skipping subscription setup");
       return;
     }
 
-    console.log("[useDraftChannel] Creating Supabase client and channels", {
-      draftId,
-    });
     const supabase = createClient();
 
     const channelDraft = supabase.channel(`draft:${draftId}`);
-    console.log("[useDraftChannel] Created channelDraft", {
-      channelName: `draft:${draftId}`,
-    });
-
     const channelDraftPicks = supabase.channel(
       `drafts:${draftId}:draft_picks`,
       {
         config: { private: true },
       }
     );
-    console.log("[useDraftChannel] Created channelDraftPicks", {
-      channelName: `drafts:${draftId}:draft_picks`,
-      isPrivate: true,
-    });
-
     const channelDraftQueues = supabase.channel(`draft:${draftId}:queues`, {
       config: { private: true },
     });
-    console.log("[useDraftChannel] Created channelDraftQueues", {
-      channelName: `draft:${draftId}:queues`,
-      isPrivate: true,
-    });
 
     channelDraft.on("broadcast", { event: "*" }, (payload: any) => {
-      console.log("[useDraftChannel] 🔔 draft broadcast received", {
-        channel: `draft:${draftId}`,
-        payload,
-        timestamp: new Date().toISOString(),
-      });
-      console.log("[useDraftChannel] Calling refreshDraft()");
+      console.log("[useDraftChannel] 🔔 Draft broadcast received", { event: payload?.event });
       try {
         refreshDraft();
-        console.log("[useDraftChannel] ✅ refreshDraft() completed");
       } catch (error) {
         console.error("[useDraftChannel] ❌ Error in refreshDraft()", error);
       }
     });
 
     channelDraftPicks.on("broadcast", { event: "*" }, (payload: any) => {
-      console.log("[useDraftChannel] 🔔 picks broadcast received", {
-        channel: `drafts:${draftId}:draft_picks`,
-        payload,
-        timestamp: new Date().toISOString(),
-      });
-      console.log("[useDraftChannel] Calling refreshMyRoster() and onPickMade callback");
+      console.log("[useDraftChannel] 🔔 Pick broadcast received");
       try {
         refreshMyRoster();
-        console.log("[useDraftChannel] ✅ refreshMyRoster() completed");
         onPickMadeRef.current?.();
-        console.log("[useDraftChannel] ✅ onPickMade callback executed");
       } catch (error) {
         console.error("[useDraftChannel] ❌ Error in picks broadcast handler", error);
       }
     });
 
     channelDraftQueues.on("broadcast", { event: "*" }, (payload: any) => {
-      console.log("[useDraftChannel] 🔔 queue broadcast received", {
-        channel: `draft:${draftId}:queues`,
-        payload,
-        timestamp: new Date().toISOString(),
-      });
-      console.log("[useDraftChannel] Calling refreshMyQueue()");
+      console.log("[useDraftChannel] 🔔 Queue broadcast received");
       try {
         refreshMyQueue();
-        console.log("[useDraftChannel] ✅ refreshMyQueue() completed");
       } catch (error) {
         console.error("[useDraftChannel] ❌ Error in refreshMyQueue()", error);
       }
     });
 
     channelDraft.subscribe((status: string, err?: any) => {
-      console.log("[useDraftChannel] channelDraft subscription status changed", {
-        channel: `draft:${draftId}`,
-        status,
-        error: err,
-        timestamp: new Date().toISOString(),
-      });
       if (status === "SUBSCRIBED") {
-        console.log("[useDraftChannel] ✅ subscribed to drafts table updates", draftId);
+        console.log("[useDraftChannel] ✅ Subscribed to draft channel", { draftId });
       } else if (status === "CHANNEL_ERROR") {
-        console.error("[useDraftChannel] ⚠️ failed to subscribe to drafts table updates", {
-          status,
-          error: err,
-          draftId,
-        });
+        console.error("[useDraftChannel] ⚠️ Draft channel subscription error", { error: err, draftId });
       } else if (status === "TIMED_OUT") {
-        console.warn("[useDraftChannel] ⏱️ subscription to drafts table updates timed out", {
-          status,
-          draftId,
-        });
-      } else if (status === "CLOSED") {
-        console.log("[useDraftChannel] 🔒 channelDraft closed", { draftId });
-      } else {
-        console.log("[useDraftChannel] channelDraft status:", status);
+        console.warn("[useDraftChannel] ⏱️ Draft channel subscription timed out", { draftId });
       }
     });
 
     channelDraftPicks.subscribe((status: string, err?: any) => {
-      console.log("[useDraftChannel] channelDraftPicks subscription status changed", {
-        channel: `drafts:${draftId}:draft_picks`,
-        status,
-        error: err,
-        timestamp: new Date().toISOString(),
-      });
-      if (status === "SUBSCRIBED") {
-        console.log("[useDraftChannel] ✅ subscribed to picks broadcasts");
-      } else if (status === "CHANNEL_ERROR") {
-        console.error("[useDraftChannel] ⚠️ failed to subscribe to picks broadcasts", {
-          status,
-          error: err,
-        });
+      if (status === "CHANNEL_ERROR") {
+        console.error("[useDraftChannel] ⚠️ Picks channel subscription error", { error: err });
       } else if (status === "TIMED_OUT") {
-        console.warn("[useDraftChannel] ⏱️ subscription to picks broadcasts timed out", {
-          status,
-        });
-      } else if (status === "CLOSED") {
-        console.log("[useDraftChannel] 🔒 channelDraftPicks closed");
-      } else {
-        console.log("[useDraftChannel] channelDraftPicks status:", status);
+        console.warn("[useDraftChannel] ⏱️ Picks channel subscription timed out");
       }
     });
 
     channelDraftQueues.subscribe((status: string, err?: any) => {
-      console.log("[useDraftChannel] channelDraftQueues subscription status changed", {
-        channel: `draft:${draftId}:queues`,
-        status,
-        error: err,
-        timestamp: new Date().toISOString(),
-      });
-      if (status === "SUBSCRIBED") {
-        console.log("[useDraftChannel] ✅ subscribed to queues broadcasts");
-      } else if (status === "CHANNEL_ERROR") {
-        console.error("[useDraftChannel] ⚠️ failed to subscribe to queues broadcasts", {
-          status,
-          error: err,
-        });
+      if (status === "CHANNEL_ERROR") {
+        console.error("[useDraftChannel] ⚠️ Queues channel subscription error", { error: err });
       } else if (status === "TIMED_OUT") {
-        console.warn("[useDraftChannel] ⏱️ subscription to queues broadcasts timed out", {
-          status,
-        });
-      } else if (status === "CLOSED") {
-        console.log("[useDraftChannel] 🔒 channelDraftQueues closed");
-      } else {
-        console.log("[useDraftChannel] channelDraftQueues status:", status);
+        console.warn("[useDraftChannel] ⏱️ Queues channel subscription timed out");
       }
     });
 
     return () => {
-      console.log("[useDraftChannel] 🧹 Cleanup: removing channels", {
-        draftId,
-        timestamp: new Date().toISOString(),
-      });
       try {
         supabase.removeChannel(channelDraft);
-        console.log("[useDraftChannel] ✅ Removed channelDraft");
         supabase.removeChannel(channelDraftPicks);
-        console.log("[useDraftChannel] ✅ Removed channelDraftPicks");
         supabase.removeChannel(channelDraftQueues);
-        console.log("[useDraftChannel] ✅ Removed channelDraftQueues");
       } catch (error) {
         console.error("[useDraftChannel] ❌ Error during cleanup", error);
       }

@@ -56,8 +56,8 @@ const WaitingRoomPage = () => {
       />
 
       {/* Informational Banner */}
-      <div className="mx-6 mb-6">
-        <div className="alert alert-info">
+      <div className="mx-6 mt-6 mb-4">
+        <div className="alert alert-neutral">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -94,32 +94,37 @@ const WaitingRoomPage = () => {
 
       {/* Countdown Timer Section */}
       <PageSection title="Scheduled Draft Time">
-        <div className="flex flex-col items-center gap-4 py-6">
-          <div className="scale-[1.5]">
-            <CountdownTimer
-              targetDate={
-                draft?.scheduled_start
-                  ? new Date(draft.scheduled_start)
-                  : undefined
-              }
-            />
-          </div>
+        <div className="flex flex-row items-center justify-between px-8 py-6">
           {draft?.scheduled_start && (
-            <div className="text-sm text-base-content/70 text-center">
-              <p>
-                Scheduled for:{" "}
+            <div>
+              <p className="text-lg font-semibold text-base-content">
                 {new Date(draft.scheduled_start).toLocaleString("en-US", {
-                  weekday: "long",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
                   hour: "numeric",
                   minute: "2-digit",
                   hour12: true,
                 })}
               </p>
+              <p className="text-lg font-semibold text-base-content">
+                {new Date(draft.scheduled_start).toLocaleString("en-US", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </p>
             </div>
           )}
+          <div>
+            <div className="scale-[1.5]">
+              <CountdownTimer
+                targetDate={
+                  draft?.scheduled_start
+                    ? new Date(draft.scheduled_start)
+                    : undefined
+                }
+              />
+            </div>
+          </div>
         </div>
       </PageSection>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useCallback, useEffect } from "react";
 import DraftOrderTimer from "./DraftOrderTimer";
 import RoundNumber from "./RoundNumber";
 import CurrentDrafter from "./CurrentDrafter";
@@ -45,15 +45,6 @@ const DraftOrder = () => {
     });
   }, [allMembers]);
 
-  const timeRemaining = useMemo(() => {
-    if (!draft?.pick_deadline) return 0;
-
-    const now = Date.now();
-    const deadline = new Date(draft.pick_deadline).getTime();
-    const seconds = Math.floor((deadline - now) / 1000);
-
-    return Math.max(0, seconds);
-  }, [draft?.pick_deadline]);
 
   const currentDrafter = useMemo(() => {
     if (
@@ -125,38 +116,72 @@ const DraftOrder = () => {
   const currentRound = draft?.current_round ?? 0;
   const totalRounds = draft?.total_rounds ?? 0;
 
+  // Move useCallback before early returns to maintain hook order
+  const timeOut = useCallback(async () => {
+    if (draft?.id && currentDrafter?.userId) {
+      await timeOutAction(draft.id, currentDrafter.userId);
+    }
+  }, [draft?.id, currentDrafter?.userId]);
+
   const isStillLoading =
-    isLoading || !sortedMembers || sortedMembers.length === 0;
+    isLoading || !draft || !sortedMembers || sortedMembers.length === 0;
+
+  // Log loading state for debugging
+  useEffect(() => {
+    const computedIsStillLoading = isLoading || !draft || !sortedMembers || sortedMembers.length === 0;
+    console.log("[DraftOrder] Render check", {
+      isLoading,
+      hasDraft: !!draft,
+      draftId: draft?.id,
+      draftIsActive: draft?.is_active,
+      allMembersCount: allMembers?.length ?? 0,
+      sortedMembersCount: sortedMembers?.length ?? 0,
+      hasCurrentDrafter: !!currentDrafter,
+      currentUserId: draft?.current_user_id,
+      isStillLoading: computedIsStillLoading,
+    });
+  }, [isLoading, draft, allMembers, sortedMembers, currentDrafter]);
 
   if (isStillLoading) {
+    const reason = !draft ? "no draft" : !sortedMembers || sortedMembers.length === 0 ? "no members" : isLoading ? "isLoading=true" : "unknown";
+    console.log("[DraftOrder] Showing loading state", { reason });
     return <div>Loading draft order...</div>;
   }
 
   if (error) {
+    console.error("[DraftOrder] Error state", { error });
     return <div>Error: {error}</div>;
   }
 
-  // Only show "No Active Drafter" if we have data but no drafter (shouldn't happen normally)
-  if (!currentDrafter) {
+  // Only show "No Active Drafter" if we have draft data AND draft is active BUT no current drafter
+  // This prevents showing the message while data is still loading
+  if (!currentDrafter && draft && draft.is_active) {
+    console.warn("[DraftOrder] No active drafter but draft is active", {
+      draftId: draft.id,
+      current_user_id: draft.current_user_id,
+      sortedMembersCount: sortedMembers.length,
+    });
     return <div>No Active Drafter</div>;
   }
 
-  const timeOut = async () => {
-    await timeOutAction(draft?.id ?? "", currentDrafter.userId);
-  };
+  // If draft exists but isn't active yet, show loading
+  if (draft && !draft.is_active) {
+    console.log("[DraftOrder] Draft exists but not active yet");
+    return <div>Loading draft order...</div>;
+  }
 
   return (
     <div className="navbar bg-base-300 text-primary-content flex flex-row justify-start items-center min-h-16 py-2">
       <div className="flex flex-col items-center p-2 mx-2 text-2xl">
         <RoundNumber roundNumber={currentRound} totalRounds={totalRounds} />
         {/** TODO: Add Timeout function when the time is up a player is automatically picked */}
-        <DraftOrderTimer timeRemaining={timeRemaining} timeOut={timeOut} />
+        <DraftOrderTimer pickDeadline={draft?.pick_deadline || null} timeOut={timeOut} />
       </div>
 
       <CurrentDrafter
-        drafterTeamIcon={currentDrafter.teamIcon}
-        drafterTeamName={currentDrafter.teamName}
-        pickNumber={currentDrafter.pickNumber}
+        drafterTeamIcon={currentDrafter?.teamIcon}
+        drafterTeamName={currentDrafter?.teamName}
+        pickNumber={currentDrafter?.pickNumber}
       />
 
       <UpcomingPicks upcomingTeams={upcomingPicks} />

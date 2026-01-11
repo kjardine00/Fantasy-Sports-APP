@@ -105,8 +105,10 @@ const DraftPage = () => {
 
   return (
     <div>
-      <Banner />
-      <DraftOrder />
+      <div className="sticky top-16 z-40">
+        <Banner />
+        <DraftOrder />
+      </div>
 
       <div className="league-page bg-base-200">
         <div className="w-full max-w-[1800px] mx-auto px-4 py-8 h-[calc(100vh-250px)]">

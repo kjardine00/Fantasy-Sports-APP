@@ -304,7 +304,64 @@ export class DraftService {
       return failure(result.error || "Failed to create draft pick");
     }
 
+    // Advance to the next pick after successful pick
+    await this.advancePick(draft);
+
     return success(result.data);
+  }
+
+  private static async advancePick(draft: Draft) {
+    const { data: members } = await findPickOrderByUser(draft.league_id);
+    
+    if (!members || members.length === 0) {
+      console.error("❌ No members found in league");
+      return;
+    }
+
+    const teamCount = members.length;
+    const nextPickNumber = (draft.current_pick ?? 0) + 1;
+    const totalPicks = (draft.total_rounds ?? 0) * teamCount;
+
+    // Check if draft is complete
+    if (nextPickNumber > totalPicks) {
+      console.log("✅ Draft complete, ending draft");
+      await this.endDraft(draft.id);
+      return;
+    }
+
+    // Calculate next round
+    const nextRound = Math.ceil(nextPickNumber / teamCount);
+    
+    // Get next user ID
+    const nextUserId = await this.getPickingUserByPickNumber(
+      draft.league_id,
+      nextPickNumber,
+      draft.draft_order_type as "snake" | "auction"
+    );
+
+    if (!nextUserId) {
+      console.error("❌ Could not determine next user");
+      return;
+    }
+
+    // Calculate new deadline
+    const nextDeadline = new Date(
+      Date.now() + (draft.pick_time_limit_seconds ?? 90) * 1000
+    ).toISOString();
+
+    // Update draft with next pick info
+    const { error } = await updateDraftQuery(draft.id, {
+      current_pick: nextPickNumber,
+      current_round: nextRound,
+      current_user_id: nextUserId,
+      pick_deadline: nextDeadline,
+    });
+
+    if (error) {
+      console.error("❌ Error advancing pick:", error);
+    } else {
+      console.log("✅ Draft advanced to pick", nextPickNumber, "round", nextRound);
+    }
   }
 
   static async autoPick(draftId: string, callerId?: string) {

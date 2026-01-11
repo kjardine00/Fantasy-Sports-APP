@@ -86,5 +86,11 @@ Page requires a refresh on entering the draft - not good
 Auto Pick on queue doesn't toggle on.
 Draft ui elements at the top should be sticky
 Sounds should play when a pick is made and when it is your turn 
+
 Draft Help Modal 
 Auto pick triggers a loop of auto picking for everyone and that is bad
+
+
+
+bugs: 
+when the league is created the first time the modal pops up and after hitting save the page doesn't rerender so the team icon is correct but it does sometimeS? 

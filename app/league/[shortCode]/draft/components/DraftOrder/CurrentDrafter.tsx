@@ -3,8 +3,8 @@ import { getDefaultTeamIcon } from "@/lib/constants/assets";
 
 interface CurrentDrafterProps {
   drafterTeamIcon?: string;
-  drafterTeamName: string;
-  pickNumber: number;
+  drafterTeamName?: string;
+  pickNumber?: number;
 }
 
 const CurrentDrafter: React.FC<CurrentDrafterProps> = ({
@@ -43,7 +43,7 @@ const CurrentDrafter: React.FC<CurrentDrafterProps> = ({
     }
   }, [drafterTeamIcon, drafterTeamName, pickNumber, displayData]);
 
-  let teamIcon = getDefaultTeamIcon(displayData.pickNumber);
+  let teamIcon = displayData.pickNumber ? getDefaultTeamIcon(displayData.pickNumber) : "";
   if (!teamIcon) {
     teamIcon = "";
   }

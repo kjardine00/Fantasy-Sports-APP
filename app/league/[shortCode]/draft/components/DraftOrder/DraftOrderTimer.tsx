@@ -3,7 +3,7 @@
 import React from 'react'
 
 interface DraftOrderTimerProps {
-    timeRemaining: number
+    pickDeadline: string | null // ISO string timestamp
     timeOut: () => void
 }
 
@@ -13,44 +13,98 @@ interface CountdownValues {
     seconds: number;
 }
 
-const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ timeRemaining, timeOut }) => {
-    const [currentTime, setCurrentTime] = React.useState<number>(timeRemaining)
+const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut }) => {
+    // Calculate time remaining from deadline timestamp
+    const calculateTimeRemaining = React.useCallback(() => {
+        if (!pickDeadline) return 0;
+        const now = Date.now();
+        const deadline = new Date(pickDeadline).getTime();
+        const seconds = Math.floor((deadline - now) / 1000);
+        return Math.max(0, seconds);
+    }, [pickDeadline]);
+
     const [countdown, setCountdown] = React.useState<CountdownValues>({
         hours: 0,
         minutes: 0,
         seconds: 0,
     })
+    // Track whether we've already called timeout for the current deadline
+    const timeoutCalledRef = React.useRef<boolean>(false)
+    const lastDeadlineRef = React.useRef<string | null>(pickDeadline)
+    // Track if we've started counting down (to prevent triggering timeout on stale deadlines)
+    const countdownStartedRef = React.useRef<boolean>(false)
+    // Store deadline in ref so interval can access it
+    const pickDeadlineRef = React.useRef<string | null>(pickDeadline)
+
+    // Update deadline ref when it changes
+    React.useEffect(() => {
+        pickDeadlineRef.current = pickDeadline
+    }, [pickDeadline])
 
     React.useEffect(() => {
-        setCurrentTime(timeRemaining)
-    }, [timeRemaining])
-
-    React.useEffect(() => {
-        const updateCountdown = () => {
-            setCurrentTime(prevTime => {
-                if (prevTime <= 0) {
-                    timeOut()
-                    return 0
-                }
-
-                const newTime = prevTime - 1
-                const hours = Math.floor(newTime / 3600)
-                const minutes = Math.floor((newTime % 3600) / 60)
-                const seconds = newTime % 60
-
-                setCountdown({ hours, minutes, seconds })
-                return newTime
+        // Check if deadline actually changed (new pick)
+        const deadlineChanged = pickDeadline !== lastDeadlineRef.current
+        
+        if (deadlineChanged) {
+            // New deadline - reset everything
+            console.log("[DraftOrderTimer] New deadline detected", {
+                oldDeadline: lastDeadlineRef.current,
+                newDeadline: pickDeadline,
             })
+            timeoutCalledRef.current = false
+            const newTimeRemaining = calculateTimeRemaining()
+            countdownStartedRef.current = newTimeRemaining > 0
+            lastDeadlineRef.current = pickDeadline
+            
+            // Initialize countdown display
+            if (newTimeRemaining > 0) {
+                const hours = Math.floor(newTimeRemaining / 3600)
+                const minutes = Math.floor((newTimeRemaining % 3600) / 60)
+                const seconds = newTimeRemaining % 60
+                setCountdown({ hours, minutes, seconds })
+            } else {
+                setCountdown({ hours: 0, minutes: 0, seconds: 0 })
+                // Only trigger timeout if we were actively counting down (not if deadline was already expired on mount)
+                if (countdownStartedRef.current && !timeoutCalledRef.current) {
+                    timeoutCalledRef.current = true
+                    setTimeout(() => {
+                        timeOut()
+                    }, 0)
+                }
+            }
+        }
+    }, [pickDeadline, calculateTimeRemaining, timeOut])
+
+    // Countdown interval - recalculate from deadline each second
+    React.useEffect(() => {
+        if (!pickDeadline) {
+            return;
         }
 
-        updateCountdown()
-        
         const interval = setInterval(() => {
-            updateCountdown()
+            // Recalculate from deadline each second to stay in sync
+            const timeRemaining = calculateTimeRemaining()
+            
+            if (timeRemaining <= 0) {
+                // Time expired
+                if (countdownStartedRef.current && !timeoutCalledRef.current) {
+                    timeoutCalledRef.current = true
+                    setTimeout(() => {
+                        timeOut()
+                    }, 0)
+                }
+                setCountdown({ hours: 0, minutes: 0, seconds: 0 })
+            } else {
+                // Update countdown display
+                const hours = Math.floor(timeRemaining / 3600)
+                const minutes = Math.floor((timeRemaining % 3600) / 60)
+                const seconds = timeRemaining % 60
+                setCountdown({ hours, minutes, seconds })
+            }
         }, 1000)
 
         return () => clearInterval(interval)
-    }, [timeOut])
+    }, [pickDeadline, calculateTimeRemaining, timeOut])
 
     return (
         <div className="">
