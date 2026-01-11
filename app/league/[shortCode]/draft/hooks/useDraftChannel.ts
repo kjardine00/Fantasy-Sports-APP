@@ -7,10 +7,13 @@ import { Draft } from "@/lib/types";
 
 export function useDraftChannel(
   onPickMade?: () => void,
-  onDraftEnd?: () => void
+  onDraftEnd?: () => void,
+  onPicksChanged?: () => void
 ) {
   const { draft, refreshMyRoster, refreshMyQueue, refreshDraft } = useDraft();
   const draftId = draft?.id;
+
+  const onPicksChangedRef = useRef(onPicksChanged);
 
   const onPickMadeRef = useRef(onPickMade);
   const onDraftEndRef = useRef(onDraftEnd);
@@ -19,7 +22,8 @@ export function useDraftChannel(
   useEffect(() => {
     onPickMadeRef.current = onPickMade;
     onDraftEndRef.current = onDraftEnd;
-  }, [onPickMade, onDraftEnd]);
+    onPicksChangedRef.current = onPicksChanged;
+  }, [onPickMade, onDraftEnd, onPicksChanged]);
 
   useEffect(() => {
     if (!draftId || !draft) {
@@ -88,6 +92,39 @@ export function useDraftChannel(
       }
     });
 
+    // Subscribe to draft_picks table changes
+    const channelDraftPicksDB = supabase
+      .channel(`draft-picks-db:${draftId}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "draft_picks",
+          filter: `draft_id=eq.${draftId}`,
+        },
+        (payload: any) => {
+          console.log("[useDraftChannel] 🔔 Draft picks database change received", {
+            event: payload.eventType,
+            pickNumber: payload.new?.pick_number,
+          });
+          try {
+            onPicksChangedRef.current?.();
+          } catch (error) {
+            console.error("[useDraftChannel] ❌ Error in onPicksChanged callback", error);
+          }
+        }
+      )
+      .subscribe((status: string, err?: any) => {
+        if (status === "SUBSCRIBED") {
+          console.log("[useDraftChannel] ✅ Subscribed to draft_picks database changes", { draftId });
+        } else if (status === "CHANNEL_ERROR") {
+          console.error("[useDraftChannel] ⚠️ Draft picks DB subscription error", { error: err });
+        } else if (status === "TIMED_OUT") {
+          console.warn("[useDraftChannel] ⏱️ Draft picks DB subscription timed out");
+        }
+      });
+
     channelDraft.subscribe((status: string, err?: any) => {
       if (status === "SUBSCRIBED") {
         console.log("[useDraftChannel] ✅ Subscribed to draft channel", { draftId });
@@ -119,9 +156,10 @@ export function useDraftChannel(
         supabase.removeChannel(channelDraft);
         supabase.removeChannel(channelDraftPicks);
         supabase.removeChannel(channelDraftQueues);
+        supabase.removeChannel(channelDraftPicksDB);
       } catch (error) {
         console.error("[useDraftChannel] ❌ Error during cleanup", error);
       }
     };
-  }, [draftId, refreshMyRoster, refreshMyQueue, refreshDraft]);
+  }, [draftId, refreshMyRoster, refreshMyQueue, refreshDraft, onPicksChanged]);
 }
