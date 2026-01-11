@@ -44,11 +44,11 @@ export default function StartDraftButton({
           setIsModalOpen(false);
         }}
         onConfirm={startDraft}
-        title="Start Draft Early?"
+        title="Start Draft"
         description={
           error
             ? `Error: ${error}. Please try again.`
-            : "This will start the draft early. Are you sure you want to do this?"
+            : "Are you ready to start the draft? Once started, all managers in the waiting room will be notified and the draft will begin."
         }
         confirmText="Start Draft"
         cancelText="Cancel"

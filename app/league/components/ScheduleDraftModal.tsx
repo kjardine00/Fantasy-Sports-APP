@@ -184,13 +184,11 @@ const ScheduleDraftModal = ({
                 className="select select-bordered w-full focus:select-primary transition-all"
                 disabled={isProcessing}
               >
-                <option value="30">30 seconds</option>
                 <option value="60">60 seconds</option>
                 <option value="90">90 seconds</option>
                 <option value="120">2 minutes</option>
                 <option value="300">5 minutes</option>
                 <option value="600">10 minutes</option>
-                <option value="1200">30 minutes</option>
               </select>
             </div>
           </div>

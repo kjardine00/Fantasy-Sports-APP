@@ -79,9 +79,9 @@ const CountdownTimer: React.FC<CountdownTimerProps> = ({ targetDate, className =
 
   if (countdown.isExpired) {
     return (
-      <div className={`flex flex-col p-4 bg-error rounded-box text-error-content text-center ${className}`}>
-        <span className="text-2xl font-bold">Draft Time!</span>
-        <span className="text-sm">The draft has started</span>
+      <div className={`flex flex-col p-4 bg-warning rounded-box text-warning-content text-center ${className}`}>
+        <span className="text-2xl font-bold">Scheduled Time Reached</span>
+        <span className="text-sm">The commissioner can now start the draft</span>
       </div>
     );
   }

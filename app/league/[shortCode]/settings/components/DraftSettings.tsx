@@ -248,13 +248,11 @@ const DraftSettings = ({
                       }
                       className="select select-bordered w-full max-w-xs focus:select-primary transition-all"
                     >
-                      <option value="30">30 seconds</option>
                       <option value="60">60 seconds</option>
                       <option value="90">90 seconds</option>
                       <option value="120">2 minutes</option>
                       <option value="300">5 minutes</option>
                       <option value="600">10 minutes</option>
-                      <option value="1200">30 minutes</option>
                     </select>
                   </div>
                 }

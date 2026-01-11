@@ -55,9 +55,46 @@ const WaitingRoomPage = () => {
         }}
       />
 
+      {/* Informational Banner */}
+      <div className="mx-6 mb-6">
+        <div className="alert alert-info">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            className="stroke-current shrink-0 w-6 h-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
+          <div>
+            <h3 className="font-bold">Draft Start Information</h3>
+            <div className="text-xs">
+              {isCommissioner ? (
+                <>
+                  The draft will not start automatically. Once everyone is ready
+                  and the scheduled time has arrived (or passed), click the
+                  "Start Draft" button below to begin the draft.
+                </>
+              ) : (
+                <>
+                  The draft will not start automatically. The commissioner will
+                  manually start the draft when everyone is ready. Please wait
+                  in the waiting room.
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Countdown Timer Section */}
-      <PageSection title="Draft Countdown">
-        <div className="flex justify-center items-center py-6">
+      <PageSection title="Scheduled Draft Time">
+        <div className="flex flex-col items-center gap-4 py-6">
           <div className="scale-[1.5]">
             <CountdownTimer
               targetDate={
@@ -67,6 +104,22 @@ const WaitingRoomPage = () => {
               }
             />
           </div>
+          {draft?.scheduled_start && (
+            <div className="text-sm text-base-content/70 text-center">
+              <p>
+                Scheduled for:{" "}
+                {new Date(draft.scheduled_start).toLocaleString("en-US", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                  hour12: true,
+                })}
+              </p>
+            </div>
+          )}
         </div>
       </PageSection>
 

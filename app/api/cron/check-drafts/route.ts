@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkAndStartDraftAction } from "@/lib/server_actions/draft_actions";
 
+/**
+ * NOTE: This cron job is now optional.
+ * Drafts are started manually by the commissioner in the waiting room.
+ * This endpoint can be kept for backwards compatibility or removed if not needed.
+ */
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
