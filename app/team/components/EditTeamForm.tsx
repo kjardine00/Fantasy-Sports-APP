@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useActionState } from "react";
+import { useRouter } from "next/navigation";
 import { updateTeamAction } from "@/lib/server_actions/member_actions";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import TeamIconSelector from "./TeamIconSelector";
@@ -23,6 +24,7 @@ const EditTeamForm = ({
   onSuccess,
   isDismissible = true,
 }: EditTeamFormProps) => {
+  const router = useRouter();
   const [state, formAction, isPending] = useActionState(
     updateTeamAction,
     null
@@ -47,11 +49,11 @@ const EditTeamForm = ({
 
     const handleSuccess = async () => {
       onSuccess();
-      window.location.reload();
+      router.refresh();
     };
 
     handleSuccess();
-  }, [state?.success, onSuccess]);
+  }, [state?.success, onSuccess, router]);
 
   const isLoading = isPending;
 

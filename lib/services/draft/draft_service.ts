@@ -430,6 +430,32 @@ export class DraftService {
         if (responseData && responseData.success === false) {
           return { data: null, error: responseData.error || "Auto-pick failed" };
         }
+        
+        // After successful auto-pick, update pick_deadline for the next pick
+        try {
+          const { data: draft, error: draftError } = await findById(draftId);
+          if (!draftError && draft && draft.is_active && draft.pick_time_limit_seconds) {
+            // Calculate new deadline: current time + pick_time_limit_seconds
+            const nextDeadline = new Date(
+              Date.now() + draft.pick_time_limit_seconds * 1000
+            ).toISOString();
+
+            // Update the draft with the new pick_deadline
+            const { error: updateError } = await updateDraftQuery(draftId, {
+              pick_deadline: nextDeadline,
+            });
+
+            if (updateError) {
+              console.error("⚠️ Failed to update pick_deadline after auto-pick:", updateError);
+            } else {
+              console.log("✅ Updated pick_deadline after auto-pick:", nextDeadline);
+            }
+          }
+        } catch (deadlineError) {
+          // Log error but don't fail the request - the auto-pick already succeeded
+          console.error("⚠️ Error updating pick_deadline after auto-pick:", deadlineError);
+        }
+        
         // If success is true or undefined, treat as success
         return { data: responseData, error: null };
       }
