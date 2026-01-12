@@ -76,7 +76,10 @@ Next.js version: 16.1.1 (Turbopack)
 
 
 # Nice to haves:
-    Setup Realtime for Draft Cards maybe
+    Setup Realtime for Draft countdown Cards maybe
+    draftable players pagination
+    players page pagination
+    
 
 
 

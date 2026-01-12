@@ -223,19 +223,42 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
     // 2. When pick_deadline, current_pick, current_round, etc. are updated (active draft updates)
     useEffect(() => {
         if (!leagueId || !draft?.id) {
+            console.log("[DraftProvider] ⏸️ Missing leagueId or draft.id, skipping subscription", {
+                hasLeagueId: !!leagueId,
+                hasDraftId: !!draft?.id,
+            });
             return;
         }
 
-        console.log("[DraftProvider] Setting up postgres_changes subscription for draft updates", {
+        // Log environment check
+        const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+        const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+        console.log("[DraftProvider] 🔧 Setting up postgres_changes subscription for draft updates", {
             leagueId,
             draftId: draft.id,
             isActive: draft.is_active,
+            hasSupabaseUrl: !!supabaseUrl,
+            hasSupabaseKey: !!supabaseKey,
             timestamp: new Date().toISOString(),
         });
 
+        if (!supabaseUrl || !supabaseKey) {
+            console.error("[DraftProvider] ❌ Missing Supabase environment variables", {
+                hasUrl: !!supabaseUrl,
+                hasKey: !!supabaseKey,
+            });
+        }
+
         const supabase = createClient();
-        const channel = supabase
-            .channel(`draft-updates:${draft.id}`)
+        const channelName = `draft-updates:${draft.id}`;
+        const channel = supabase.channel(channelName);
+
+        console.log("[DraftProvider] 📡 Channel created", {
+            channelName,
+            draftId: draft.id,
+        });
+
+        channel
             .on(
                 'postgres_changes',
                 {
@@ -256,31 +279,73 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
                         current_pick: payload.new.current_pick,
                         current_round: payload.new.current_round,
                         current_user_id: payload.new.current_user_id,
+                        payload,
                         timestamp: new Date().toISOString(),
                     });
                     
-                    // Refresh draft data for:
-                    // 1. Draft activation (was inactive, now active)
-                    // 2. Active draft updates (pick_deadline, current_pick, etc.)
-                    if (wasInactive && isNowActive) {
-                        console.log("[DraftProvider] Draft activated via database update, refreshing...");
-                    } else {
-                        console.log("[DraftProvider] Active draft updated, refreshing...");
+                    try {
+                        if (wasInactive && isNowActive) {
+                            console.log("[DraftProvider] Draft activated via database update, refreshing...");
+                        } else {
+                            console.log("[DraftProvider] Active draft updated, refreshing...");
+                        }
+                        refreshDraft();
+                    } catch (error) {
+                        console.error("[DraftProvider] ❌ Error in refreshDraft() after update", {
+                            error,
+                            errorMessage: error instanceof Error ? error.message : String(error),
+                            errorStack: error instanceof Error ? error.stack : undefined,
+                            draftId: draft.id,
+                        });
                     }
-                    refreshDraft();
                 }
             )
-            .subscribe((status) => {
+            .subscribe((status, err?: any) => {
+                const logData = {
+                    status,
+                    draftId: draft.id,
+                    channelName,
+                    timestamp: new Date().toISOString(),
+                    error: err ? {
+                        message: err?.message || String(err),
+                        code: err?.code,
+                        details: err?.details,
+                        hint: err?.hint,
+                        stack: err?.stack,
+                    } : undefined,
+                };
+
                 if (status === "SUBSCRIBED") {
-                    console.log("[DraftProvider] ✅ Subscribed to draft updates", { draftId: draft.id });
+                    console.log("[DraftProvider] ✅ Subscribed to draft updates", logData);
                 } else if (status === "CHANNEL_ERROR") {
-                    console.error("[DraftProvider] ⚠️ Draft subscription error", { status, draftId: draft.id });
+                    console.error("[DraftProvider] ⚠️ Draft subscription error", logData);
+                } else if (status === "TIMED_OUT") {
+                    console.warn("[DraftProvider] ⏱️ Draft subscription timed out", logData);
+                } else if (status === "CLOSED") {
+                    console.warn("[DraftProvider] 🔒 Draft subscription closed", logData);
+                } else {
+                    console.log("[DraftProvider] 📊 Draft subscription status", logData);
                 }
             });
 
         return () => {
-            console.log("[DraftProvider] Cleaning up draft subscription", { draftId: draft.id });
-            supabase.removeChannel(channel);
+            console.log("[DraftProvider] 🧹 Cleaning up draft subscription", {
+                draftId: draft.id,
+                channelName,
+            });
+            try {
+                supabase.removeChannel(channel);
+                console.log("[DraftProvider] ✅ Draft subscription cleaned up", {
+                    draftId: draft.id,
+                });
+            } catch (error) {
+                console.error("[DraftProvider] ❌ Error during cleanup", {
+                    error,
+                    errorMessage: error instanceof Error ? error.message : String(error),
+                    errorStack: error instanceof Error ? error.stack : undefined,
+                    draftId: draft.id,
+                });
+            }
         };
     }, [leagueId, draft?.id, draft?.is_active, refreshDraft]);
 

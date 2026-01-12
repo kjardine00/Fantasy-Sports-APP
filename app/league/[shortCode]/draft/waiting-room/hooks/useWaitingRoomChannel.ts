@@ -81,9 +81,32 @@ export function useWaitingRoomChannel({
 
   // ONE channel for everything
   useEffect(() => {
+    // Log environment check
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+    console.log("[useWaitingRoomChannel] 🔧 Initializing waiting room channel", {
+      leagueId,
+      currentUserId,
+      hasSupabaseUrl: !!supabaseUrl,
+      hasSupabaseKey: !!supabaseKey,
+      timestamp: new Date().toISOString(),
+    });
+
+    if (!supabaseUrl || !supabaseKey) {
+      console.error("[useWaitingRoomChannel] ❌ Missing Supabase environment variables", {
+        hasUrl: !!supabaseUrl,
+        hasKey: !!supabaseKey,
+      });
+    }
+
     const supabase = createClient();
     const channelName = `waiting-room-${leagueId}`;
     const channel = supabase.channel(channelName);
+
+    console.log("[useWaitingRoomChannel] 📡 Channel created", {
+      channelName,
+      leagueId,
+    });
 
     // ==========================================
     // SET UP ALL LISTENERS ON THE SAME CHANNEL
@@ -174,7 +197,23 @@ export function useWaitingRoomChannel({
     // SUBSCRIBE (CONNECT TO CHANNEL)
     // ==========================================
     channel.subscribe(async (status, err?: any) => {
+      const logData = {
+        status,
+        channelName,
+        leagueId,
+        currentUserId,
+        timestamp: new Date().toISOString(),
+        error: err ? {
+          message: err?.message || String(err),
+          code: err?.code,
+          details: err?.details,
+          hint: err?.hint,
+          stack: err?.stack,
+        } : undefined,
+      };
+
       if (status === 'SUBSCRIBED') {
+        console.log("[useWaitingRoomChannel] ✅ Subscribed to waiting room channel", logData);
         // Announce yourself as present
         const presenceData = {
           userId: currentUserId,
@@ -184,20 +223,27 @@ export function useWaitingRoomChannel({
         };
         try {
           await channel.track(presenceData);
+          console.log("[useWaitingRoomChannel] ✅ Presence tracked", {
+            presenceData,
+            channelName,
+          });
         } catch (error) {
-          console.error("[useWaitingRoomChannel] ❌ Error tracking presence", error);
+          console.error("[useWaitingRoomChannel] ❌ Error tracking presence", {
+            error,
+            errorMessage: error instanceof Error ? error.message : String(error),
+            errorStack: error instanceof Error ? error.stack : undefined,
+            presenceData,
+            channelName,
+          });
         }
       } else if (status === 'CHANNEL_ERROR') {
-        console.error("[useWaitingRoomChannel] ⚠️ Channel subscription error", {
-          status,
-          error: err,
-          channelName,
-        });
+        console.error("[useWaitingRoomChannel] ⚠️ Channel subscription error", logData);
       } else if (status === 'TIMED_OUT') {
-        console.warn("[useWaitingRoomChannel] ⏱️ Channel subscription timed out", {
-          status,
-          channelName,
-        });
+        console.warn("[useWaitingRoomChannel] ⏱️ Channel subscription timed out", logData);
+      } else if (status === 'CLOSED') {
+        console.warn("[useWaitingRoomChannel] 🔒 Channel closed", logData);
+      } else {
+        console.log("[useWaitingRoomChannel] 📊 Channel status", logData);
       }
     });
 
@@ -228,12 +274,26 @@ export function useWaitingRoomChannel({
     // CLEANUP
     // ==========================================
     return () => {
+      console.log("[useWaitingRoomChannel] 🧹 Cleaning up waiting room channel", {
+        channelName,
+        leagueId,
+      });
       try {
         channel.untrack();
         supabase.removeChannel(channel);
         sendBroadcastRef.current = null;
+        console.log("[useWaitingRoomChannel] ✅ Waiting room channel cleaned up", {
+          channelName,
+          leagueId,
+        });
       } catch (error) {
-        console.error("[useWaitingRoomChannel] ❌ Error during cleanup", error);
+        console.error("[useWaitingRoomChannel] ❌ Error during cleanup", {
+          error,
+          errorMessage: error instanceof Error ? error.message : String(error),
+          errorStack: error instanceof Error ? error.stack : undefined,
+          channelName,
+          leagueId,
+        });
       }
     };
   }, [leagueId, currentUserId, managerName, teamName, leagueShortCode, router]);
