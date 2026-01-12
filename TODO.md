@@ -98,3 +98,5 @@ Auto pick triggers a loop of auto picking for everyone and that is bad
 bugs: 
 when the league is created the first time the modal pops up and after hitting save the page doesn't rerender so the team icon is correct but it does sometimeS? 
 drag and drop doesn't let pick queue access the delete button
+spacing on the title on pageheader component needs more padding
+

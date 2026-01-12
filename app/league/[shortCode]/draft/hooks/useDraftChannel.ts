@@ -115,6 +115,7 @@ export function useDraftChannel(
       try {
         refreshMyRoster();
         onPickMadeRef.current?.();
+        onPicksChangedRef.current?.();
       } catch (error) {
         console.error("[useDraftChannel] ❌ Error in picks broadcast handler", {
           error,
@@ -138,34 +139,6 @@ export function useDraftChannel(
       }
     });
 
-    // Subscribe to draft_picks table changes
-    const channelDraftPicksDB = supabase
-      .channel(`draft-picks-db:${draftId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "draft_picks",
-          filter: `draft_id=eq.${draftId}`,
-        },
-        (payload: any) => {
-          try {
-            onPicksChangedRef.current?.();
-          } catch (error) {
-            console.error("[useDraftChannel] ❌ Error in onPicksChanged callback", {
-              error,
-              errorMessage: error instanceof Error ? error.message : String(error),
-              errorStack: error instanceof Error ? error.stack : undefined,
-              draftId,
-            });
-          }
-        }
-      )
-      .subscribe((status: string, err?: any) => {
-        logSubscriptionStatus("draft-picks-db", status, err);
-      });
-
     channelDraft.subscribe((status: string, err?: any) => {
       logSubscriptionStatus("draft", status, err);
     });
@@ -183,7 +156,6 @@ export function useDraftChannel(
         supabase.removeChannel(channelDraft);
         supabase.removeChannel(channelDraftPicks);
         supabase.removeChannel(channelDraftQueues);
-        supabase.removeChannel(channelDraftPicksDB);
       } catch (error) {
         console.error("[useDraftChannel] ❌ Error during cleanup", {
           error,
