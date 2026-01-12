@@ -4,34 +4,29 @@ This document outlines the point values for each statistic that counts towards a
 
 ## Batting Stats
 
-| Stat | Points |
-|------|--------|
-| RBI | 1 |
-| Walks | 1 |
-| Doubles | 2 |
-| Singles | 1 |
-| Triples | 3 |
-| Homeruns | 4 |
-| Hit By Pitch | 1 |
-| Strikeouts | -1 |
+| Stat | Abbreviation | Scoring |
+|------|--------------|---------|
+| Single | S | 1 |
+| Double | D | 2 |
+| Triple | T | 3 |
+| Homerun | HR | 4 |
+| Runs Batted In | RBI | 1 |
+| Walk | BB | 1 |
+| Steals | | 2 |
+| Runs | R | 1 |
 
 ## Pitching Stats
 
-| Stat | Points |
-|------|--------|
-| Wins | 4 |
-| Strikeouts | 2 |
-| Batters Faced | 1/3 (0.333...) |
-| Runs Allowed | -1 |
+| Stat | Abbreviation | Scoring |
+|------|--------------|---------|
+| Earned Runs | ER | -1 |
+| Strike Outs | K | 2 |
+| Walks Allowed | Op. BB | -0.3 |
+| Hits Allowed | Op. H | -0.3 |
+| Wins | W | 4 |
 
+## Misc
 
-## Extra Points
-Big Plays | 5 | 
-Chemistry Bonus | x1.5 or x2 |
-
-## Notes
-
-- These scoring rules are currently defined in commented code in `app/players/components/PlayerRow.tsx`
-- Negative points are deducted from a player's total
-- Batters Faced awards fractional points (1/3 point per batter faced)
-
+| Stat | Abbreviation | Scoring |
+|------|--------------|---------|
+| Big Plays | BP | 2 |
