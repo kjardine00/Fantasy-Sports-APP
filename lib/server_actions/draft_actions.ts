@@ -488,10 +488,14 @@ export async function getDraftPicksAction(draftId: string) {
   );
 
   // Combine picks with enriched players
-  const picksWithPlayers = data.map((pick: any) => ({
-    ...pick,
-    player: enrichedMap.get(pick.player_id)!,
-  }));
+  const picksWithPlayers = data.map((pick: any) => {
+    const enrichedPlayer = enrichedMap.get(pick.player_id);
+    return {
+      ...pick,
+      // Use null instead of undefined, and handle missing players gracefully
+      player: enrichedPlayer || null,
+    };
+  });
 
   return { data: picksWithPlayers, error: null };
 }

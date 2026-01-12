@@ -81,16 +81,8 @@ export function useWaitingRoomChannel({
 
   // ONE channel for everything
   useEffect(() => {
-    // Log environment check
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    console.log("[useWaitingRoomChannel] 🔧 Initializing waiting room channel", {
-      leagueId,
-      currentUserId,
-      hasSupabaseUrl: !!supabaseUrl,
-      hasSupabaseKey: !!supabaseKey,
-      timestamp: new Date().toISOString(),
-    });
 
     if (!supabaseUrl || !supabaseKey) {
       console.error("[useWaitingRoomChannel] ❌ Missing Supabase environment variables", {
@@ -102,11 +94,6 @@ export function useWaitingRoomChannel({
     const supabase = createClient();
     const channelName = `waiting-room-${leagueId}`;
     const channel = supabase.channel(channelName);
-
-    console.log("[useWaitingRoomChannel] 📡 Channel created", {
-      channelName,
-      leagueId,
-    });
 
     // ==========================================
     // SET UP ALL LISTENERS ON THE SAME CHANNEL
@@ -150,11 +137,6 @@ export function useWaitingRoomChannel({
           const presenceData = (presence.presences?.[0] || presence) as PresenceState | undefined;
           if (presenceData?.userId) {
             updated.add(presenceData.userId);
-          } else {
-            console.warn("[useWaitingRoomChannel] Join event missing userId", {
-              presence,
-              presenceData,
-            });
           }
         });
         
@@ -171,11 +153,6 @@ export function useWaitingRoomChannel({
           const presenceData = presence.presences?.[0] as PresenceState | undefined;
           if (presenceData?.userId) {
             updated.delete(presenceData.userId);
-          } else {
-            console.warn("[useWaitingRoomChannel] Leave event missing userId", {
-              presence,
-              presenceData,
-            });
           }
         });
         
@@ -213,7 +190,6 @@ export function useWaitingRoomChannel({
       };
 
       if (status === 'SUBSCRIBED') {
-        console.log("[useWaitingRoomChannel] ✅ Subscribed to waiting room channel", logData);
         // Announce yourself as present
         const presenceData = {
           userId: currentUserId,
@@ -223,10 +199,6 @@ export function useWaitingRoomChannel({
         };
         try {
           await channel.track(presenceData);
-          console.log("[useWaitingRoomChannel] ✅ Presence tracked", {
-            presenceData,
-            channelName,
-          });
         } catch (error) {
           console.error("[useWaitingRoomChannel] ❌ Error tracking presence", {
             error,
@@ -238,12 +210,6 @@ export function useWaitingRoomChannel({
         }
       } else if (status === 'CHANNEL_ERROR') {
         console.error("[useWaitingRoomChannel] ⚠️ Channel subscription error", logData);
-      } else if (status === 'TIMED_OUT') {
-        console.warn("[useWaitingRoomChannel] ⏱️ Channel subscription timed out", logData);
-      } else if (status === 'CLOSED') {
-        console.warn("[useWaitingRoomChannel] 🔒 Channel closed", logData);
-      } else {
-        console.log("[useWaitingRoomChannel] 📊 Channel status", logData);
       }
     });
 
@@ -274,18 +240,10 @@ export function useWaitingRoomChannel({
     // CLEANUP
     // ==========================================
     return () => {
-      console.log("[useWaitingRoomChannel] 🧹 Cleaning up waiting room channel", {
-        channelName,
-        leagueId,
-      });
       try {
         channel.untrack();
         supabase.removeChannel(channel);
         sendBroadcastRef.current = null;
-        console.log("[useWaitingRoomChannel] ✅ Waiting room channel cleaned up", {
-          channelName,
-          leagueId,
-        });
       } catch (error) {
         console.error("[useWaitingRoomChannel] ❌ Error during cleanup", {
           error,
@@ -415,11 +373,6 @@ export function useWaitingRoomChannel({
   const sendBroadcast = (event: string, payload: any) => {
     if (sendBroadcastRef.current) {
       sendBroadcastRef.current(event, payload);
-    } else {
-      console.warn("[useWaitingRoomChannel] ⚠️ sendBroadcast called but ref is null", {
-        event,
-        payload,
-      });
     }
   };
 

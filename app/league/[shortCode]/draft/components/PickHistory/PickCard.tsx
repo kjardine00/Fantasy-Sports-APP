@@ -15,16 +15,21 @@ type PickCardProps = {
 
 const PickCard = ({ name, draftedBy, round, pick }: PickCardProps) => {
     const playerIcon = getPlayerIcon(name);
-    if (!playerIcon) {
-        return null;
-    }
+    // Don't return null - show the card even without an icon
+    // Use a fallback avatar or placeholder
 
   return (
     <div>
         <div className="flex items-center gap-3 bg-base-200 p-2 rounded-md">
           <div className="avatar">
             <div className="mask mask-squircle h-12 w-12">
-              <img src={playerIcon} alt={name} />
+              {playerIcon ? (
+                <img src={playerIcon} alt={name} />
+              ) : (
+                <div className="bg-neutral text-neutral-content w-full h-full flex items-center justify-center">
+                  <span>{name?.charAt(0)?.toUpperCase() || '?'}</span>
+                </div>
+              )}
             </div>
           </div>
           <div>

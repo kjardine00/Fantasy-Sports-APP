@@ -1,21 +1,19 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import PickCard from './PickCard'
 import { useDraft } from '../../context/DraftContext'
 import { useLeague } from '../../../LeagueContext'
 import { useDraftChannel } from '../../hooks/useDraftChannel'
 import { getDraftPicksAction } from '@/lib/server_actions/draft_actions'
+import { EnrichedPlayer } from '@/lib/types/player_types'
 
 type PickWithPlayer = {
   id: string;
   user_id: string;
   round: number;
   pick_number: number;
-  player: {
-    id: string;
-    name: string;
-  };
+  player: EnrichedPlayer | null;
 };
 
 const PickHistory = () => {
@@ -23,6 +21,7 @@ const PickHistory = () => {
   const { allMembers } = useLeague();
   const [picks, setPicks] = useState<PickWithPlayer[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const hasLoadedRef = useRef(false);
 
   const fetchPicks = useCallback(async () => {
     if (!draft?.id) {
@@ -32,13 +31,22 @@ const PickHistory = () => {
     }
 
     try {
-      setIsLoading(true);
+      // Only show loading on initial fetch
+      if (!hasLoadedRef.current) {
+        setIsLoading(true);
+      }
+      
       const result = await getDraftPicksAction(draft.id);
       
       if (result.data) {
         // Sort by pick_number descending (newest first) so newest appear at top
-        const sortedPicks = [...result.data].sort((a, b) => b.pick_number - a.pick_number);
-        setPicks(sortedPicks as PickWithPlayer[]);
+        const sortedPicks = [...result.data].sort((a, b) => {
+          const aPick = a.pick_number ?? 0;
+          const bPick = b.pick_number ?? 0;
+          return bPick - aPick;
+        });
+        setPicks(sortedPicks);
+        hasLoadedRef.current = true;
       } else {
         setPicks([]);
       }
@@ -48,6 +56,12 @@ const PickHistory = () => {
     } finally {
       setIsLoading(false);
     }
+  }, [draft?.id]);
+
+  // Reset loading state when draft changes
+  useEffect(() => {
+    hasLoadedRef.current = false;
+    setIsLoading(true);
   }, [draft?.id]);
 
   // Initial fetch
@@ -81,17 +95,14 @@ const PickHistory = () => {
                 const teamName = teamNameMap.get(pick.user_id) || "Unknown Team";
                 const playerName = pick.player?.name;
                 
-                if (!playerName) {
-                  return null;
-                }
-
+                // Don't filter out picks - show them even if player data is missing
                 return (
                   <PickCard
                     key={pick.id}
-                    name={playerName}
+                    name={playerName || "Unknown Player"}
                     draftedBy={teamName}
-                    round={pick.round}
-                    pick={pick.pick_number}
+                    round={pick.round ?? 0}
+                    pick={pick.pick_number ?? 0}
                   />
                 );
               })
