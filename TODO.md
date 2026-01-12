@@ -61,3 +61,4 @@ bugs:
 spacing on the title on pageheader component needs more padding
 there is a bug that sometimes we don't reroute the user to the draft page when a draft is started
 
+TODO: VERY IMPORTANT = Do the postgres database update
