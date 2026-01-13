@@ -38,24 +38,15 @@ FEATURES FOR MVP
     Stat Retrieval 
     Player Trading?
 
-Draft page are you sure if you want to navigate away from this page before letting you leave the current page = TEST THIS I VIBED IT
-
-
-There is a bug when a new league is created an error is not being handled if the user has no draft scheduled 
-    ❌ Failed to fetch draft data by league ID: Draft not found
-
-
 # Nice to haves:
     Setup Realtime for Draft countdown Cards maybe
     draftable players pagination
     players page pagination
     
-
 Draft Notes:
 Sounds should play when a pick is made and when it is your turn 
 
 Draft Help Modal 
-Auto pick triggers a loop of auto picking for everyone and that is bad
 
 bugs: 
 spacing on the title on pageheader component needs more padding
@@ -63,8 +54,12 @@ there is a bug that sometimes we don't reroute the user to the draft page when a
 
 TODO: VERY IMPORTANT = Do the postgres database update
 
-
 double check that a league can't change the leagues number of managers to less than the already setup amount. 
 TEST: the edge case where there is an odd number of members? 
 TEST: when the setting allow duplicate characters to be selected. (Maybe just remove this setting)
 BUG: 
+
+
+
+==================
+
