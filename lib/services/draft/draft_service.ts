@@ -311,7 +311,14 @@ export class DraftService {
   }
 
   private static async advancePick(draft: Draft) {
-    const { data: members } = await findPickOrderByUser(draft.league_id);
+    // Fetch the latest draft state to ensure we have current data
+    const { data: latestDraft, error: draftError } = await findById(draft.id);
+    if (draftError || !latestDraft) {
+      console.error("❌ Failed to fetch latest draft state:", draftError);
+      return;
+    }
+
+    const { data: members } = await findPickOrderByUser(latestDraft.league_id);
     
     if (!members || members.length === 0) {
       console.error("❌ No members found in league");
@@ -319,13 +326,13 @@ export class DraftService {
     }
 
     const teamCount = members.length;
-    const nextPickNumber = (draft.current_pick ?? 0) + 1;
-    const totalPicks = (draft.total_rounds ?? 0) * teamCount;
+    const nextPickNumber = (latestDraft.current_pick ?? 0) + 1;
+    const totalPicks = (latestDraft.total_rounds ?? 0) * teamCount;
 
     // Check if draft is complete
     if (nextPickNumber > totalPicks) {
       console.log("✅ Draft complete, ending draft");
-      await this.endDraft(draft.id);
+      await this.endDraft(latestDraft.id);
       return;
     }
 
@@ -334,9 +341,9 @@ export class DraftService {
     
     // Get next user ID
     const nextUserId = await this.getPickingUserByPickNumber(
-      draft.league_id,
+      latestDraft.league_id,
       nextPickNumber,
-      draft.draft_order_type as "snake" | "auction"
+      latestDraft.draft_order_type as "snake" | "auction"
     );
 
     if (!nextUserId) {
@@ -346,11 +353,11 @@ export class DraftService {
 
     // Calculate new deadline
     const nextDeadline = new Date(
-      Date.now() + (draft.pick_time_limit_seconds ?? 90) * 1000
+      Date.now() + (latestDraft.pick_time_limit_seconds ?? 90) * 1000
     ).toISOString();
 
     // Update draft with next pick info
-    const { error } = await updateDraftQuery(draft.id, {
+    const { error } = await updateDraftQuery(latestDraft.id, {
       current_pick: nextPickNumber,
       current_round: nextRound,
       current_user_id: nextUserId,
@@ -360,7 +367,7 @@ export class DraftService {
     if (error) {
       console.error("❌ Error advancing pick:", error);
     } else {
-      console.log("✅ Draft advanced to pick", nextPickNumber, "round", nextRound);
+      console.log("✅ Draft advanced to pick", nextPickNumber, "round", nextRound, "deadline:", nextDeadline);
     }
   }
 
@@ -431,29 +438,45 @@ export class DraftService {
           return { data: null, error: responseData.error || "Auto-pick failed" };
         }
         
-        // After successful auto-pick, update pick_deadline for the next pick
+        // Note: The edge function should handle advancing the pick and updating the deadline.
+        // If it doesn't, we'll try to update it here, but this is a fallback.
+        // The edge function's advancePick logic should be the source of truth.
         try {
+          // Wait a brief moment to allow the edge function to complete its updates
+          await new Promise(resolve => setTimeout(resolve, 100));
+          
           const { data: draft, error: draftError } = await findById(draftId);
           if (!draftError && draft && draft.is_active && draft.pick_time_limit_seconds) {
-            // Calculate new deadline: current time + pick_time_limit_seconds
-            const nextDeadline = new Date(
-              Date.now() + draft.pick_time_limit_seconds * 1000
-            ).toISOString();
+            // Only update if the deadline hasn't been set or is in the past
+            // This prevents overwriting a deadline that was already set by the edge function
+            const currentDeadline = draft.pick_deadline ? new Date(draft.pick_deadline).getTime() : 0;
+            const now = Date.now();
+            
+            // Only update if deadline is missing or expired (edge function should have set it)
+            if (!draft.pick_deadline || currentDeadline <= now) {
+              const nextDeadline = new Date(
+                now + draft.pick_time_limit_seconds * 1000
+              ).toISOString();
 
-            // Update the draft with the new pick_deadline
-            const { error: updateError } = await updateDraftQuery(draftId, {
-              pick_deadline: nextDeadline,
-            });
+              // Update the draft with the new pick_deadline
+              const { error: updateError } = await updateDraftQuery(draftId, {
+                pick_deadline: nextDeadline,
+              });
 
-            if (updateError) {
-              console.error("⚠️ Failed to update pick_deadline after auto-pick:", updateError);
+              if (updateError) {
+                // Log but don't fail - edge function may have already updated it
+                console.warn("⚠️ Failed to update pick_deadline after auto-pick (may have been updated by edge function):", updateError.message);
+              } else {
+                console.log("✅ Updated pick_deadline after auto-pick:", nextDeadline);
+              }
             } else {
-              console.log("✅ Updated pick_deadline after auto-pick:", nextDeadline);
+              console.log("✅ pick_deadline already set by edge function:", draft.pick_deadline);
             }
           }
         } catch (deadlineError) {
           // Log error but don't fail the request - the auto-pick already succeeded
-          console.error("⚠️ Error updating pick_deadline after auto-pick:", deadlineError);
+          // The edge function should have handled the deadline update
+          console.warn("⚠️ Error updating pick_deadline after auto-pick (edge function should have handled it):", deadlineError);
         }
         
         // If success is true or undefined, treat as success
