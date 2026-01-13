@@ -13,6 +13,32 @@ import { QueueItemWithPlayer } from "../../context/DraftContext";
 // Type for queue items with required ID (needed for SortableList)
 type QueueItemWithRequiredId = QueueItemWithPlayer & { id: string };
 
+// Drag handle component with 6 dots in a 2x3 pattern
+const DragHandle = ({ attributes, listeners }: { attributes: any; listeners: any }) => {
+  return (
+    <div
+      {...attributes}
+      {...listeners}
+      className="cursor-grab active:cursor-grabbing flex flex-col gap-0.5 p-1 opacity-50 hover:opacity-100 transition-opacity"
+      aria-label="Drag to reorder"
+    >
+      {/* 2 columns, 3 rows = 6 dots */}
+      <div className="flex gap-0.5">
+        <div className="w-1 h-1 rounded-full bg-base-content"></div>
+        <div className="w-1 h-1 rounded-full bg-base-content"></div>
+      </div>
+      <div className="flex gap-0.5">
+        <div className="w-1 h-1 rounded-full bg-base-content"></div>
+        <div className="w-1 h-1 rounded-full bg-base-content"></div>
+      </div>
+      <div className="flex gap-0.5">
+        <div className="w-1 h-1 rounded-full bg-base-content"></div>
+        <div className="w-1 h-1 rounded-full bg-base-content"></div>
+      </div>
+    </div>
+  );
+};
+
 const PickQueue = () => {
   const { myQueue, draft, refreshMyQueue, currentUserId } = useDraft();
   const { autoPick, setAutoPick } = usePickQueue();
@@ -131,28 +157,32 @@ const PickQueue = () => {
               key={queueItem.id}
               id={queueItem.id}
               className="m-0 p-0"
-              showDragHandle={true}
-              dragHandleClassName="cursor-grab active:cursor-grabbing"
+              showDragHandle={false}
+              renderDragHandle={({ attributes, listeners }) => (
+                <div className="flex flex-row items-center gap-2 my-2 mx-0">
+                  <div className="flex flex-row items-center gap-2 flex-1">
+                    <div className="text-2xl font-bold">{index + 1}</div>
+                    <img
+                      src={player.character_icon ?? ""}
+                      alt={player.name}
+                      className="w-10 h-10"
+                    />
+                    <div className="text-lg flex-1">{player.name}</div>
+                    <ButtonDefault
+                      onClick={() => {
+                        removeFromQueueAction(queueItem.draft_id, queueItem.player_id);
+                      }}
+                      className="min-w-16 max-w-32"
+                      variant="error"
+                      aria-label="Remove"
+                    >
+                      <IconDefault name="delete" />
+                    </ButtonDefault>
+                  </div>
+                  <DragHandle attributes={attributes} listeners={listeners} />
+                </div>
+              )}
             >
-              <div className="flex flex-row items-center gap-2 my-2 mx-0">
-                <div className="text-2xl font-bold">{index + 1}</div>
-                <img
-                  src={player.character_icon ?? ""}
-                  alt={player.name}
-                  className="w-10 h-10"
-                />
-                <div className="text-lg flex-1">{player.name}</div>
-                <ButtonDefault
-                  onClick={() => {
-                    removeFromQueueAction(queueItem.draft_id, queueItem.player_id);
-                  }}
-                  className="min-w-16 max-w-32"
-                  variant="error"
-                  aria-label="Remove"
-                >
-                  <IconDefault name="delete" />
-                </ButtonDefault>
-              </div>
               {index < items.length - 1 && (
                 <div className="divider m-0 p-0"></div>
               )}

@@ -2,6 +2,36 @@
 -- Generated based on codebase analysis
 -- Date: 2025-01-01
 
+-- ============================================
+-- DROP EXISTING POLICIES (Clean Slate)
+-- ============================================
+-- Drop all existing RLS policies to start fresh
+
+DO $$ 
+DECLARE
+    r RECORD;
+BEGIN
+    -- Drop all policies from all tables
+    FOR r IN (
+        SELECT schemaname, tablename, policyname 
+        FROM pg_policies 
+        WHERE schemaname = 'public'
+    ) LOOP
+        EXECUTE format('DROP POLICY IF EXISTS %I ON %I.%I', 
+            r.policyname, r.schemaname, r.tablename);
+    END LOOP;
+END $$;
+
+-- Drop existing helper functions if they exist
+DROP FUNCTION IF EXISTS is_league_member(uuid, uuid);
+DROP FUNCTION IF EXISTS is_league_owner(uuid, uuid);
+DROP FUNCTION IF EXISTS is_commissioner(uuid, uuid);
+DROP FUNCTION IF EXISTS get_user_id();
+
+-- ============================================
+-- CREATE HELPER FUNCTIONS
+-- ============================================
+
 -- Helper function to check if user is a league member
 CREATE OR REPLACE FUNCTION is_league_member(p_league_id uuid, p_user_id uuid)
 RETURNS boolean AS $$
@@ -51,6 +81,22 @@ CREATE POLICY "Users can read own profile"
   ON profiles FOR SELECT
   USING (auth_id = auth.uid());
 
+-- League members can read profiles of other members in their leagues
+-- This allows displaying manager names in the members table
+CREATE POLICY "League members can read profiles of other league members"
+  ON profiles FOR SELECT
+  USING (
+    -- Check if the profile's auth_id belongs to a user in a league where current user is also a member
+    EXISTS (
+      SELECT 1 FROM leagues_members lm1
+      INNER JOIN leagues_members lm2 ON lm1.league_id = lm2.league_id
+      WHERE lm1.user_id = auth_id
+        AND lm2.user_id = get_user_id()
+        AND lm1.status != 'Deleted'
+        AND lm2.status != 'Deleted'
+    )
+  );
+
 -- Users can insert their own profile
 CREATE POLICY "Users can insert own profile"
   ON profiles FOR INSERT
@@ -97,12 +143,17 @@ CREATE POLICY "Owners can delete their leagues"
 -- ============================================
 ALTER TABLE leagues_members ENABLE ROW LEVEL SECURITY;
 
--- Members can read members of leagues they're in
+-- Members can read all members of leagues they're in
+-- This allows members to see other members' data in the same league
 CREATE POLICY "Members can read league members"
   ON leagues_members FOR SELECT
   USING (
+    -- User is a member of this league (can see all members in the league)
     is_league_member(league_id, get_user_id())
+    -- OR user is the owner of this league
     OR is_league_owner(league_id, get_user_id())
+    -- OR user is viewing their own membership record
+    OR user_id = get_user_id()
   );
 
 -- Users can insert themselves as members (for joining)
