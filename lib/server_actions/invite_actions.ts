@@ -116,7 +116,6 @@ export async function acceptInviteAction(token: string, userId: string) {
     league_id: invite.data.league_id,
     user_id: userId,
     role: "member",
-    league_number: 1,
     abbreviation: null,
     team_name: null,
     status: "Joined",

@@ -16,7 +16,8 @@ const ScoringSettings = ({
 }: ScoringSettingsProps) => {
   return (
     <PageSection title="Scoring Settings" showBorderTop>
-      <div className="overflow-x-auto">
+      {/* Scoring settings commented out */}
+      {/* <div className="overflow-x-auto">
         <table className="table table-zebra">
           <tbody>
             <SettingsTableRow
@@ -81,7 +82,7 @@ const ScoringSettings = ({
             />
           </tbody>
         </table>
-      </div>
+      </div> */}
     </PageSection>
   );
 };

@@ -1,7 +1,7 @@
 import { Result, success, failure } from "@/lib/types";
 import { MemberRow } from "@/lib/types/members_types";
 import { League, LeagueMember, LeagueMemberInsert, LeagueSettings } from "@/lib/types";
-import { findAll, findByUserId, findByTeamId, create, countMembers, updateStatusToDeleted } from "@/lib/database/queries/leagues_members_queries";
+import { findAll, findByUserId, findByUserIdIncludingDeleted, create, countMembers, updateStatusToDeleted, updateMemberToJoined } from "@/lib/database/queries/leagues_members_queries";
 import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 
 export class MembersService {
@@ -58,11 +58,11 @@ export class MembersService {
       }
     });
     
-    const membersTable: MemberRow[] = allMembers.map((member) => {
+    const membersTable: MemberRow[] = allMembers.map((member, index) => {
       const managerName = profileMap.get(member.user_id) || "Unknown User";
       
       return {
-        league_number: member.league_number || 0,
+        league_number: index + 1, // Use array index for display purposes only
         abbreviation: member.abbreviation || "TBD",
         team_icon: member.team_icon || "",
         team_name: member.team_name || `${managerName}'s Team`,
@@ -76,26 +76,37 @@ export class MembersService {
     return success(membersTable);
   }
 
-  static async getMemberInfobyTeamId(leagueId: string, teamId: string) : Promise<Result<LeagueMember>> {
-    const result = await findByTeamId(leagueId, teamId);
-    if (result.error || !result.data) {
-      return failure(result.error || "Failed to get member info by team id");
-    }
-    return success(result.data);
-  }
 
   static async createMember(member: LeagueMemberInsert): Promise<Result<LeagueMember>> {
-    const leagueMembers = await this.getAllLeagueMembers(member.league_id);
-    if (leagueMembers.error || !leagueMembers.data) {
-      return failure(leagueMembers.error || "Failed to get league members");
-    }
-    const maxLeagueNumber = Math.max(...leagueMembers.data.map(member => member.league_number ?? 0));
+    // First, check if user was previously a member (including deleted)
+    const existingMember = await findByUserIdIncludingDeleted(member.user_id, member.league_id);
     
+    // If a deleted member exists, try to update them instead of inserting
+    if (existingMember.data) {
+      const updateResult = await updateMemberToJoined(
+        member.user_id,
+        member.league_id,
+        {
+          role: member.role,
+          abbreviation: member.abbreviation,
+          team_name: member.team_name,
+        }
+      );
+      
+      // If update succeeded, return the updated member
+      if (updateResult.data) {
+        return success(updateResult.data);
+      }
+      
+      // If update failed (e.g., member was hard-deleted or RLS blocked it), fall through to create new member
+      // This handles edge cases gracefully
+    }
+    
+    // Create a new member (either no existing member, or update failed)
     const newMember : LeagueMemberInsert = {
       league_id: member.league_id,
       user_id: member.user_id,
       role: member.role,
-      league_number: maxLeagueNumber + 1,
       abbreviation: member.abbreviation,
       team_name: member.team_name,
       status: member.status,

@@ -306,8 +306,12 @@ export function useWaitingRoomChannel({
           const statusDiff = statusOrder[a.status] - statusOrder[b.status];
           if (statusDiff !== 0) return statusDiff;
 
-          // If same status, sort by league number
-          return (a.league_number || 0) - (b.league_number || 0);
+          // If same status, sort by draft_pick_order (if available) or user_id
+          const orderA = a.draft_pick_order ?? 999;
+          const orderB = b.draft_pick_order ?? 999;
+          if (orderA !== orderB) return orderA - orderB;
+          // Fallback to user_id for consistent sorting
+          return (a.user_id || "").localeCompare(b.user_id || "");
         });
 
         setMembers(sorted);

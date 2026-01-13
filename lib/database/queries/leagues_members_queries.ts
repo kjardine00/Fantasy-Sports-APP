@@ -28,6 +28,26 @@ import { createClient } from "@/lib/database/server";
    return success(first ?? null);
   }
 
+  /**
+   * Finds a leagueMember by user_id and league_id, including deleted members.
+   * Used for checking if a user can rejoin a league.
+   */
+  export async function findByUserIdIncludingDeleted(userId: string, leagueId: string) : Promise<Result<LeagueMember | null>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from(TABLES.LEAGUES_MEMBERS)
+      .select("*")
+      .eq("user_id", userId)
+      .eq("league_id", leagueId)
+      .limit(1);
+      
+    if (error) {
+      return failure(error.message);
+    }
+    const first = Array.isArray(data) ? (data[0] as LeagueMember | undefined) : (data as unknown as LeagueMember | undefined);
+    return success(first ?? null);
+  }
+
   export async function findByTeamId(leagueId: string, teamId: string) : Promise<Result<LeagueMember>> {
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -94,6 +114,40 @@ import { createClient } from "@/lib/database/server";
       return failure(error.message);
     }
     return success(undefined);
+  }
+
+  /**
+   * Updates a member's status to "Joined" and other fields.
+   * Used when a user rejoins a league after being deleted.
+   */
+  export async function updateMemberToJoined(
+    userId: string, 
+    leagueId: string, 
+    updates: Partial<LeagueMember>
+  ): Promise<Result<LeagueMember>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from(TABLES.LEAGUES_MEMBERS)
+      .update({
+        status: "Joined",
+        ...updates,
+      })
+      .eq("user_id", userId)
+      .eq("league_id", leagueId)
+      .select();
+
+    if (error) {
+      return failure(error.message);
+    }
+
+    // Handle case where no rows were updated
+    if (!data || (Array.isArray(data) && data.length === 0)) {
+      return failure("Member not found or could not be updated");
+    }
+
+    // Return the first (and should be only) updated row
+    const updatedMember = Array.isArray(data) ? data[0] : data;
+    return success(updatedMember);
   }
 
 // ============== COUNT ==============

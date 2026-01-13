@@ -3,9 +3,10 @@
 import { MemberRow } from "../types/members_types";
 import { League, LeagueMember, LeagueSettings } from "../types";
 import { MembersService } from "../services/league/members_service";
-import { findByTeamId } from "@/lib/database/queries/leagues_members_queries";
+import { findByUserId } from "@/lib/database/queries/leagues_members_queries";
 import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
+import { requireAuth } from "../contexts/UserContext";
 
 /**
  * Get members table data using already-fetched members (optimized version)
@@ -26,26 +27,22 @@ export async function getMembersTableDataFromMembers(
     let result = membersTable.data;
     
     if (settings?.numberOfTeams && result.length < settings.numberOfTeams) {
-        // Get all existing league numbers
-        const existingNumbers = new Set(result.map(m => m.league_number));
-        
-        // Create placeholder rows for missing numbers
-        const placeholderRows: MemberRow[] = [];
-        for (let i = 1; i <= settings.numberOfTeams; i++) {
-            if (!existingNumbers.has(i)) {
-                placeholderRows.push({
-                    league_number: i,
-                    abbreviation: "",
-                    team_icon: "",
-                    team_name: "",
-                    manager_name: "",
-                    status: "empty",
-                });
-            }
-        }
-        
-        // Combine and sort by league_number
-        result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
+      // Create placeholder rows for missing slots
+      const placeholderRows: MemberRow[] = [];
+      const currentCount = result.length;
+      for (let i = currentCount + 1; i <= settings.numberOfTeams; i++) {
+        placeholderRows.push({
+          league_number: i, // Use sequential number for display
+          abbreviation: "",
+          team_icon: "",
+          team_name: "",
+          manager_name: "",
+          status: "empty",
+        });
+      }
+      
+      // Combine members and placeholders, sort by display number
+      result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
     }
     
     return result;
@@ -72,26 +69,22 @@ export async function getMembersTableData(leagueId: string, league: League, user
     let result = membersTable.data;
     
     if (settings?.numberOfTeams && result.length < settings.numberOfTeams) {
-        // Get all existing league numbers
-        const existingNumbers = new Set(result.map(m => m.league_number));
-        
-        // Create placeholder rows for missing numbers
-        const placeholderRows: MemberRow[] = [];
-        for (let i = 1; i <= settings.numberOfTeams; i++) {
-            if (!existingNumbers.has(i)) {
-                placeholderRows.push({
-                    league_number: i,
-                    abbreviation: "",
-                    team_icon: "",
-                    team_name: "",
-                    manager_name: "",
-                    status: "empty",
-                });
-            }
-        }
-        
-        // Combine and sort by league_number
-        result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
+      // Create placeholder rows for missing slots
+      const placeholderRows: MemberRow[] = [];
+      const currentCount = result.length;
+      for (let i = currentCount + 1; i <= settings.numberOfTeams; i++) {
+        placeholderRows.push({
+          league_number: i, // Use sequential number for display
+          abbreviation: "",
+          team_icon: "",
+          team_name: "",
+          manager_name: "",
+          status: "empty",
+        });
+      }
+      
+      // Combine members and placeholders, sort by display number
+      result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
     }
     
     return result;
@@ -117,17 +110,24 @@ export async function updateTeamAction(
       const teamName = formData.get("teamName") as string;
       const teamLogo = formData.get("teamLogo") as string;
   
-      if (!leagueId || !teamId || !teamName) {
+      if (!leagueId || !teamName) {
         return { success: false, error: "Missing required fields" };
       }
-  
-      // Find the member
-      const memberResult = await findByTeamId(leagueId, teamId);
+
+      // Get authenticated user
+      const { user } = await requireAuth();
+      if (!user) {
+        return { success: false, error: "Authentication required" };
+      }
+
+      // Find member by user_id and league_id (league_number is no longer used)
+      const memberResult = await findByUserId(user.id, leagueId);
+
       if (memberResult.error || !memberResult.data) {
         return { success: false, error: memberResult.error || "Team not found" };
       }
   
-      // Update the member
+      // Update the member using user_id and league_id (more reliable than league_number)
       const supabase = await createClient();
       const { error } = await supabase
         .from(TABLES.LEAGUES_MEMBERS)
@@ -136,7 +136,7 @@ export async function updateTeamAction(
           team_icon: teamLogo || null,
         })
         .eq("league_id", leagueId)
-        .eq("league_number", parseInt(teamId));
+        .eq("user_id", user.id);
   
       if (error) {
         return { success: false, error: error.message };

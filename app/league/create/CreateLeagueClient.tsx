@@ -136,7 +136,7 @@ const CreateLeagueClient = () => {
         </select>
       </div>
 
-      <div className="form-control">
+      {/* <div className="form-control">
         <label className="label py-1" htmlFor="useChemistry">
           <span className="label-text font-medium">
             Enable Chemistry Bonus
@@ -156,7 +156,7 @@ const CreateLeagueClient = () => {
           <option value="Yes">Yes</option>
           <option value="No">No</option>
         </select>
-      </div>
+      </div> */}
 
       <div className="form-control">
         <label className="label py-1" htmlFor="numOfDuplicatePlayers">

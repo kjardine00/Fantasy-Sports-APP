@@ -145,6 +145,7 @@ ALTER TABLE leagues_members ENABLE ROW LEVEL SECURITY;
 
 -- Members can read all members of leagues they're in
 -- This allows members to see other members' data in the same league
+-- Also allows reading member counts for public leagues (for join page)
 CREATE POLICY "Members can read league members"
   ON leagues_members FOR SELECT
   USING (
@@ -154,6 +155,12 @@ CREATE POLICY "Members can read league members"
     OR is_league_owner(league_id, get_user_id())
     -- OR user is viewing their own membership record
     OR user_id = get_user_id()
+    -- OR league is public (allows counting members for public league listings)
+    OR EXISTS (
+      SELECT 1 FROM leagues
+      WHERE id = league_id
+        AND is_public = true
+    )
   );
 
 -- Users can insert themselves as members (for joining)
@@ -392,13 +399,22 @@ CREATE POLICY "Users can delete from their own queues"
 ALTER TABLE invites ENABLE ROW LEVEL SECURITY;
 
 -- Members can read invites for their leagues
--- Anyone can read invites by token (for joining)
-CREATE POLICY "Users can read invites for their leagues or by token"
+-- Anyone can read pending invites (for validation and joining)
+-- This allows token-based invite validation and public league joining
+CREATE POLICY "Users can read invites for their leagues or pending invites"
   ON invites FOR SELECT
   USING (
     is_league_member(league_id, get_user_id())
     OR is_league_owner(league_id, get_user_id())
-    -- Token-based access handled by app logic
+    -- Allow reading any pending invite (for token validation and joining)
+    -- The app logic will validate if the user can actually join
+    OR status = 'pending'
+    -- Also allow reading invites for public leagues (for join page)
+    OR EXISTS (
+      SELECT 1 FROM leagues
+      WHERE id = league_id
+        AND is_public = true
+    )
   );
 
 -- Owners/commissioners can create invites

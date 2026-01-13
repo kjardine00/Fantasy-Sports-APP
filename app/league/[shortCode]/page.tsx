@@ -112,7 +112,7 @@ const LeaguePage = () => {
         teamName={leagueMember.team_name || ""}
         teamLogo={leagueMember.team_icon || ""}
         leagueId={league.id}
-        teamId={leagueMember.league_number?.toString() || ""}
+        teamId={""}
         isDismissible={isDismissible}
       />
     </>

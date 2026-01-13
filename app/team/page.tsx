@@ -23,16 +23,16 @@ const TeamPage = async ({
 }) => {
   const params = await searchParams;
   const leagueId = typeof params.leagueId === 'string' ? params.leagueId : undefined;
-  const leagueNumber = typeof params.teamId === 'string' ? params.teamId : undefined;
+  const userId = typeof params.userId === 'string' ? params.userId : undefined;
 
-  if (!leagueId || !leagueNumber) {
+  if (!leagueId || !userId) {
     console.error(
-      "League ID: " + leagueId + " or league number: " + leagueNumber + " is missing"
+      "League ID: " + leagueId + " or user ID: " + userId + " is missing"
     );
     return <div>Error loading team data</div>;
   }
 
-  const member = await MembersService.getMemberInfobyTeamId(leagueId, leagueNumber);
+  const member = await MembersService.getLeagueMember(leagueId, userId);
   const [league, profile, draft, week] = await Promise.all([
     LeagueService.getLeague(leagueId),
     ProfileService.getProfile(member.data?.user_id ?? ""),
@@ -63,7 +63,7 @@ const TeamPage = async ({
             teamName={member.data?.team_name ?? ""}
             teamLogo={member.data?.team_icon ?? ""}
             leagueId={leagueId}
-            teamId={leagueNumber}
+            teamId={""}
           />
         }
       />

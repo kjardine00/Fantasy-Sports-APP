@@ -40,8 +40,8 @@ const SettingsPage = () => {
       totalStartingPlayers: 6,
       allowDuplicatePicks: false,
       numberOfDuplicates: 0,
-      useChemistry: true,
-      chemistryMultiplier: 1.5,
+      // useChemistry: true,
+      // chemistryMultiplier: 1.5,
       useBigPlays: false,
       bigPlaysMultiplier: 2,
     },
@@ -86,11 +86,11 @@ const SettingsPage = () => {
         isEditing={isEditing}
         onInputChange={handleInputChange}
       />
-      <ScoringSettings
+      {/* <ScoringSettings
         settings={settings}
         isEditing={isEditing}
         onInputChange={handleInputChange}
-      />
+      /> */}
     </PageContainer>
   );
 };

@@ -42,7 +42,8 @@ export async function createLeagueAction(formData: FormData): Promise<LeagueActi
   const data = {
     name: formData.get("name") as string,
     numberOfTeams: parseInt(formData.get("numberOfTeams") as string),
-    useChemistry: formData.get("useChemistry") as string === "Yes",
+    // useChemistry: formData.get("useChemistry") as string === "Yes", // Commented out - using default
+    useChemistry: (formData.get("useChemistry") as string) === "Yes" || false, // Default to false if not provided
     numOfDuplicatePlayers: parseInt(formData.get("numOfDuplicatePlayers") as string),
     isPublic: formData.get("isPublic") as string === "Yes",
   };
@@ -158,7 +159,6 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
     league_id: leagueId,
     user_id: user.id,
     role: "member",
-    league_number: 1,
     abbreviation: null,
     team_name: null,
     status: "Joined",

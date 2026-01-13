@@ -21,7 +21,7 @@ const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) =>
   const totalTeams = settings?.numberOfTeams ?? 0;
   const currentMembers = league.currentMembers ?? 0;
   const rosterSize = settings?.rosterSize ?? 0;
-  const chemistryMultiplier = settings?.chemistryMultiplier ?? 0;
+  // const chemistryMultiplier = settings?.chemistryMultiplier ?? 0;
   const draftDate = (league as any).draftDate;
 
   // If no invite token, show disabled button
@@ -46,9 +46,9 @@ const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) =>
                 {new Date(draftDate).toLocaleDateString()}
               </span>
             )}
-            <span>
+            {/* <span>
               <span className="font-semibold">Chemistry Multiplier:</span> {chemistryMultiplier}x
-            </span>
+            </span> */}
             <span>
               <span className="font-semibold">Roster Size:</span> {rosterSize}
             </span>
@@ -92,9 +92,9 @@ const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) =>
               {new Date(draftDate).toLocaleDateString()}
             </span>
           )}
-          <span>
+          {/* <span>
             <span className="font-semibold">Chemistry Multiplier:</span> {chemistryMultiplier}x
-          </span>
+          </span> */}
           <span>
             <span className="font-semibold">Roster Size:</span> {rosterSize}
           </span>
