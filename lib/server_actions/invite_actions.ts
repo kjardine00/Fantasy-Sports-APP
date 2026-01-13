@@ -127,25 +127,33 @@ export async function acceptInviteAction(token: string, userId: string) {
     );
   }
 
-  // 6. Increment the invite usage
+  // 6. Increment the invite usage (non-blocking - log error but don't fail the join)
+  // The member has already been created, so we don't want to fail the entire operation
+  // if incrementing usage fails (e.g., due to RLS policy issues)
   const inviteUseCount = await InviteService.incrementUsage(invite.data.id!);
   if (inviteUseCount.error || !inviteUseCount.data) {
-    throw new Error(
-      inviteUseCount.error || "An error occurred incrementing the invite usage"
+    // Log the error but don't throw - the member has already joined successfully
+    console.error(
+      "Failed to increment invite usage (non-critical):",
+      inviteUseCount.error || "Unknown error"
     );
-  }
-  // 7. Deactivate the invite if it has reached the maximum number of uses
-  if (
-    inviteUseCount.data.max_uses &&
-    (inviteUseCount.data.current_uses ?? 0) >= inviteUseCount.data.max_uses
-  ) {
-    const deactivateResult = await InviteService.deactivateByLeagueId(
-      invite.data.league_id
-    );
-    if (deactivateResult.error || !deactivateResult.data) {
-      throw new Error(
-        deactivateResult.error || "An error occurred deactivating the invite"
+    // Continue with the operation - the member has joined successfully
+  } else {
+    // 7. Deactivate the invite if it has reached the maximum number of uses
+    if (
+      inviteUseCount.data.max_uses &&
+      (inviteUseCount.data.current_uses ?? 0) >= inviteUseCount.data.max_uses
+    ) {
+      const deactivateResult = await InviteService.deactivateByLeagueId(
+        invite.data.league_id
       );
+      if (deactivateResult.error || !deactivateResult.data) {
+        // Log but don't throw - non-critical
+        console.error(
+          "Failed to deactivate invite (non-critical):",
+          deactivateResult.error || "Unknown error"
+        );
+      }
     }
   }
   return { success: true, shortCode: leagueResult.data.short_code || "" };

@@ -19,6 +19,6 @@ export interface CreateLeagueData {
   name: string;
   numberOfTeams: number;
   useChemistry: boolean;
-  numOfDuplicatePlayers: number;
+  numOfDuplicatePlayers: string | number; // Can be "None" or a number string from form
   isPublic: boolean;
 }

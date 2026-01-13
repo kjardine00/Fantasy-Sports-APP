@@ -166,7 +166,7 @@ const CreateLeagueClient = () => {
         </label>
         <select
           id="numOfDuplicatePlayers"
-          defaultValue="10"
+          defaultValue="None"
           className="select select-bordered w-full"
           name="numOfDuplicatePlayers"
         >

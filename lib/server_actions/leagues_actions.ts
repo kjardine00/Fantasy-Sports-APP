@@ -39,12 +39,15 @@ export async function createLeagueAction(formData: FormData): Promise<LeagueActi
 
   // 2. Validate Form Data
   // TODO: Make sure this is actually validating the form data
+  const numOfDuplicatePlayersValue = formData.get("numOfDuplicatePlayers") as string;
+  // numOfDuplicatePlayers can be "None", "1", "2", "3" from the form
+  // Pass as string to let the service handle parsing
   const data = {
     name: formData.get("name") as string,
     numberOfTeams: parseInt(formData.get("numberOfTeams") as string),
     // useChemistry: formData.get("useChemistry") as string === "Yes", // Commented out - using default
     useChemistry: (formData.get("useChemistry") as string) === "Yes" || false, // Default to false if not provided
-    numOfDuplicatePlayers: parseInt(formData.get("numOfDuplicatePlayers") as string),
+    numOfDuplicatePlayers: numOfDuplicatePlayersValue || "None", // Pass as string to handle "None" case
     isPublic: formData.get("isPublic") as string === "Yes",
   };
 

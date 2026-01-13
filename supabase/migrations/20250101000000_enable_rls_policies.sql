@@ -427,15 +427,30 @@ CREATE POLICY "Owners can create invites"
   );
 
 -- Owners/commissioners can update invites
+-- Also allow updating current_uses for pending invites (for public league joining)
 CREATE POLICY "Owners can update invites"
   ON invites FOR UPDATE
   USING (
     is_league_owner(league_id, get_user_id())
     OR is_commissioner(league_id, get_user_id())
+    -- Allow updating current_uses for pending invites (for public league joining)
+    -- This allows users to increment usage when joining public leagues
+    OR (status = 'pending' AND EXISTS (
+      SELECT 1 FROM leagues
+      WHERE id = league_id
+        AND is_public = true
+    ))
   )
   WITH CHECK (
     is_league_owner(league_id, get_user_id())
     OR is_commissioner(league_id, get_user_id())
+    -- Allow updating current_uses for pending invites (for public league joining)
+    -- Status must remain 'pending' after update (we're only updating current_uses)
+    OR (status = 'pending' AND EXISTS (
+      SELECT 1 FROM leagues
+      WHERE id = league_id
+        AND is_public = true
+    ))
   );
 
 -- Owners/commissioners can delete invites

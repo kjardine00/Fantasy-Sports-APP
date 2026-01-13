@@ -92,6 +92,7 @@ export async function update(invite: Invite): Promise<Result<Invite>> {
     .eq("id", invite.id)
     .select()
     .single();
+
   if (error) {
     return failure(error.message);
   }
@@ -108,13 +109,20 @@ export async function deactivateByLeagueId(
     .eq("league_id", leagueId)
     .eq("invite_type", "general")
     .eq("status", "pending")
-    .select()
-    .single();
+    .select();
 
   if (error) {
     return failure(error.message);
   }
-  return success(data);
+
+  // Handle case where no rows were updated (no generic invite found)
+  if (!data || (Array.isArray(data) && data.length === 0)) {
+    return failure("No generic invite found to deactivate");
+  }
+
+  // Return the first updated invite (there should typically be only one generic invite per league)
+  const deactivatedInvite = Array.isArray(data) ? data[0] : data;
+  return success(deactivatedInvite);
 }
 
 // ============== DELETE ==============
