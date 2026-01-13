@@ -45,13 +45,10 @@ export function useDraftStart({
         return;
       }
 
-      // Call success callback immediately (routes commissioner)
-      if (onSuccess) {
-        onSuccess();
-      }
       setIsStarting(false);
 
-      // Send broadcast to notify other users (non-blocking)
+      // Send broadcast to notify all users (including commissioner)
+      // The broadcast listener in useWaitingRoomChannel will redirect everyone
       try {
         sendBroadcast("draft-started", {
           draftId,
@@ -60,6 +57,11 @@ export function useDraftStart({
       } catch (err) {
         // Silently fail - broadcast is non-critical
         console.error("Failed to send broadcast:", err);
+      }
+
+      // Call success callback to close modal (redirect will happen via broadcast listener)
+      if (onSuccess) {
+        onSuccess();
       }
 
     } catch (err) {

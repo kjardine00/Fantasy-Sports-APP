@@ -28,9 +28,8 @@ export default function StartDraftButton({
     leagueShortCode,
     sendBroadcast,
     onSuccess: () => {
-      // Close modal and route commissioner to draft page
+      // Close modal - redirect will happen via broadcast listener in useWaitingRoomChannel
       setIsModalOpen(false);
-      router.push(`/league/${leagueShortCode}/draft`);
     },
   });
 

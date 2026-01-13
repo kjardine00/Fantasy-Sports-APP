@@ -67,3 +67,4 @@ TODO: VERY IMPORTANT = Do the postgres database update
 double check that a league can't change the leagues number of managers to less than the already setup amount. 
 TEST: the edge case where there is an odd number of members? 
 TEST: when the setting allow duplicate characters to be selected. (Maybe just remove this setting)
+BUG: 
