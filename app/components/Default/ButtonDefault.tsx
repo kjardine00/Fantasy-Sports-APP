@@ -8,6 +8,8 @@ export type ButtonVariant =
   | 'warning' 
   | 'error' 
   | 'outline' 
+  | 'outline-primary'
+  | 'outline-secondary'
   | 'ghost';
 
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -42,6 +44,10 @@ const ButtonDefault = ({
   
   // Variant classes
   const variantClasses = variant === 'outline' 
+    ? 'btn-outline btn-secondary'
+    : variant === 'outline-primary'
+    ? 'btn-outline btn-primary'
+    : variant === 'outline-secondary'
     ? 'btn-outline btn-secondary'
     : variant === 'accent'
     ? 'btn-accent'
