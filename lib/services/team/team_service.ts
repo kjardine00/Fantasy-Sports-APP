@@ -26,23 +26,22 @@ export class TeamService {
 /**
  * Get roster for a specific week
  * Falls back to base roster (all benched) if no snapshot exists
+ * OPTIMIZED: Fetches base roster and snapshot in parallel
  */
 static async getRosterForWeek(
   leagueId: string,
   userId: string,
   weekNumber: number
 ): Promise<Result<Roster[]>> {
-  const baseRosterResult = await findTeamByLeagueIdAndUserId(leagueId, userId);
+  // Fetch base roster and snapshot in parallel (OPTIMIZED)
+  const [baseRosterResult, snapshotsResult] = await Promise.all([
+    findTeamByLeagueIdAndUserId(leagueId, userId),
+    findRosterSnapshotByWeek(leagueId, userId, weekNumber),
+  ]);
+
   if (baseRosterResult.error || !baseRosterResult.data) {
     return failure(baseRosterResult.error || "Failed to fetch base roster");
   }
-
-  // Fetch snapshot for this week
-  const snapshotsResult = await findRosterSnapshotByWeek(
-    leagueId,
-    userId,
-    weekNumber
-  );
 
   if (snapshotsResult.error) {
     return failure(snapshotsResult.error);

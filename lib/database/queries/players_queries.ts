@@ -26,3 +26,20 @@ export async function find(playerId: string): Promise<Result<Player>> {
   }
   return success(data);
 }
+
+export async function findByIds(playerIds: string[]): Promise<Result<Player[]>> {
+  if (playerIds.length === 0) {
+    return success([]);
+  }
+  
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from(TABLES.PLAYERS)
+    .select("*")
+    .in("id", playerIds);
+  
+  if (error) {
+    return failure(error.message);
+  }
+  return success(data || []);
+}

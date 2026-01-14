@@ -3,8 +3,8 @@ import { EnrichedPlayer, EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { getJerseyIcon, getPlayerIcon } from "@/lib/constants/assets";
 import { Player, Roster, RealTeam } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
-import { find, findAll } from "../../database/queries/players_queries";
-import { findAll as findAllRealTeams } from "../../database/queries/real_teams_queries";
+import { find, findAll, findByIds } from "../../database/queries/players_queries";
+import { findAll as findAllRealTeams, findByIds as findRealTeamsByIds } from "../../database/queries/real_teams_queries";
 
 export class PlayerService {
   static async getPlayerData(playerId: string): Promise<Result<Player>> {
@@ -58,23 +58,37 @@ export class PlayerService {
 
   /**
    * Get enriched player data for multiple players (batch operation)
+   * OPTIMIZED: Only fetches the specific players and teams needed
    */
   static async getEnrichedPlayers(
     playerIds: string[]
   ): Promise<Result<EnrichedPlayer[]>> {
-    // Fetch all players
-    const allPlayersResult = await this.getAllPlayers();
-    if (allPlayersResult.error || !allPlayersResult.data) {
-      return failure(allPlayersResult.error || "Failed to fetch players");
+    if (playerIds.length === 0) {
+      return success([]);
     }
 
-    // Filter to requested IDs
-    const players = allPlayersResult.data.filter(
-      (p) => p.id && playerIds.includes(p.id)
-    );
+    // Fetch only the specific players we need (OPTIMIZED)
+    const playersResult = await findByIds(playerIds);
+    if (playersResult.error || !playersResult.data) {
+      return failure(playersResult.error || "Failed to fetch players");
+    }
+    const players = playersResult.data;
 
-    // Fetch all teams once
-    const teamsResult = await this.getAllRealTeams();
+    // Get unique team IDs from the players we fetched (OPTIMIZED)
+    const teamIds = [...new Set(
+      players
+        .map(p => p.team_id)
+        .filter((id): id is string => id !== null && id !== undefined)
+    )];
+
+    // Fetch only the teams we need (OPTIMIZED)
+    const teamsResult = teamIds.length > 0 
+      ? await findRealTeamsByIds(teamIds)
+      : { data: [], error: null };
+    
+    if (teamsResult.error) {
+      return failure(teamsResult.error || "Failed to fetch teams");
+    }
     const teams = teamsResult.data || [];
 
     // Enrich all players

@@ -51,6 +51,8 @@ Draft Help Modal
 bugs: 
 spacing on the title on pageheader component needs more padding
 there is a bug that sometimes we don't reroute the user to the draft page when a draft is started
+team page the setLineUp component takes a few seconds to load and is bad UX, check that we actually need all the operations we are doing
+
 
 TODO: VERY IMPORTANT = Do the postgres database update
 
