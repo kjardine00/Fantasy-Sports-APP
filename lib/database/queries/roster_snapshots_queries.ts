@@ -48,6 +48,60 @@ export async function findByTeamAndWeek(
 }
 
 /**
+ * Find roster snapshots for a specific week with player data (lightweight join)
+ * Only fetches the fields needed for roster display
+ */
+export async function findByTeamAndWeekWithPlayers(
+  leagueId: string,
+  userId: string,
+  weekNumber: number
+): Promise<Result<Array<{
+  player_id: string | null;
+  slot_role: string | null;
+  slot_number: number | null;
+  player_points: number | null;
+  player_name: string | null;
+  player_team: string | null;
+  player_team_id: string | null;
+}>>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from(TABLES.ROSTER_SNAPSHOTS)
+    .select(`
+      player_id,
+      slot_role,
+      slot_number,
+      player_points,
+      players:player_id (
+        name,
+        team,
+        team_id
+      )
+    `)
+    .eq('league_id', leagueId)
+    .eq('user_id', userId)
+    .eq('week_number', weekNumber)
+    .order('slot_number', { ascending: true, nullsFirst: true });
+
+  if (error) {
+    return failure(error.message);
+  }
+
+  // Transform the nested structure to flat structure
+  const transformed = (data ?? []).map((item: any) => ({
+    player_id: item.player_id,
+    slot_role: item.slot_role,
+    slot_number: item.slot_number,
+    player_points: item.player_points,
+    player_name: item.players?.name || null,
+    player_team: item.players?.team || null,
+    player_team_id: item.players?.team_id || null,
+  }));
+
+  return success(transformed);
+}
+
+/**
  * Upsert a single roster snapshot
  * Uses the unique constraint on (league_id, user_id, week_number, player_id)
  * If a snapshot exists, it will be updated; otherwise, a new one will be inserted

@@ -1,43 +1,50 @@
-import { PageSection } from "@/app/components/Layout";
 import React from "react";
+import Link from "next/link";
 import DefaultIcon from "@/app/components/Default/IconDefault";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
-
-interface Player {
-  name: string;
-  points: string;
-  slot: string;
-}
-
-interface RosterData {
-  icon: string;
-  teamName: string;
-  record: string;
-  players: Player[];
-}
+import { LeagueMember } from "@/lib/database/type-aliases";
+import { RosterDisplayPlayer } from "@/lib/types/roster_display_types";
+import Image from "next/image";
+import RosterTable from "@/app/league/[shortCode]/rosters/RosterTable";
 
 interface RosterCardProps {
-  roster: RosterData;
+  member: LeagueMember;
+  roster: RosterDisplayPlayer[];
+  currentUserId: string;
 }
 
-const RosterCard: React.FC<RosterCardProps> = ({ roster }) => {
+const RosterCard: React.FC<RosterCardProps> = ({
+  member,
+  roster,
+  currentUserId,
+}) => {
+  const teamName = member.team_name || "Team Name";
+  const teamIcon = member.team_icon;
+  const isOwnTeam = member.user_id === currentUserId;
+
   return (
     <div className="card bg-base-200 card-xl shadow-lg h-full flex flex-col">
       <div className="card-body p-6 flex flex-col">
         {/* Header Section */}
         <div className="pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
-            <div className="w-10 h-10 rounded-full bg-base-200 flex items-center justify-center">
-              <DefaultIcon name="plus" />
+            <div className="w-1 h-10 bg-linear-to-b from-primary to-secondary rounded-full"></div>
+            <div className="w-12 h-12 bg-base-200 flex items-center justify-center">
+              {teamIcon ? (
+                <Image
+                  src={teamIcon}
+                  alt={teamName}
+                  width={64}
+                  height={64}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <DefaultIcon name="plus" />
+              )}
             </div>
             <div className="flex items-center gap-2">
-              <h2 className="card-title text-lg">
-                {roster.teamName || "Team Name Goes Here"}
-              </h2>
-              <span className="text-base font-normal">
-                ({roster.record || "0-0-0"})
-              </span>
+              <h2 className="card-title text-lg">{teamName}</h2>
+              <span className="text-base font-normal">(0-0-0)</span>
             </div>
           </div>
           {/* Blue separator line */}
@@ -46,76 +53,21 @@ const RosterCard: React.FC<RosterCardProps> = ({ roster }) => {
 
         {/* Roster Table Section */}
         <div className="py-2">
-          <table className="w-full">
-            <thead>
-              <tr>
-                <th className="text-left py-2 px-3 font-semibold text-sm">
-                  SLOT
-                </th>
-                <th className="text-left py-2 px-3 font-semibold text-sm">
-                  PLAYER
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {roster.players && roster.players.length > 0 ? (
-                roster.players.map((player, index) => (
-                  <tr
-                    key={index}
-                    className={index % 2 === 0 ? "bg-base-100" : "bg-base-200"}
-                  >
-                    <td className="py-2 px-3 text-sm">{player.slot || "—"}</td>
-                    <td className="py-2 px-3 flex items-center gap-2 text-sm">
-                      {player.name ? (
-                        
-                        <span className="flex flex-row gap-2"> <DefaultIcon name="plus" /> {player.name}</span>
-                      ) : (
-                        <>
-                          <DefaultIcon name="plus" />
-                          <span className="text-base-content/70">Empty</span>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                // Fallback empty rows if no players data
-                <>
-                  <tr className="bg-base-100">
-                    <td className="py-2 px-3 text-sm">QB</td>
-                    <td className="py-2 px-3 flex items-center gap-2 text-sm">
-                      <DefaultIcon name="plus" />
-                      <span className="text-base-content/70">Empty</span>
-                    </td>
-                  </tr>
-                  <tr className="bg-base-200">
-                    <td className="py-2 px-3 text-sm">RB</td>
-                    <td className="py-2 px-3 flex items-center gap-2 text-sm">
-                      <DefaultIcon name="plus" />
-                      <span className="text-base-content/70">Empty</span>
-                    </td>
-                  </tr>
-                  <tr className="bg-base-100">
-                    <td className="py-2 px-3 text-sm">WR</td>
-                    <td className="py-2 px-3 flex items-center gap-2 text-sm">
-                      <DefaultIcon name="plus" />
-                      <span className="text-base-content/70">Empty</span>
-                    </td>
-                  </tr>
-                </>
-              )}
-            </tbody>
-          </table>
+          <RosterTable roster={roster} />
         </div>
 
         {/* Footer Section with Buttons */}
         <div className="card-actions justify-center pt-4">
-          <ButtonDefault variant="primary" size="md">
-            View Team
-          </ButtonDefault>
-          <ButtonDefault variant="outline-secondary" size="md">
-            Propose Trade
-          </ButtonDefault>
+          <Link href={`/team?leagueId=${member.league_id}&userId=${member.user_id}`}>
+            <ButtonDefault variant="primary" size="md">
+              View Team
+            </ButtonDefault>
+          </Link>
+          {!isOwnTeam && (
+            <ButtonDefault variant="outline-secondary" size="md">
+              Propose Trade
+            </ButtonDefault>
+          )}
         </div>
       </div>
     </div>

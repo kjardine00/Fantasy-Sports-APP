@@ -118,7 +118,7 @@ const DraftInfoCard = () => {
   })();
   let draftStarted = draft?.is_active;
 
-  if (loading) return <div>Loading...</div>;
+  if (loading) return <div></div>;
   if (isDraftCompleted) return null;
 
   const renderCommisionerContent = () => {

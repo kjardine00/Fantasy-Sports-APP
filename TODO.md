@@ -42,6 +42,12 @@ FEATURES FOR MVP
     Setup Realtime for Draft countdown Cards maybe
     draftable players pagination
     players page pagination
+    Admin page
+        IRL League Trades
+        Manually Pull From API stats
+    Swap all <img> with next.js's <Image>
+    Do the REFACTORING Guide for the backend and DB. 
+
     
 Draft Notes:
 Sounds should play when a pick is made and when it is your turn 
@@ -59,9 +65,16 @@ TODO: VERY IMPORTANT = Do the postgres database update
 double check that a league can't change the leagues number of managers to less than the already setup amount. 
 TEST: the edge case where there is an odd number of members? 
 TEST: when the setting allow duplicate characters to be selected. (Maybe just remove this setting)
-BUG: 
+BUG: TeamPage loads the Setlineup very slowly
 
+TODO: Setup a Daily and Weekly cron job to update the app
+Weekly: 
+    Advance the Week in public.weeks
+    Determine Week Winners
 
+Daily: 
+    Pull data from the API 
+    Score the data and lock rosters
 
 ==================
 

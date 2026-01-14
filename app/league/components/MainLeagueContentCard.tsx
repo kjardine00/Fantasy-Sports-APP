@@ -49,7 +49,6 @@ const MainLeagueContentCard = () => {
           </div>
 
           <div className="mt-4">
-            {/* Temporarily always render for testing */}
             <DraftInfoCard />
             {/* Original: {!league.draft_completed && <DraftInfoCard />} */}
           </div>

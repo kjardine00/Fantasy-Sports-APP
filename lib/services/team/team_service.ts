@@ -8,9 +8,11 @@ import {
 import {
   findByTeam as findRosterSnapshotsByTeam,
   findByTeamAndWeek as findRosterSnapshotByWeek,
+  findByTeamAndWeekWithPlayers,
   upsertRosterSnapshots,
 } from "@/lib/database/queries/roster_snapshots_queries";
 import { EnrichedRosterPlayer } from "@/lib/types/player_types";
+import { RosterDisplayPlayer } from "@/lib/types/roster_display_types";
 
 // Emojis for logging : ❌ ✅ ⚠️ 💾s
 
@@ -78,6 +80,24 @@ static async getRosterForWeek(
     
     return success(benchRoster);
   }
+}
+
+/**
+ * Get lightweight roster display data for a specific week
+ * Uses join query to fetch only needed fields (no enrichment)
+ */
+static async getRosterDisplayForWeek(
+  leagueId: string,
+  userId: string,
+  weekNumber: number
+): Promise<Result<RosterDisplayPlayer[]>> {
+  const result = await findByTeamAndWeekWithPlayers(leagueId, userId, weekNumber);
+  
+  if (result.error || !result.data) {
+    return failure(result.error || "Failed to fetch roster display");
+  }
+
+  return success(result.data);
 }
 
 // Keep existing getRoster for backward compatibility (returns base roster)
