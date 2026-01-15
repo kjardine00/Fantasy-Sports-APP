@@ -46,6 +46,16 @@ const MainLeagueContentCard = () => {
             >
               Rosters 
             </ButtonDefault>
+
+            <ButtonDefault
+              href={`/league/${league.short_code || ""}/schedule`}
+              variant="primary" // TODO: Figure out if this should be here or under quicklinks instead.
+              size="md"
+              shape="rounded-full"
+              className="flex-1 min-w-16 max-w-24"
+            >
+              Schedule 
+            </ButtonDefault>
           </div>
 
           <div className="mt-4">

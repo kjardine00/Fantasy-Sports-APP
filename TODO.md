@@ -47,6 +47,7 @@ FEATURES FOR MVP
         Manually Pull From API stats
     Swap all <img> with next.js's <Image>
     Do the REFACTORING Guide for the backend and DB. 
+    Move the team page to under the league/[shortcode]/team?teamId
 
     
 Draft Notes:
