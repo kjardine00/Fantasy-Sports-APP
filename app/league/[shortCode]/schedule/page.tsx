@@ -1,6 +1,9 @@
 import { PageContainer, PageHeader } from '@/app/components/Layout'
 import React from 'react'
 import ScheduleWeek from './ScheduleWeek'
+import { LeagueService } from '@/lib/services/league/leagues_service'
+import { MatchupsService } from '@/lib/services/matchups/matchups_service'
+import { redirect } from 'next/navigation'
 
 interface SchedulePageProps {
   params: Promise<{
@@ -8,89 +11,54 @@ interface SchedulePageProps {
   }>;
 }
 
-interface Matchup {
-  away_team: string;
-  away_record: string;
-  away_manager: string;
-  away_score: number;
-  home_team: string;
-  home_record: string;
-  home_manager: string;
-  home_score: number;
-  winner: string | null;
-}
-
-interface ScheduleWeek {
-  week_num: number;
-  matchups: Matchup[];
-}
-
-const placeholderScheduleWeek: ScheduleWeek = {
-  week_num: 1,
-  matchups: [
-    {
-      away_team: "Team 1",
-      away_record: "1-1-1",
-      away_manager: "Manager 1",
-      away_score: 10,
-      home_team: "Team 2",
-      home_record: "1-1-1",
-      home_manager: "Manager 2",
-      home_score: 12,
-      winner: null,
-    }, 
-    {
-      away_team: "Team 3",
-      away_record: "1-1-1",
-      away_manager: "Manager 3",
-      away_score: 14,
-      home_team: "Team 4",
-      home_record: "1-1-1",
-      home_manager: "Manager 4",
-      home_score: 16,
-      winner: null,
-    }
-  ]
-}
-
 const SchedulePage = async ({ params }: SchedulePageProps) => {
   const { shortCode } = await params;
+
+  // Get league to obtain leagueId
+  const league = await LeagueService.getLeagueByShortCode(shortCode);
+  if (league.error || !league.data) {
+    console.error(league.error);
+    redirect("/");
+  }
+  const leagueId = league.data.id;
+
+  // Fetch schedule data
+  const scheduleResult = await MatchupsService.getScheduleData(leagueId);
+  if (scheduleResult.error) {
+    console.error("Failed to fetch schedule data:", scheduleResult.error);
+    // Still render the page, just with no weeks
+  }
+  const scheduleWeeks = scheduleResult.data || [];
 
   return (
     <PageContainer>
       <PageHeader
         title="Schedule"
         breadcrumb={{
-          label: `${"league name goes here"} page`, // TODO: Add league name
+          label: `${league.data.name || "League"} page`,
           href: `/league/${shortCode}`,
         }}
       />
 
-      <div className="mt-6 mx-4">
-        <ScheduleWeek
-          week_num={placeholderScheduleWeek.week_num}
-          matchups={placeholderScheduleWeek.matchups}
-          shortCode={shortCode}
-        />
-      </div>
-
-      <div className="mt-6 mx-4">
-        <ScheduleWeek
-          week_num={placeholderScheduleWeek.week_num}
-          matchups={placeholderScheduleWeek.matchups}
-          shortCode={shortCode}
-        />
-      </div>
-
-      <div className="mt-6 mx-4">
-        <ScheduleWeek
-          week_num={placeholderScheduleWeek.week_num}
-          matchups={placeholderScheduleWeek.matchups}
-          shortCode={shortCode}
-        />
-      </div>
-
-
+      {scheduleWeeks.length === 0 ? (
+        <div className="mt-6 mx-4">
+          <div className="card bg-base-100 shadow-lg border border-base-300">
+            <div className="card-body">
+              <p className="text-center text-base-content/70">No schedule data available yet.</p>
+            </div>
+          </div>
+        </div>
+      ) : (
+        scheduleWeeks.map((week) => (
+          <div key={week.week_num} className="mt-6 mx-4">
+            <ScheduleWeek
+              week_num={week.week_num}
+              matchups={week.matchups}
+              shortCode={shortCode}
+            />
+          </div>
+        ))
+      )}
     </PageContainer>
   )
 }

@@ -31,3 +31,24 @@ export async function findByAuthId(authId: string): Promise<Result<Profile>> {
   return success(data)
 }
 
+/**
+ * Finds multiple profiles by their auth_ids
+ * @param authIds - Array of auth IDs to find profiles for
+ */
+export async function findByAuthIds(authIds: string[]): Promise<Result<Profile[]>> {
+  if (authIds.length === 0) {
+    return success([]);
+  }
+  
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from(TABLES.PROFILES)
+    .select('*')
+    .in('auth_id', authIds)
+
+  if (error) {
+    return failure(error.message)
+  }
+  return success(data ?? [])
+}
+

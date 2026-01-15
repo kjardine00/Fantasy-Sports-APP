@@ -78,4 +78,3 @@ Daily:
     Score the data and lock rosters
 
 ==================
-
