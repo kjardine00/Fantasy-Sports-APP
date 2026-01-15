@@ -11,20 +11,23 @@ interface RosterCardProps {
   member: LeagueMember;
   roster: RosterDisplayPlayer[];
   currentUserId: string;
+  record?: string; // Optional record string in format "W-L-D" or "W-L"
 }
 
 const RosterCard: React.FC<RosterCardProps> = ({
   member,
   roster,
   currentUserId,
+  record,
 }) => {
   const teamName = member.team_name || "Team Name";
   const teamIcon = member.team_icon;
   const isOwnTeam = member.user_id === currentUserId;
+  const displayRecord = record || "0-0-0";
 
   return (
-    <div className="card bg-base-200 card-xl shadow-lg h-full flex flex-col">
-      <div className="card-body p-6 flex flex-col">
+    <div className="card bg-base-200 card-xl shadow-lg h-full flex flex-col flex-1">
+      <div className="card-body p-6 flex flex-col flex-1">
         {/* Header Section */}
         <div className="pb-4">
           <div className="flex items-center gap-3">
@@ -44,7 +47,7 @@ const RosterCard: React.FC<RosterCardProps> = ({
             </div>
             <div className="flex items-center gap-2">
               <h2 className="card-title text-lg">{teamName}</h2>
-              <span className="text-base font-normal">(0-0-0)</span>
+              <span className="text-base font-normal">({displayRecord})</span>
             </div>
           </div>
           {/* Blue separator line */}
@@ -52,7 +55,7 @@ const RosterCard: React.FC<RosterCardProps> = ({
         </div>
 
         {/* Roster Table Section */}
-        <div className="py-2">
+        <div className="py-2 flex-1 overflow-auto">
           <RosterTable roster={roster} />
         </div>
 

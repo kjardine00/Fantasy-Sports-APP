@@ -20,3 +20,17 @@ export async function findByLeagueId(leagueId: string): Promise<Result<Matchup[]
     }
     return success(data ?? []);
 }
+
+export async function findById(matchupId: string): Promise<Result<Matchup>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+        .from(TABLES.MATCHUPS)
+        .select("*")
+        .eq("id", matchupId)
+        .single();
+
+    if (error) {
+        return failure(error.message);
+    }
+    return success(data);
+}

@@ -2,16 +2,19 @@ import React from 'react'
 import Link from 'next/link'
 
 interface Matchup {
+  matchup_id: string;
   away_team: string;
   away_record: string;
   away_manager: string;
   away_score: number;
   away_team_icon: string | null;
+  away_team_route: string | null;
   home_team: string;
   home_record: string;
   home_manager: string;
   home_score: number;
   home_team_icon: string | null;
+  home_team_route: string | null;
   winner: string | null;
 }
 
@@ -37,11 +40,11 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
             <thead>
               <tr>
                 <th>AWAY TEAM</th>
-                <th>TEAM MANAGER(S)</th>
+                <th>TEAM MANAGER</th>
                 <th className="text-center">SCORE</th>
                 <th className="w-12"></th>
                 <th className="text-center">SCORE</th>
-                <th className="text-right">TEAM MANAGER(S)</th>
+                <th className="text-right">TEAM MANAGER</th>
                 <th className="text-right">HOME TEAM</th>
               </tr>
             </thead>
@@ -63,7 +66,7 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
                         </div>
                       )}
                       <Link
-                        href={`/league/${shortCode}/schedule/${matchup.away_team}`}
+                        href={`/league/${shortCode}/schedule/${matchup.away_team_route ?? matchup.away_team}`}
                         className="link link-primary font-medium"
                       >
                         {matchup.away_team}
@@ -77,21 +80,48 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
 
                   {/* Away Score */}
                   <td className="text-center">
-                    <span className="font-semibold">
-                      {matchup.away_score.toFixed(1)}
-                    </span>
+                    {matchup.matchup_id ? (
+                      <Link
+                        href={`/league/${shortCode}/match/${matchup.matchup_id}`}
+                        className="link link-primary font-semibold"
+                      >
+                        {matchup.away_score.toFixed(1)}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold">
+                        {matchup.away_score.toFixed(1)}
+                      </span>
+                    )}
                   </td>
 
                   {/* VS Badge */}
                   <td className="text-center">
-                    <span className="badge badge-sm badge-outline">VS</span>
+                    {matchup.matchup_id ? (
+                      <Link
+                        href={`/league/${shortCode}/match/${matchup.matchup_id}`}
+                        className="badge badge-sm badge-outline hover:badge-primary cursor-pointer"
+                      >
+                        VS
+                      </Link>
+                    ) : (
+                      <span className="badge badge-sm badge-outline">VS</span>
+                    )}
                   </td>
 
                   {/* Home Score */}
                   <td className="text-center">
-                    <span className="font-semibold">
-                      {matchup.home_score.toFixed(1)}
-                    </span>
+                    {matchup.matchup_id ? (
+                      <Link
+                        href={`/league/${shortCode}/match/${matchup.matchup_id}`}
+                        className="link link-primary font-semibold"
+                      >
+                        {matchup.home_score.toFixed(1)}
+                      </Link>
+                    ) : (
+                      <span className="font-semibold">
+                        {matchup.home_score.toFixed(1)}
+                      </span>
+                    )}
                   </td>
 
                   {/* Home Manager */}
@@ -102,7 +132,7 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
                     <div className="flex items-center gap-2 justify-end">
                       <span className="text-base-content/70">({matchup.home_record})</span>
                       <Link
-                        href={`/league/${shortCode}/schedule/${matchup.home_team}`}
+                        href={`/league/${shortCode}/schedule/${matchup.home_team_route ?? matchup.home_team}`}
                         className="link link-primary font-medium"
                       >
                         {matchup.home_team}

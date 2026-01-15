@@ -46,6 +46,7 @@ FEATURES FOR MVP
     Swap all <img> with next.js's <Image>
     Do the REFACTORING Guide for the backend and DB. 
     Move the team page to under the league/[shortcode]/team?teamId
+    Do a pass on all teamicons and convert them to links to the correct places for ux
 
     
 Draft Notes:
