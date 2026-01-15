@@ -4,6 +4,7 @@ import { findByLeagueId } from "@/lib/database/queries/matchups_queries";
 import { findAll } from "@/lib/database/queries/leagues_members_queries";
 import { findByAuthIds } from "@/lib/database/queries/profiles_queries";
 import { LeagueMember, Profile } from "@/lib/types";
+import { getDefaultTeamIcon } from "@/lib/constants/assets";
 
 // Emojis for logging : ❌ ✅ ⚠️ 💾
 
@@ -13,10 +14,12 @@ export interface ScheduleMatchup {
   away_record: string;
   away_manager: string;
   away_score: number;
+  away_team_icon: string | null;
   home_team: string;
   home_record: string;
   home_manager: string;
   home_score: number;
+  home_team_icon: string | null;
   winner: string | null;
 }
 
@@ -151,15 +154,23 @@ export class MatchupsService {
             const awayScore = matchup.user1_score ?? 0;
             const homeScore = matchup.user2_score ?? 0;
             
+            // Get team icons, using default icon based on league_number if team_icon is not set
+            const awayTeamIcon = user1Member?.team_icon || 
+                (user1Member?.league_number ? getDefaultTeamIcon(user1Member.league_number) : null);
+            const homeTeamIcon = user2Member?.team_icon || 
+                (user2Member?.league_number ? getDefaultTeamIcon(user2Member.league_number) : null);
+            
             const scheduleMatchup: ScheduleMatchup = {
                 away_team: awayTeam,
                 away_record: awayRecord,
                 away_manager: awayManager,
                 away_score: awayScore,
+                away_team_icon: awayTeamIcon,
                 home_team: homeTeam,
                 home_record: homeRecord,
                 home_manager: homeManager,
                 home_score: homeScore,
+                home_team_icon: homeTeamIcon,
                 winner: matchup.winner_id,
             };
             

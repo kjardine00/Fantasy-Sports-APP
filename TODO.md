@@ -22,11 +22,9 @@ do something with rosters tab before draft happens to be more clear
 
 team page - edit mode changing weeks doesn't show the different weeks rosters. 
 
-Draft auto pick / realtime subscription doesn't work in vercel
-
 rework the draft countdown. 
 
-figure out if all the settings actually do anything, 
+figure out if all the settings actually do anything, I think I removed this 
     - Allow duplicate players
     - Number of duplicates
 

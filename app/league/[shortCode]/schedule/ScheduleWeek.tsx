@@ -6,10 +6,12 @@ interface Matchup {
   away_record: string;
   away_manager: string;
   away_score: number;
+  away_team_icon: string | null;
   home_team: string;
   home_record: string;
   home_manager: string;
   home_score: number;
+  home_team_icon: string | null;
   winner: string | null;
 }
 
@@ -17,14 +19,6 @@ interface ScheduleWeekProps {
   week_num: number;
   matchups: Matchup[];
   shortCode: string;
-}
-
-// Helper function to generate a simple colored icon placeholder
-// In a real implementation, you'd get this from team data
-const getTeamIconColor = (teamName: string): string => {
-  const colors = ['#ef4444', '#10b981', '#8b5cf6', '#3b82f6', '#f59e0b', '#ec4899'];
-  const hash = teamName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return colors[hash % colors.length];
 }
 
 const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCode }) => {
@@ -57,12 +51,17 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
                   {/* Away Team */}
                   <td>
                     <div className="flex items-center gap-2">
-                      <div
-                        className="w-8 h-8 rounded-full flex items-center justify-center"
-                        style={{ backgroundColor: getTeamIconColor(matchup.away_team) }}
-                      >
-                        <span className="text-white text-xs font-bold">T</span>
-                      </div>
+                      {matchup.away_team_icon ? (
+                        <img
+                          src={matchup.away_team_icon}
+                          alt={`${matchup.away_team} icon`}
+                          className="w-12 h-12 object-contain"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-base-300 flex items-center justify-center">
+                          <span className="text-base-content/50 text-xs font-bold">T</span>
+                        </div>
+                      )}
                       <Link
                         href={`/league/${shortCode}/schedule/${matchup.away_team}`}
                         className="link link-primary font-medium"
@@ -108,12 +107,17 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
                       >
                         {matchup.home_team}
                       </Link>
-                      <div
-                        className="w-8 h-8 rounded-full flex items-center justify-center"
-                        style={{ backgroundColor: getTeamIconColor(matchup.home_team) }}
-                      >
-                        <span className="text-white text-xs font-bold">T</span>
-                      </div>
+                      {matchup.home_team_icon ? (
+                        <img
+                          src={matchup.home_team_icon}
+                          alt={`${matchup.home_team} icon`}
+                          className="w-12 h-12 object-contain"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-full bg-base-300 flex items-center justify-center">
+                          <span className="text-base-content/50 text-xs font-bold">T</span>
+                        </div>
+                      )}
                     </div>
                   </td>
                 </tr>

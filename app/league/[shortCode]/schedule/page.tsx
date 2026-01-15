@@ -33,7 +33,7 @@ const SchedulePage = async ({ params }: SchedulePageProps) => {
   return (
     <PageContainer>
       <PageHeader
-        title="Schedule"
+        title={`${league.data.name || "League"}'s Schedule`}
         breadcrumb={{
           label: `${league.data.name || "League"} page`,
           href: `/league/${shortCode}`,
