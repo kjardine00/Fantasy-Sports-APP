@@ -70,6 +70,7 @@ export class MembersService {
         status: member.status || "",
         user_id: member.user_id, // Keep user_id for sorting
         role: member.role ?? undefined, // Include role for UI checks
+        draft_pick_order: member.draft_pick_order ?? undefined, // Include draft pick order for sorting
       };
     });
 

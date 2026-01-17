@@ -47,6 +47,7 @@ FEATURES FOR MVP
     Do the REFACTORING Guide for the backend and DB. 
     Move the team page to under the league/[shortcode]/team?teamId
     Do a pass on all teamicons and convert them to links to the correct places for ux
+    fix the team matches page because rn it fetches based on the matchups not based on user and its round about and kinda foul
 
     
 Draft Notes:

@@ -7,4 +7,5 @@ export interface MemberRow {
   status: string;
   user_id?: string; // Optional for sorting purposes
   role?: string; // Optional role (e.g., "commissioner", "member")
+  draft_pick_order?: number | null; // Optional draft pick order for sorting
 }

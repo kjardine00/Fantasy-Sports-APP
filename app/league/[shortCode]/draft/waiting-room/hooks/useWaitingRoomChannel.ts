@@ -16,6 +16,7 @@ interface PresenceState {
 export interface WaitingRoomMember extends MemberRow {
   isCurrentUser: boolean;
   status: "active" | "inactive";
+  draft_pick_order?: number | null;
 }
 
 interface UseWaitingRoomChannelParams {
