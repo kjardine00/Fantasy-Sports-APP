@@ -48,6 +48,25 @@ import { createClient } from "@/lib/database/server";
     return success(first ?? null);
   }
 
+  /**
+   * Finds a leagueMember by id (primary key).
+   * @param id - The ID of the league member.
+   */
+  export async function findById(id: string) : Promise<Result<LeagueMember | null>> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from(TABLES.LEAGUES_MEMBERS)
+      .select("*")
+      .eq("id", id)
+      .neq("status", "Deleted")
+      .single();
+    
+    if (error) {
+      return failure(error.message);
+    }
+    return success(data ?? null);
+  }
+
   export async function findByTeamId(leagueId: string, teamId: string) : Promise<Result<LeagueMember>> {
     const supabase = await createClient();
     const { data, error } = await supabase

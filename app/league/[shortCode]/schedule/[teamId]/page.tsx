@@ -3,7 +3,7 @@ import Link from 'next/link'
 import React from 'react'
 import { LeagueService } from '@/lib/services/league/leagues_service'
 import { MatchupsService } from '@/lib/services/matchups/matchups_service'
-import { findByTeamId } from '@/lib/database/queries/leagues_members_queries'
+import { MembersService } from '@/lib/services/league/members_service'
 import { redirect } from 'next/navigation'
 import { getDefaultTeamIcon } from '@/lib/constants/assets'
 
@@ -54,14 +54,31 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
   }
   const leagueId = league.data.id;
 
-  // Find member by league_number (teamId)
-  const memberResult = await findByTeamId(leagueId, teamId);
+  // Find member by id (teamId is the member id)
+  const memberResult = await MembersService.getLeagueMemberById(teamId);
   if (memberResult.error || !memberResult.data) {
     console.error("Team not found:", memberResult.error);
     redirect(`/league/${shortCode}/schedule`);
   }
   const member = memberResult.data;
+
+  // Verify the member belongs to this league
+  if (member.league_id !== leagueId) {
+    console.error("Member does not belong to this league");
+    redirect(`/league/${shortCode}/schedule`);
+  }
+
   const userId = member.user_id;
+
+  // Fetch all members to create a lookup object from league_number to member id
+  const allMembersResult = await MembersService.getAllLeagueMembers(leagueId);
+  const allMembers = allMembersResult.data || [];
+  const leagueNumberToMemberIdMap: Record<string, string> = {};
+  allMembers.forEach(m => {
+    if (m.league_number !== null) {
+      leagueNumberToMemberIdMap[m.league_number.toString()] = (m as any).id || "";
+    }
+  });
 
   // Fetch team schedule data
   const scheduleResult = await MatchupsService.getTeamScheduleData(leagueId, userId);
@@ -194,12 +211,19 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
                           {/* Team name and record */}
                           <div className="flex items-center gap-2">
                             {week.opponent_team_route ? (
-                              <Link
-                                href={`/league/${shortCode}/schedule/${week.opponent_team_route}`}
-                                className="link link-primary font-medium"
-                              >
-                                {week.opponent}
-                              </Link>
+                              (() => {
+                                const opponentMemberId = leagueNumberToMemberIdMap[week.opponent_team_route];
+                                return opponentMemberId ? (
+                                  <Link
+                                    href={`/league/${shortCode}/schedule/${opponentMemberId}`}
+                                    className="link link-primary font-medium"
+                                  >
+                                    {week.opponent}
+                                  </Link>
+                                ) : (
+                                  <span className="font-medium">{week.opponent}</span>
+                                );
+                              })()
                             ) : (
                               <span className="font-medium">{week.opponent}</span>
                             )}

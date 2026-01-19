@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useLeague } from "./LeagueContext";
 import MyTeamCard from "../components/MyTeamCard";
 import MainLeagueContentCard from "../components/MainLeagueContentCard";
-import EditTeamModal from "@/app/team/components/EditTeamModal";
+import EditTeamModal from "./team/[teamId]/components/EditTeamModal";
 
 const LeaguePage = () => {
   const { league, leagueMember } = useLeague();
@@ -112,7 +112,7 @@ const LeaguePage = () => {
         teamName={leagueMember.team_name || ""}
         teamLogo={leagueMember.team_icon || ""}
         leagueId={league.id}
-        teamId={""}
+        teamId={(leagueMember as any).id || ""}
         isDismissible={isDismissible}
       />
     </>

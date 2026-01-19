@@ -94,12 +94,14 @@ export const MatchPage = async ({ params }: MatchPageProps) => {
             member={user1Member}
             roster={user1RosterResult.data || []}
             currentUserId={currentUserId}
+            leagueShortCode={shortCode}
             record={formatRecord(user1Record)}
           />
           <RosterCard
             member={user2Member}
             roster={user2RosterResult.data || []}
             currentUserId={currentUserId}
+            leagueShortCode={shortCode}
             record={formatRecord(user2Record)}
           />
         </div>

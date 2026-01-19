@@ -11,6 +11,7 @@ interface RosterCardProps {
   member: LeagueMember;
   roster: RosterDisplayPlayer[];
   currentUserId: string;
+  leagueShortCode?: string; // Optional shortCode for team page links
   record?: string; // Optional record string in format "W-L-D" or "W-L"
 }
 
@@ -18,6 +19,7 @@ const RosterCard: React.FC<RosterCardProps> = ({
   member,
   roster,
   currentUserId,
+  leagueShortCode,
   record,
 }) => {
   const teamName = member.team_name || "Team Name";
@@ -61,7 +63,7 @@ const RosterCard: React.FC<RosterCardProps> = ({
 
         {/* Footer Section with Buttons */}
         <div className="card-actions justify-center pt-4">
-          <Link href={`/team?leagueId=${member.league_id}&userId=${member.user_id}`}>
+          <Link href={leagueShortCode ? `/league/${leagueShortCode}/team/${member.id}` : `#`}>
             <ButtonDefault variant="primary" size="md">
               View Team
             </ButtonDefault>

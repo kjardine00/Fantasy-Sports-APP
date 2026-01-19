@@ -1,12 +1,22 @@
 import { Result, success, failure } from "@/lib/types";
 import { MemberRow } from "@/lib/types/members_types";
 import { League, LeagueMember, LeagueMemberInsert, LeagueSettings } from "@/lib/types";
-import { findAll, findByUserId, findByUserIdIncludingDeleted, create, countMembers, updateStatusToDeleted, updateMemberToJoined } from "@/lib/database/queries/leagues_members_queries";
+import { findAll, findByUserId, findByUserIdIncludingDeleted, findById, create, countMembers, updateStatusToDeleted, updateMemberToJoined } from "@/lib/database/queries/leagues_members_queries";
 import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 
 export class MembersService {
   static async getLeagueMember(leagueId: string, userId: string) : Promise<Result<LeagueMember>> {
     const result = await findByUserId(userId, leagueId);
+
+    if (result.error || !result.data) {
+      return failure(result.error || "League member not found");
+    }
+
+    return success(result.data);
+  }
+
+  static async getLeagueMemberById(memberId: string) : Promise<Result<LeagueMember>> {
+    const result = await findById(memberId);
 
     if (result.error || !result.data) {
       return failure(result.error || "League member not found");

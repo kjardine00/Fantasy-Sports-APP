@@ -1,4 +1,5 @@
 import React from "react";
+import { redirect } from "next/navigation";
 import RosterCard from "./components/RosterCard/RosterCard";
 import GlossaryCard from "./components/GlossaryCard";
 import DraftCard from "@/app/components/DraftCountdown/DraftCard";
@@ -10,30 +11,42 @@ import { ProfileService } from "@/lib/services/profile/profile_service";
 import { DraftService } from "@/lib/services/draft/draft_service";
 import { TeamService } from "@/lib/services/team/team_service";
 import { PlayerService } from "@/lib/services/player/player_service";
-import { Roster } from "@/lib/types";
 import { PageContainer, PageHeader } from "@/app/components/Layout";
 
-const TeamPage = async ({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) => {
-  const params = await searchParams;
-  const leagueId =
-    typeof params.leagueId === "string" ? params.leagueId : undefined;
-  const userId = typeof params.userId === "string" ? params.userId : undefined;
+interface TeamPageProps {
+  params: Promise<{
+    shortCode: string;
+    teamId: string;
+  }>;
+}
 
-  if (!leagueId || !userId) {
-    console.error(
-      "League ID: " + leagueId + " or user ID: " + userId + " is missing"
-    );
-    return <div>Error loading team data</div>;
+const TeamPage = async ({ params }: TeamPageProps) => {
+  const { shortCode, teamId } = await params;
+
+  // Get league by shortCode first
+  const leagueResult = await LeagueService.getLeagueByShortCode(shortCode);
+  if (leagueResult.error || !leagueResult.data) {
+    console.error("League not found:", leagueResult.error);
+    redirect("/");
   }
+  const league = leagueResult.data;
+  const leagueId = league.id;
 
-  const member = await MembersService.getLeagueMember(leagueId, userId);
-  const [league, profile, draft, week] = await Promise.all([
-    LeagueService.getLeague(leagueId),
-    ProfileService.getProfile(member.data?.user_id ?? ""),
+  // Get member by id (teamId is the member id)
+  const memberResult = await MembersService.getLeagueMemberById(teamId);
+  if (memberResult.error || !memberResult.data) {
+    console.error("Team not found:", memberResult.error);
+    redirect(`/league/${shortCode}`);
+  }
+  const member = memberResult.data;
+
+  // Verify the member belongs to this league
+  if (member.league_id !== leagueId) {
+    console.error("Member does not belong to this league");
+    redirect(`/league/${shortCode}`);
+  }
+  const [profile, draft, week] = await Promise.all([
+    ProfileService.getProfile(member.user_id),
     DraftService.getDraftByLeagueId(leagueId),
     TeamService.getWeek(),
   ]);
@@ -41,7 +54,7 @@ const TeamPage = async ({
   // Get roster for the current week (falls back to base roster if no snapshot exists)
   const rosterResult = await TeamService.getRosterForWeek(
     leagueId,
-    member.data?.user_id ?? "",
+    member.user_id,
     week.data?.week_number ?? 1
   );
 
@@ -55,15 +68,15 @@ const TeamPage = async ({
       <PageHeader
         title="Your Team"
         breadcrumb={{
-          label: `${league.data?.name ?? "League"} page`,
-          href: `/league/${league.data?.short_code ?? ""}`,
+          label: `${league.name ?? "League"} page`,
+          href: `/league/${league.short_code ?? ""}`,
         }}
         actions={
           <EditTeamHeaderButton
-            teamName={member.data?.team_name ?? ""}
-            teamLogo={member.data?.team_icon ?? ""}
+            teamName={member.team_name ?? ""}
+            teamLogo={member.team_icon ?? ""}
             leagueId={leagueId}
-            teamId={""}
+            teamId={teamId}
           />
         }
       />
@@ -71,8 +84,8 @@ const TeamPage = async ({
         <div className="flex flex-row items-start gap-2">
           <img
             src={
-              member.data?.team_icon
-                ? member.data.team_icon
+              member.team_icon
+                ? member.team_icon
                 : "/icons/baseball-bat.svg"
             }
             alt="team-logo"
@@ -80,8 +93,8 @@ const TeamPage = async ({
           />
           <div className="team-info p-4">
             <h1 className="text-2xl font-bold py-1">
-              {member.data?.team_name
-                ? member.data.team_name
+              {member.team_name
+                ? member.team_name
                 : "Loading Team Name..."}
             </h1>
             <h4 className="text-sm font-semibold">
@@ -110,7 +123,7 @@ const TeamPage = async ({
             week={week.data?.week_number ?? 1}
             roster={rosterWithPlayers.data ?? []}
             leagueId={leagueId}
-            userId={member.data?.user_id ?? ""}
+            userId={member.user_id}
           />
         )}
         <GlossaryCard />

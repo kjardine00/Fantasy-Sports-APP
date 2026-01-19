@@ -19,7 +19,7 @@ const MyTeamCard = () => {
 
         <div className="text-center">
           <Link
-            href={`/team?leagueId=${league.id}&userId=${leagueMember.user_id}`}
+            href={`/league/${league.short_code}/team/${leagueMember.id}`}
           >
             <img
               src={leagueMember.team_icon || "/icons/baseball-bat.svg"}
@@ -33,7 +33,7 @@ const MyTeamCard = () => {
             <h4 className="text-sm text-base-content/70">{profile.name}</h4>
           </div>
           <Link
-            href={`/team?leagueId=${league.id}&userId=${leagueMember.user_id}`}
+            href={`/league/${league.short_code}/team/${leagueMember.id}`}
           >
             <p className="link link-info text-xs">View Roster</p>
           </Link>

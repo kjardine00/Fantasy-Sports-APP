@@ -95,6 +95,7 @@ const RostersPage = async ({ params }: RostersPageProps) => {
                 member={member}
                 roster={roster}
                 currentUserId={currentUserId}
+                leagueShortCode={shortCode}
               />
             </div>
           );
