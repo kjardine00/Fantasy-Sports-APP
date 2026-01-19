@@ -1,7 +1,19 @@
 import React from "react";
 import MyLeagues from "./MyLeagues";
+import { LeagueService } from "@/lib/services/league/leagues_service";
 
 const MyLeaguesDropdown = async ({ userId }: { userId: string }) => {
+  if (!userId) {
+    return null;
+  }
+
+  const leagues = await LeagueService.getAllLeaguesByUserId(userId);
+
+  // Hide dropdown if there's an error or no leagues
+  if (leagues.error || !leagues.data || leagues.data.length === 0) {
+    return null;
+  }
+
   return (
     <div className="dropdown dropdown-end">
       <div
@@ -15,7 +27,7 @@ const MyLeaguesDropdown = async ({ userId }: { userId: string }) => {
         tabIndex={0}
         className="menu menu-md dropdown-content bg-base-200 rounded-box z-[1] w-52 p-2 shadow mt-1"
       >
-        {userId && <MyLeagues userId={userId} />}
+        <MyLeagues userId={userId} />
       </ul>
     </div>
   );

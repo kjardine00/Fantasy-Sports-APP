@@ -20,7 +20,10 @@ const MembersTable = () => {
     (async () => {
       // Use allMembers from context to avoid duplicate database call
       if (!allMembers || allMembers.length === 0) {
-        if (isMounted) setIsLoading(false);
+        if (isMounted) {
+          setMembersTableData([]);
+          setIsLoading(false);
+        }
         return;
       }
 
@@ -40,7 +43,7 @@ const MembersTable = () => {
     return () => {
       isMounted = false;
     };
-  }, [league.id, league, allMembers, addAlert]);
+  }, [league.id, league, allMembers, allMembers?.length, addAlert]);
 
   if (isLoading) {
     return <div>Loading members…</div>;

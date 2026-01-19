@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { startDraftNowAction } from "@/lib/server_actions/draft_actions";
 
 interface UseDraftStartParams {
@@ -23,6 +24,7 @@ export function useDraftStart({
   sendBroadcast,
   onSuccess,
 }: UseDraftStartParams): UseDraftStartReturn {
+  const router = useRouter();
   const [isStarting, setIsStarting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,8 +49,9 @@ export function useDraftStart({
 
       setIsStarting(false);
 
-      // Send broadcast to notify all users (including commissioner)
-      // The broadcast listener in useWaitingRoomChannel will redirect everyone
+      // Send broadcast to notify all other users
+      // Note: Supabase broadcasts don't echo to the sender, so the commissioner
+      // won't receive their own broadcast and needs to redirect manually
       try {
         sendBroadcast("draft-started", {
           draftId,
@@ -59,10 +62,14 @@ export function useDraftStart({
         console.error("Failed to send broadcast:", err);
       }
 
-      // Call success callback to close modal (redirect will happen via broadcast listener)
+      // Call success callback to close modal
       if (onSuccess) {
         onSuccess();
       }
+
+      // Manually redirect the commissioner (broadcast sender) since they won't
+      // receive their own broadcast event
+      router.push(`/league/${leagueShortCode}/draft`);
 
     } catch (err) {
       console.error("Error starting draft:", err);

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLeague } from "../[shortCode]/LeagueContext";
 import { Draft, LeagueSettings } from "@/lib/types";
 import CountdownTimer from "@/app/components/DraftCountdown/CountdownTimer";
@@ -14,6 +14,7 @@ import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 const DraftInfoCard = () => {
   const { league, isCommissioner, allMembers } = useLeague();
+  const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [loading, setLoading] = useState(true);
   const [isScheduleModalOpen, setIsScheduleModalOpen] =
@@ -137,7 +138,7 @@ const DraftInfoCard = () => {
               Invite Managers
             </ButtonDefault>
             <ButtonDefault
-              href={`/league/${league.short_code || ""}/settings`}
+              onClick={() => router.push(`/league/${league.short_code || ""}/settings?scheduleDraft=true`)}
               variant="secondary"
               className="flex-1 max-w-64"
             >
@@ -202,7 +203,7 @@ const DraftInfoCard = () => {
           </h2>
           <div className="card-actions justify-evenly py-4">
             <ButtonDefault
-              href={`/league/${league.short_code || ""}/settings`}
+              onClick={() => router.push(`/league/${league.short_code || ""}/settings?scheduleDraft=true`)}
               variant="secondary"
               className="flex-1 max-w-64"
             >
@@ -305,45 +306,85 @@ const DraftInfoCard = () => {
   };
 
   const renderDraftSoonContent = (draftStarted: boolean) => {
-    return (
-      <>
-        {!draftStarted ? (
-          <>
-            <div className="flex flex-row flex-wrap items-center justify-between w-full gap-6">
-              <div className="flex flex-col items-center justify-center flex-1 min-w-[220px] space-y-3">
-                <h2 className="text-2xl font-semibold whitespace-nowrap">
-                  The Draft is soon!
-                </h2>
+    // If draft has started, show the "Get in Here!" button
+    if (draftStarted) {
+      return (
+        <div className="flex flex-row flex-wrap items-center justify-between w-full gap-6">
+          <div className="flex flex-col items-center justify-center flex-1 min-w-[220px] space-y-3">
+            <h2 className="text-2xl font-bold text-warning text-center w-full">
+              Your League's Draft has started!
+            </h2>
+            <ButtonDefault href={`/league/${league.short_code || ""}/draft`} variant="primary" className="min-w-32 max-w-48">Get in Here!</ButtonDefault>
+          </div>
+        </div>
+      );
+    }
+
+    // If draft is soon but league is not full, show warning message
+    if (!isLeagueFull) {
+      return (
+        <div className="flex flex-row flex-wrap items-center justify-between w-full gap-6">
+          <div className="flex flex-col items-center justify-center flex-1 min-w-[220px] space-y-3">
+            <h2 className="text-xl font-bold text-error text-center w-full">
+              Your League is not full
+            </h2>
+            <h3 className="text-md text-center">
+              {allMembers.length} out of {settings?.numberOfTeams ?? 0} teams have managers
+            </h3>
+            <p className="text-sm text-center text-base-content/80">
+              Make sure all members join before the draft starts.
+            </p>
+            {isCommissioner && (
+              <div className="card-actions justify-center pt-2">
                 <ButtonDefault
-                  href={`/league/${league.short_code || ""}/draft/waiting-room`}
-                  variant="secondary"
+                  href={`/league/${league.short_code || ""}/members`}
+                  variant="primary"
+                  className="flex-1 max-w-64"
                 >
-                  Join Waiting Room
+                  Invite Managers
                 </ButtonDefault>
               </div>
-              <div className="flex items-center justify-end flex-none">
-                <CountdownTimer
-                  targetDate={
-                    draft?.scheduled_start
-                      ? new Date(draft.scheduled_start)
-                      : undefined
-                  }
-                  className="scale-90 origin-right"
-                />
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-row flex-wrap items-center justify-between w-full gap-6">
-            <div className="flex flex-col items-center justify-center flex-1 min-w-[220px] space-y-3">
-              <h2 className="text-2xl font-bold text-warning text-center w-full">
-                Your League's Draft has started!
-              </h2>
-              <ButtonDefault href={`/league/${league.short_code || ""}/draft`} variant="primary" className="min-w-32 max-w-48">Get in Here!</ButtonDefault>
-            </div>
+            )}
           </div>
-        )}
-      </>
+          <div className="flex items-center justify-end flex-none">
+            <CountdownTimer
+              targetDate={
+                draft?.scheduled_start
+                  ? new Date(normalizeDateString(draft.scheduled_start))
+                  : undefined
+              }
+              className="scale-90 origin-right"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    // If draft is soon and league is full, show waiting room button
+    return (
+      <div className="flex flex-row flex-wrap items-center justify-between w-full gap-6">
+        <div className="flex flex-col items-center justify-center flex-1 min-w-[220px] space-y-3">
+          <h2 className="text-2xl font-semibold whitespace-nowrap">
+            The Draft is soon!
+          </h2>
+          <ButtonDefault
+            href={`/league/${league.short_code || ""}/draft/waiting-room`}
+            variant="secondary"
+          >
+            Join Waiting Room
+          </ButtonDefault>
+        </div>
+        <div className="flex items-center justify-end flex-none">
+          <CountdownTimer
+            targetDate={
+              draft?.scheduled_start
+                ? new Date(normalizeDateString(draft.scheduled_start))
+                : undefined
+            }
+            className="scale-90 origin-right"
+          />
+        </div>
+      </div>
     );
   };
 

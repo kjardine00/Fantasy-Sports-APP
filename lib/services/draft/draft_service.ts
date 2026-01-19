@@ -31,6 +31,9 @@ import {
 import {
   findPickOrderByUser,
 } from "@/lib/database/queries/leagues_members_queries";
+import {
+  update as updateLeague,
+} from "@/lib/database/queries/league_queries";
 import { findAll as findAllPlayers } from "@/lib/database/queries/players_queries";
 import { TABLES } from "@/lib/database/tables";
 import { PlayerService } from "../player/player_service";
@@ -214,10 +217,34 @@ export class DraftService {
   }
 
   static async endDraft(draftId: string) {
+    // First, get the draft to find the league_id
+    const { data: draft, error: draftError } = await findById(draftId);
+    
+    if (draftError || !draft) {
+      console.error("❌ Failed to fetch draft:", draftError);
+      return { data: null, error: draftError?.message || "Draft not found" };
+    }
+
+    // End the draft (update drafts table)
     const { data, error } = await endDraftQuery(draftId);
 
     if (error) {
+      console.error("❌ Error ending draft:", error);
       return { data: null, error: error.message };
+    }
+
+    // Update the league's draft_completed field
+    const leagueUpdateResult = await updateLeague({
+      id: draft.league_id,
+      draft_completed: true,
+    });
+
+    if (leagueUpdateResult.error) {
+      console.error("❌ Error updating league draft_completed:", leagueUpdateResult.error);
+      // Don't fail the entire operation, but log the error
+      // The draft is already ended, so we'll continue
+    } else {
+      console.log("✅ League draft_completed updated to true");
     }
 
     return { data, error: null };

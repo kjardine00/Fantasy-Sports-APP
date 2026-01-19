@@ -2,10 +2,9 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useDraft } from "../../context/DraftContext";
-import { removeFromQueueAction, reorderQueueItemsAction, autoDraftPickAction } from "@/lib/server_actions/draft_actions";
+import { reorderQueueItemsAction, autoDraftPickAction, makeDraftPickAction } from "@/lib/server_actions/draft_actions";
 import { usePickQueue } from "../../hooks/usePickQueue";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
-import IconDefault from "@/app/components/Default/IconDefault";
 import { SortableList } from "@/app/components/Sortable/SortableList";
 import { SortableItem } from "@/app/components/Sortable/SortableItem";
 import { QueueItemWithPlayer } from "../../context/DraftContext";
@@ -44,6 +43,7 @@ const PickQueue = () => {
   const { autoPick, setAutoPick } = usePickQueue();
   const [items, setItems] = useState<QueueItemWithRequiredId[]>([]);
   const lastAutopickPickRef = useRef<number | null>(null);
+  const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
 
   // Sync local state with context when myQueue changes
   // Filter out items without IDs since SortableList requires them
@@ -127,6 +127,27 @@ const PickQueue = () => {
   };
 
   const isQueueEmpty = items.length === 0;
+  const isOnTheClock = draft?.current_user_id === currentUserId;
+
+  const handlePickPlayer = async (playerId: string) => {
+    if (!draft?.id || !playerId) {
+      console.error("❌ Missing required data for pick action");
+      return;
+    }
+
+    setPickingPlayerId(playerId);
+
+    try {
+      await makeDraftPickAction(draft.id, playerId);
+      console.log("✅ Player picked successfully");
+      // Refresh queue after pick (player will be removed from queue by DB triggers)
+      await refreshMyQueue();
+    } catch (err) {
+      console.error("❌ Error picking player:", err);
+    } finally {
+      setPickingPlayerId(null);
+    }
+  };
 
   return (
     <div>
@@ -169,14 +190,13 @@ const PickQueue = () => {
                     />
                     <div className="text-lg flex-1">{player.name}</div>
                     <ButtonDefault
-                      onClick={() => {
-                        removeFromQueueAction(queueItem.draft_id, queueItem.player_id);
-                      }}
+                      onClick={() => handlePickPlayer(queueItem.player_id)}
                       className="min-w-16 max-w-32"
-                      variant="error"
-                      aria-label="Remove"
+                      variant="accent"
+                      disabled={!isOnTheClock || pickingPlayerId === queueItem.player_id}
+                      aria-label="Pick"
                     >
-                      <IconDefault name="delete" />
+                      {pickingPlayerId === queueItem.player_id ? "..." : "Pick"}
                     </ButtonDefault>
                   </div>
                   <DragHandle attributes={attributes} listeners={listeners} />

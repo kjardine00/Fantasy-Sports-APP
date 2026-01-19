@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, ReactNode } from "react";
+import React, { createContext, useContext, ReactNode, useMemo } from "react";
 import { League, LeagueMember, Profile } from "@/lib/types";
 
 interface LeagueContextType {
@@ -30,16 +30,20 @@ interface LeagueProviderProps {
   }) => {
     const isCommissioner = leagueMember.role === "commissioner";
 
+    // Use useMemo to ensure context value updates when props change
+    const contextValue = useMemo(
+      () => ({
+        league,
+        leagueMember,
+        profile,
+        allMembers,
+        isCommissioner,
+      }),
+      [league, leagueMember, profile, allMembers, isCommissioner]
+    );
+
     return (
-        <LeagueContext.Provider
-          value={{
-            league,
-            leagueMember,
-            profile,
-            allMembers,
-            isCommissioner,
-          }}
-        >
+        <LeagueContext.Provider value={contextValue}>
             {children}
         </LeagueContext.Provider>
     )

@@ -233,7 +233,8 @@ export async function findPublicLeagues(): Promise<Result<(League & { member_cou
     const { data: memberCounts, error: countError } = await supabase
         .from(TABLES.LEAGUES_MEMBERS)
         .select("league_id")
-        .in("league_id", leagueIds);
+        .in("league_id", leagueIds)
+        .neq("status", "Deleted");
     
     if (countError) {
         return failure(countError.message);

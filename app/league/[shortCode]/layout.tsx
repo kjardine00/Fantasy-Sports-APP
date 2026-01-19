@@ -48,7 +48,7 @@ export default async function LeagueLayout({
       league={league.data as League}
       leagueMember={leagueMember.data as LeagueMember}
       profile={profile as Profile}
-      allMembers={allMembers.data as LeagueMember[]}
+      allMembers={(allMembers.data || []) as LeagueMember[]}
     >
       {children}
     </LeagueProvider>

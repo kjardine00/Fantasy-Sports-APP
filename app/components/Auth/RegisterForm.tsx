@@ -71,7 +71,7 @@ const RegisterForm = () => {
                 required
                 className="input input-bordered w-full"
                 pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
-                title="Must be a valid email address in the format: name@domain.com"
+                title="Must be a valid email address"
                 placeholder="Enter your email"
               />
             </div>

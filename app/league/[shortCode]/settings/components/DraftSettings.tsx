@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import SettingsTableRow from './SettingsTableRow';
 import { SettingsFormState } from '@/lib/types/settings_types';
 import { 
@@ -26,6 +26,8 @@ interface DraftSettingsProps {
     draftTime: string;
     timePerPick: number;
   }) => Promise<void>;
+  autoOpenScheduleModal?: boolean;
+  onModalOpened?: () => void;
 }
 
 const DraftSettings = ({
@@ -34,11 +36,14 @@ const DraftSettings = ({
   isCommissioner,
   onInputChange,
   onSaveDraftSettings,
+  autoOpenScheduleModal = false,
+  onModalOpened,
 }: DraftSettingsProps) => {
   const [draftDateLocal, setDraftDateLocal] = useState<string>("");
   const [isDraftScheduled, setIsDraftScheduled] = useState<boolean>(false);
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState<boolean>(false);
   const [parsedDraftTime, setParsedDraftTime] = useState<string>("");
+  const hasOpenedModalRef = useRef<boolean>(false);
   
   useEffect(() => {
     if (settings.scheduledStart) {
@@ -97,6 +102,27 @@ const DraftSettings = ({
     }
   }, [draftDateLocal, isEditing, isDraftScheduled, parsedDraftTime, onInputChange]);
 
+  // Auto-open modal when coming from draft card
+  useEffect(() => {
+    if (autoOpenScheduleModal && isEditing && !isScheduleModalOpen && !hasOpenedModalRef.current) {
+      // Small delay to ensure the page is fully rendered and state is settled
+      const timer = setTimeout(() => {
+        setIsScheduleModalOpen(true);
+        hasOpenedModalRef.current = true;
+        // Notify parent that modal has been opened
+        onModalOpened?.();
+      }, 200);
+      return () => clearTimeout(timer);
+    }
+  }, [autoOpenScheduleModal, isEditing, isScheduleModalOpen, onModalOpened]);
+
+  // Reset the ref when autoOpenScheduleModal becomes false (so it can be triggered again if needed)
+  useEffect(() => {
+    if (!autoOpenScheduleModal) {
+      hasOpenedModalRef.current = false;
+    }
+  }, [autoOpenScheduleModal]);
+
   const handleScheduleDraft = () => {
     setIsScheduleModalOpen(true);
   };
@@ -128,7 +154,7 @@ const DraftSettings = ({
           <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
           <h2 className="text-2xl font-bold text-base-content">Draft Settings</h2>
         </div>
-        {!isDraftScheduled && isCommissioner && (
+        {!isDraftScheduled && isCommissioner && isEditing && (
           <button
             onClick={handleScheduleDraft}
             className="btn btn-primary rounded-full shadow-lg hover:shadow-xl transition-all duration-200 gap-2"

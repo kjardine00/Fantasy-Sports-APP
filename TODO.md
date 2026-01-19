@@ -78,3 +78,21 @@ Daily:
     Score the data and lock rosters
 
 ==================
+QA TEST - 1/16
+[x] My leagues tab hidden if there are no leagues
+[x] Signup tooltip - roster
+[] Tooltips for settings
+[x] Settings Caching - If the number of teams changes the members page requires a refresh to see changes
+[x] Deleting a user when a league if full then doesn't show it on the public leagues page
+[x] Schedule, Roster button maybe shouldn't exist or have a null state before the draft is completed
+[x] Fix league commish not getting into the league
+[x] PickQueues delete should swap to a pick button when it is the users turn
+[x] View Roster should send to team page not to roster
+[] Draft completed did not change to true
+[] RLS policy on league memebrs to see other all single teams schedule
+[] Can edit other teams logo and name that is bad
+[] schedule draft should open the modal after reroute to settings
+[x] waiting room in inaccesasble until league is full
+[] last pick r1 is causing first pick of r2 to skip causing the draft to break, I think this also breaks the auto-pick
+[x] on draft completion the db isn't being updated to true for draft_completed
+[] settings should be locked after draft is completed

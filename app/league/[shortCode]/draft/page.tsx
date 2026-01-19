@@ -19,6 +19,7 @@ const DraftPage = () => {
   const pathname = usePathname();
   const shortCode = params.shortCode as string;
   const { draft, refreshDraft } = useDraft();
+  const { leagueMember } = useLeague();
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [showNavigationModal, setShowNavigationModal] = useState(false);
   const pendingNavigationRef = useRef<string | null>(null);
@@ -153,11 +154,12 @@ const DraftPage = () => {
         onClose={() => {}}
         onConfirm={() => {
           shouldBlockNavigationRef.current = false;
-          router.push(`/league/${shortCode}/rosters`);
+          const teamId = leagueMember?.league_number?.toString() ?? '';
+          router.push(`/league/${shortCode}/schedule/${teamId}`);
         }}
         title="Draft Complete! 🎉"
         description="All picks have been made. Your roster is ready!"
-        confirmText="View Roster"
+        confirmText="View Schedule"
         cancelText=""
         variant="primary"
         showIcon={true}
