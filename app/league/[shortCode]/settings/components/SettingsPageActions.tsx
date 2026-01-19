@@ -20,13 +20,15 @@ const SettingsPageActions = ({
   onCancel,
 }: SettingsPageActionsProps) => {
   if (!isEditing && isCommissioner) {
+    // Don't show edit button if editing is disabled
+    if (isEditingDisabled) {
+      return null;
+    }
     return (
       <ButtonDefault
         variant="primary"
         className="min-w-16 max-w-64"
         onClick={onEdit}
-        disabled={isEditingDisabled}
-        title={isEditingDisabled ? "Settings cannot be edited while the draft is active or completed" : undefined}
       >
         <IconDefault name="edit" />
         Edit Settings

@@ -16,9 +16,10 @@ interface RosterCardProps {
   roster: EnrichedRosterPlayer[];
   leagueId: string;
   userId: string;
+  isOwnTeam?: boolean;
 }
 
-const RosterCard = ({ week, roster, leagueId, userId }: RosterCardProps) => {
+const RosterCard = ({ week, roster, leagueId, userId, isOwnTeam = true }: RosterCardProps) => {
   const [weekNumber, setWeekNumber] = useState(week);
   // Cache all rosters by week number (index = week number) - use ref to avoid dependency issues
   const rostersByWeekRef = useRef<Map<number, EnrichedRosterPlayer[]>>(new Map());
@@ -171,20 +172,22 @@ const RosterCard = ({ week, roster, leagueId, userId }: RosterCardProps) => {
       <div className="p-6 bg-base-200/50 rounded-xl">
         <div className="flex items-center justify-between">
           <WeekRange week={weekNumber} setWeek={setWeekNumber} />
-          <div className="flex items-center gap-2">
-            <ButtonDefault
-              onClick={handleSave}
-              variant="secondary"
-              className={!editMode ? "hidden" : ""}
-            >
-              <IconDefault name="save" />
-              Save
-            </ButtonDefault>
-            <ButtonDefault onClick={editMode ? exitEditMode : enterEditMode}>
-              <IconDefault name={editMode ? "cancel" : "edit"} />
-              {editMode ? "Cancel" : "Edit"}
-            </ButtonDefault>
-          </div>
+          {isOwnTeam && (
+            <div className="flex items-center gap-2">
+              <ButtonDefault
+                onClick={handleSave}
+                variant="secondary"
+                className={!editMode ? "hidden" : ""}
+              >
+                <IconDefault name="save" />
+                Save
+              </ButtonDefault>
+              <ButtonDefault onClick={editMode ? exitEditMode : enterEditMode}>
+                <IconDefault name={editMode ? "cancel" : "edit"} />
+                {editMode ? "Cancel" : "Edit"}
+              </ButtonDefault>
+            </div>
+          )}
         </div>
 
         <div className="divider w-full my-2 mx-0"></div>
@@ -197,7 +200,7 @@ const RosterCard = ({ week, roster, leagueId, userId }: RosterCardProps) => {
           ) : displayLineupState ? (
             <SetLineUp
               lineupState={displayLineupState}
-              editMode={editMode}
+              editMode={editMode && isOwnTeam}
               onLineupChange={updateLineupState}
             />
           ) : null}

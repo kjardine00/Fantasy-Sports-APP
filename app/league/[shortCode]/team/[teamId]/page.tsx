@@ -12,6 +12,7 @@ import { DraftService } from "@/lib/services/draft/draft_service";
 import { TeamService } from "@/lib/services/team/team_service";
 import { PlayerService } from "@/lib/services/player/player_service";
 import { PageContainer, PageHeader } from "@/app/components/Layout";
+import { requireAuth } from "@/lib/contexts/UserContext";
 
 interface TeamPageProps {
   params: Promise<{
@@ -22,6 +23,9 @@ interface TeamPageProps {
 
 const TeamPage = async ({ params }: TeamPageProps) => {
   const { shortCode, teamId } = await params;
+
+  // Get current user
+  const { user } = await requireAuth();
 
   // Get league by shortCode first
   const leagueResult = await LeagueService.getLeagueByShortCode(shortCode);
@@ -45,6 +49,9 @@ const TeamPage = async ({ params }: TeamPageProps) => {
     console.error("Member does not belong to this league");
     redirect(`/league/${shortCode}`);
   }
+
+  // Check if this is the current user's team
+  const isOwnTeam = member.user_id === user.id;
   const [profile, draft, week] = await Promise.all([
     ProfileService.getProfile(member.user_id),
     DraftService.getDraftByLeagueId(leagueId),
@@ -66,18 +73,20 @@ const TeamPage = async ({ params }: TeamPageProps) => {
   return (
     <PageContainer>
       <PageHeader
-        title="Your Team"
+        title={isOwnTeam ? "Your Team" : `${member.team_name ?? "Team"}`}
         breadcrumb={{
           label: `${league.name ?? "League"} page`,
           href: `/league/${league.short_code ?? ""}`,
         }}
         actions={
-          <EditTeamHeaderButton
-            teamName={member.team_name ?? ""}
-            teamLogo={member.team_icon ?? ""}
-            leagueId={leagueId}
-            teamId={teamId}
-          />
+          isOwnTeam ? (
+            <EditTeamHeaderButton
+              teamName={member.team_name ?? ""}
+              teamLogo={member.team_icon ?? ""}
+              leagueId={leagueId}
+              teamId={teamId}
+            />
+          ) : null
         }
       />
       <div className="flex flex-row items-start justify-between gap-2 px-6 py-6 mx-8">
@@ -124,6 +133,7 @@ const TeamPage = async ({ params }: TeamPageProps) => {
             roster={rosterWithPlayers.data ?? []}
             leagueId={leagueId}
             userId={member.user_id}
+            isOwnTeam={isOwnTeam}
           />
         )}
         <GlossaryCard />

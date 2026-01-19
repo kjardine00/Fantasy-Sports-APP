@@ -75,9 +75,9 @@ Daily:
 ==================
 QA TEST - 1/16
 [] Tooltips for settings
-[] Draft completed did not change to true
+[?] Draft completed did not change to true
 [] RLS policy on league memebrs to see other all single teams schedule
-[] Can edit other teams logo and name that is bad
-[] schedule draft should open the modal after reroute to settings
+[x] Can edit other teams logo and name that is bad
+[x] schedule draft should open the modal after reroute to settings
 [] last pick r1 is causing first pick of r2 to skip causing the draft to break, I think this also breaks the auto-pick
-[] settings should be locked after draft is completed
+[x] settings should be locked after draft is completed
