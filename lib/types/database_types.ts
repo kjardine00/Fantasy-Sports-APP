@@ -9,10 +9,3 @@ export interface LeagueSettings {
   useBigPlays: boolean;
   bigPlaysMultiplier: number;
 }
-
-export interface PlayerWeekly {
-  id?: string;
-  player_id: string;
-  week_number: number;
-  stats: Record<string, number>;
-}

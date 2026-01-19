@@ -93,7 +93,8 @@ export class MatchupsService {
         const allMembers = membersResult.data;
 
         // Get profiles for both users
-        const profilesResult = await findByAuthIds([matchup.user1_id, matchup.user2_id]);
+        const userIds = [matchup.user1_id, matchup.user2_id].filter((id): id is string => id !== null);
+        const profilesResult = await findByAuthIds(userIds);
         if (profilesResult.error || !profilesResult.data) {
             return failure(profilesResult.error || "Failed to get profiles");
         }
@@ -110,7 +111,7 @@ export class MatchupsService {
         // Calculate records for both users using the existing buildLookupMaps logic
         const { teamRecords } = await this.buildLookupMaps(matchup.league_id, allMatchups);
         const user1Record = teamRecords.get(matchup.user1_id) || { wins: 0, losses: 0, draws: 0 };
-        const user2Record = teamRecords.get(matchup.user2_id) || { wins: 0, losses: 0, draws: 0 };
+        const user2Record = matchup.user2_id ? (teamRecords.get(matchup.user2_id) || { wins: 0, losses: 0, draws: 0 }) : { wins: 0, losses: 0, draws: 0 };
 
         return success({
             matchup,
@@ -118,7 +119,7 @@ export class MatchupsService {
             user1Profile: profilesMap.get(matchup.user1_id),
             user1Record,
             user2Member,
-            user2Profile: profilesMap.get(matchup.user2_id),
+            user2Profile: matchup.user2_id ? profilesMap.get(matchup.user2_id) : undefined,
             user2Record,
         });
     }
@@ -229,7 +230,9 @@ export class MatchupsService {
         const userIds = new Set<string>();
         matchups.forEach(m => {
             userIds.add(m.user1_id);
-            userIds.add(m.user2_id);
+            if (m.user2_id) {
+                userIds.add(m.user2_id);
+            }
         });
 
         // Fetch all league members
@@ -266,6 +269,9 @@ export class MatchupsService {
 
         matchups.forEach(matchup => {
             const user1Record = teamRecords.get(matchup.user1_id)!;
+            if (!matchup.user2_id) {
+                return; // Skip matchups without a second user
+            }
             const user2Record = teamRecords.get(matchup.user2_id)!;
             
             if (matchup.winner_id) {
@@ -303,12 +309,12 @@ export class MatchupsService {
         teamRecords: Map<string, { wins: number; losses: number; draws: number }>
     ): ScheduleMatchup {
         const user1Member = membersMap.get(matchup.user1_id);
-        const user2Member = membersMap.get(matchup.user2_id);
+        const user2Member = matchup.user2_id ? membersMap.get(matchup.user2_id) : undefined;
         const user1Profile = profilesMap.get(matchup.user1_id);
-        const user2Profile = profilesMap.get(matchup.user2_id);
+        const user2Profile = matchup.user2_id ? profilesMap.get(matchup.user2_id) : undefined;
         
         const user1Record = teamRecords.get(matchup.user1_id)!;
-        const user2Record = teamRecords.get(matchup.user2_id)!;
+        const user2Record = matchup.user2_id ? (teamRecords.get(matchup.user2_id) || { wins: 0, losses: 0, draws: 0 }) : { wins: 0, losses: 0, draws: 0 };
         
         // user1 is away, user2 is home
         const awayTeam = user1Member?.team_name || `Team ${user1Member?.league_number || ''}`;
