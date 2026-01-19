@@ -39,7 +39,7 @@ export const MatchPage = async ({ params }: MatchPageProps) => {
   const { matchup, user1Member, user1Profile, user1Record, user2Member, user2Profile, user2Record } = matchupDetails.data;
 
   // Ensure we have members for both teams
-  if (!user1Member || !user2Member) {
+  if (!user1Member || !user2Member || !matchup.user2_id) {
     console.error("Missing team members for matchup");
     redirect(`/league/${shortCode}`);
   }

@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_settings: {
+        Row: {
+          id: number
+          total_weeks: number | null
+        }
+        Insert: {
+          id?: number
+          total_weeks?: number | null
+        }
+        Update: {
+          id?: number
+          total_weeks?: number | null
+        }
+        Relationships: []
+      }
       draft_picks: {
         Row: {
           created_at: string | null
@@ -286,6 +301,7 @@ export type Database = {
           abbreviation: string | null
           created_at: string | null
           draft_pick_order: number | null
+          id: string
           league_id: string
           league_number: number | null
           role: string | null
@@ -298,6 +314,7 @@ export type Database = {
           abbreviation?: string | null
           created_at?: string | null
           draft_pick_order?: number | null
+          id?: string
           league_id: string
           league_number?: number | null
           role?: string | null
@@ -310,6 +327,7 @@ export type Database = {
           abbreviation?: string | null
           created_at?: string | null
           draft_pick_order?: number | null
+          id?: string
           league_id?: string
           league_number?: number | null
           role?: string | null
@@ -336,7 +354,7 @@ export type Database = {
           updated_at: string | null
           user1_id: string
           user1_score: number | null
-          user2_id: string
+          user2_id: string | null
           user2_score: number | null
           week_number: number
           winner_id: string | null
@@ -348,7 +366,7 @@ export type Database = {
           updated_at?: string | null
           user1_id: string
           user1_score?: number | null
-          user2_id: string
+          user2_id?: string | null
           user2_score?: number | null
           week_number: number
           winner_id?: string | null
@@ -360,7 +378,7 @@ export type Database = {
           updated_at?: string | null
           user1_id?: string
           user1_score?: number | null
-          user2_id?: string
+          user2_id?: string | null
           user2_score?: number | null
           week_number?: number
           winner_id?: string | null
@@ -414,6 +432,7 @@ export type Database = {
         Row: {
           id: string
           name: string
+          season: number
           team: string | null
           team_id: string | null
           updated_at: string | null
@@ -421,6 +440,7 @@ export type Database = {
         Insert: {
           id?: string
           name: string
+          season: number
           team?: string | null
           team_id?: string | null
           updated_at?: string | null
@@ -428,6 +448,7 @@ export type Database = {
         Update: {
           id?: string
           name?: string
+          season?: number
           team?: string | null
           team_id?: string | null
           updated_at?: string | null
@@ -715,6 +736,27 @@ export type Database = {
       delete_player_from_all_queues: {
         Args: { p_draft_id: string; p_player_id: string }
         Returns: number
+      }
+      generate_league_matchups: {
+        Args: { league_uuid: string }
+        Returns: undefined
+      }
+      get_user_id: { Args: never; Returns: string }
+      is_commissioner: {
+        Args: { p_league_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      is_league_admin: { Args: { p_league_id: string }; Returns: boolean }
+      is_league_member:
+        | { Args: { p_league_id: string }; Returns: boolean }
+        | { Args: { p_league_id: string; p_user_id: string }; Returns: boolean }
+      is_league_owner:
+        | { Args: { p_league_id: string }; Returns: boolean }
+        | { Args: { p_league_id: string; p_user_id: string }; Returns: boolean }
+      is_public_league: { Args: { league_id_param: string }; Returns: boolean }
+      is_public_league_for_invite: {
+        Args: { league_id_param: string }
+        Returns: boolean
       }
       remove_player_from_queues: {
         Args: { draft_uuid: string; player_uuid: string }

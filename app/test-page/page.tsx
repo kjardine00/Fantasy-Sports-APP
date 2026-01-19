@@ -1,6 +1,6 @@
 "use client";
 
-import DraggablePlayer from "../team/[teamId]/components/RosterCard/Drag&DropLineUp/DraggablePlayer";
+import DraggablePlayer from "../league/[shortCode]/team/[teamId]/components/RosterCard/Drag&DropLineUp/DraggablePlayer";
 import ButtonDefault from "../components/Default/ButtonDefault";
 import { useState } from "react";
 import { EnrichedPlayer } from "@/lib/types/player_types";

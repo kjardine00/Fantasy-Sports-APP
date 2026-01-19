@@ -201,16 +201,23 @@ export class DraftService {
 
     const teamCount = members.length;
     const round = Math.ceil(pickNumber / teamCount);
-    const pickInRound = ((pickNumber - 1) % teamCount) + 1;
+    // Calculate 0-based position in round (0 to teamCount-1)
+    const positionInRound = (pickNumber - 1) % teamCount;
 
     let orderIndex: number;
 
     if (draftOrderType === "snake" && round % 2 === 0) {
-      // Even rounds: reverse order (N, N-1, ..., 1)
-      orderIndex = teamCount - pickInRound;
+      // Even rounds: reverse order (last team first, first team last)
+      // positionInRound 0 -> last team (index teamCount-1)
+      // positionInRound 1 -> second-to-last team (index teamCount-2)
+      // etc.
+      orderIndex = teamCount - 1 - positionInRound;
     } else {
-      // Odd rounds: normal order (1, 2, ..., N)
-      orderIndex = pickInRound - 1;
+      // Odd rounds: normal order (first team first, last team last)
+      // positionInRound 0 -> first team (index 0)
+      // positionInRound 1 -> second team (index 1)
+      // etc.
+      orderIndex = positionInRound;
     }
 
     return members[orderIndex]?.user_id || null;
