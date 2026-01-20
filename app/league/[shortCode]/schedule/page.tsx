@@ -2,7 +2,7 @@ import { PageContainer, PageHeader } from '@/app/components/Layout'
 import React from 'react'
 import ScheduleWeek from './ScheduleWeek'
 import { LeagueService } from '@/lib/services/league/leagues_service'
-import { MatchupsService } from '@/lib/services/matchups/matchups_service'
+import { MatchupService } from '@/lib/services/matchup/matchups_service'
 import { MembersService } from '@/lib/services/league/members_service'
 import { redirect } from 'next/navigation'
 
@@ -25,7 +25,7 @@ const SchedulePage = async ({ params }: SchedulePageProps) => {
 
   // Fetch schedule data and members in parallel
   const [scheduleResult, membersResult] = await Promise.all([
-    MatchupsService.getScheduleData(leagueId),
+    MatchupService.getScheduleData(leagueId),
     MembersService.getAllLeagueMembers(leagueId),
   ]);
 

@@ -7,7 +7,7 @@ import { MembersService } from "@/lib/services/league/members_service";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { redirect } from "next/navigation";
 import { TeamService } from "@/lib/services/team/team_service";
-import { MatchupsService } from "@/lib/services/matchups/matchups_service";
+import { MatchupService } from "@/lib/services/matchup/matchups_service";
 
 interface MatchPageProps {
   params: Promise<{
@@ -30,7 +30,7 @@ export const MatchPage = async ({ params }: MatchPageProps) => {
   }
 
   // Get matchup details
-  const matchupDetails = await MatchupsService.getMatchupDetails(matchId);
+  const matchupDetails = await MatchupService.getMatchupDetails(matchId);
   if (matchupDetails.error || !matchupDetails.data) {
     console.error(matchupDetails.error);
     redirect(`/league/${shortCode}`);

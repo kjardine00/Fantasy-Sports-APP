@@ -2,9 +2,13 @@
 
 ## Current State Analysis
 
-### Existing Pages:
-- `/app/league/[shortCode]/rosters/page.tsx` - Uses static JSON data (`roster.json`), needs DB integration
-- `/app/team/page.tsx` - Uses query params (`leagueId`, `userId`), needs permission check for edit button
+### Implemented Pages:
+- ✅ `/app/league/[shortCode]/rosters/page.tsx` - **COMPLETED:** Uses database, fetches rosters from DB
+- ✅ `/app/league/[shortCode]/team/[teamId]/page.tsx` - **COMPLETED:** Has permission checks, shows edit button only for own team
+- ✅ `/app/league/[shortCode]/schedule/page.tsx` - **COMPLETED:** Displays all matchups organized by week
+- ✅ `/app/league/[shortCode]/schedule/[teamId]/page.tsx` - **COMPLETED:** Team-specific schedule page
+- ✅ `/app/league/[shortCode]/match/[matchId]/page.tsx` - **COMPLETED:** Head-to-head matchup view
+- ⚠️ `/app/league/[shortCode]/standings/page.tsx` - **PLACEHOLDER:** Page exists but not fully implemented
 
 ### Database Schema:
 - `matchups` table: `id`, `league_id`, `user1_id`, `user2_id`, `user1_score`, `user2_score`, `week_number`, `winner_id`
@@ -12,153 +16,47 @@
 - `rosters` table: Base roster slots
 - `roster_snapshots` table: Weekly roster snapshots for scoring
 
-## Proposed Page Structure
+## Current Page Structure
 
 ```
 app/
 ├── league/[shortCode]/
 │   ├── rosters/
-│   │   └── page.tsx (UPDATE: Fetch from DB, add trade button)
+│   │   └── page.tsx ✅ (Uses DB, displays all rosters)
 │   ├── schedule/
-│   │   ├── page.tsx (NEW: All matchups with scores)
+│   │   ├── page.tsx ✅ (All matchups by week)
 │   │   └── [teamId]/
-│   │       └── page.tsx (NEW: Team-specific schedule)
+│   │       └── page.tsx ✅ (Team-specific schedule)
 │   ├── match/
-│   │   └── [matchupId]/
-│   │       └── page.tsx (NEW: Head-to-head matchup view)
-│   └── standings/
-│       └── page.tsx (NEW: League standings with records)
-└── team/
-    └── page.tsx (UPDATE: Add permission check for edit button)
+│   │   └── [matchId]/  (Note: uses matchId, not matchupId)
+│   │       └── page.tsx ✅ (Head-to-head matchup view)
+│   ├── standings/
+│   │   └── page.tsx ⚠️ (Placeholder - needs implementation)
+│   └── team/
+│       └── [teamId]/
+│           └── page.tsx ✅ (Has permission checks)
 ```
 
-## Implementation Plan
+## Remaining Implementation Tasks
 
-### 1. Update Rosters Page (`/app/league/[shortCode]/rosters/page.tsx`)
+### ✅ Completed Features
+1. **Rosters Page** - Uses database, displays all league rosters
+2. **Team Page** - Has permission checks, shows edit button only for own team
+3. **Schedule Page** - Displays all matchups organized by week
+4. **Team Schedule Page** - Shows team-specific schedule
+5. **Match Page** - Head-to-head matchup view (uses `[matchId]` route parameter)
 
-**Changes:**
-- Convert from client component to server component
-- Fetch rosters from database using `TeamService` and `MembersService`
-- Display all league members' rosters
-- Add "Trade" button on each roster card (opens trade modal)
+### ⚠️ Partially Implemented
 
-**Data Flow:**
-```typescript
-// Server Component
-const RostersPage = async ({ params }) => {
-  const { shortCode } = await params;
-  const { user } = await requireAuth();
-  const league = await LeagueService.getLeagueByShortCode(shortCode);
-  const allMembers = await MembersService.getAllLeagueMembers(league.id);
-  const week = await TeamService.getWeek();
-  
-  // Fetch rosters for all members
-  const rostersWithPlayers = await Promise.all(
-    allMembers.map(async (member) => {
-      const roster = await TeamService.getRosterForWeek(
-        league.id, 
-        member.user_id, 
-        week.week_number
-      );
-      const enriched = await PlayerService.enrichRosterData(roster.data ?? []);
-      return { member, roster: enriched.data ?? [] };
-    })
-  );
-  
-  return <RostersView rosters={rostersWithPlayers} currentUserId={user.id} />;
-};
-```
+### 1. Standings Page (`/app/league/[shortCode]/standings/page.tsx`)
 
-### 2. Update Team Page (`/app/team/page.tsx`)
+**Status:** Page exists but is just a placeholder
 
-**Changes:**
-- Add permission check: Only show `EditTeamHeaderButton` if `userId === currentUser.id`
-- Add "Trade" button when viewing another team's page
-- Calculate and display actual W/L/D from matchups
-
-**Permission Logic:**
-```typescript
-const TeamPage = async ({ searchParams }) => {
-  const { user } = await requireAuth();
-  const params = await searchParams;
-  const userId = params.userId;
-  const isOwnTeam = user.id === userId;
-  
-  // ... existing data fetching ...
-  
-  // Calculate record from matchups
-  const record = await MatchupService.getTeamRecord(leagueId, userId);
-  
-  return (
-    <PageContainer>
-      <PageHeader
-        title={isOwnTeam ? "Your Team" : `${member.team_name}`}
-        actions={
-          isOwnTeam ? (
-            <EditTeamHeaderButton ... />
-          ) : (
-            <TradeButton fromUserId={user.id} toUserId={userId} leagueId={leagueId} />
-          )
-        }
-      />
-      <Scores wins={record.wins} losses={record.losses} draws={record.draws} />
-      {/* ... rest of page ... */}
-    </PageContainer>
-  );
-};
-```
-
-### 3. Create Schedule Page (`/app/league/[shortCode]/schedule/page.tsx`)
-
-**Purpose:** Display all matchups for the league organized by week
-
-**Data Structure:**
-```typescript
-interface ScheduleData {
-  week: number;
-  matchups: Array<{
-    id: string;
-    team1: { id: string; name: string; icon: string; score: number | null };
-    team2: { id: string; name: string; icon: string; score: number | null };
-    winner: string | null;
-    week_number: number;
-  }>;
-}
-```
-
-**Components:**
-- `ScheduleWeekCard` - Displays all matchups for a week
-- `MatchupCard` - Individual matchup with scores
-- Week selector/filter
-
-### 4. Create Team Schedule Page (`/app/league/[shortCode]/schedule/[teamId]/page.tsx`)
-
-**Purpose:** Show schedule for a specific team
-
-**Features:**
-- List all matchups for the team
-- Show opponent, week, scores, win/loss
-- Link to full matchup detail page
-
-### 5. Create Match Page (`/app/league/[shortCode]/match/[matchupId]/page.tsx`)
-
-**Purpose:** Head-to-head view of a matchup
-
-**Features:**
-- Side-by-side team comparison
-- Roster lineups for the week
-- Live/calculated scores
-- Player-by-player breakdown
-- Link to team pages
-
-**Components:**
-- `MatchupHeader` - Team names, scores, week info
-- `TeamRosterView` - Roster for each team
-- `ScoreBreakdown` - Detailed scoring breakdown
-
-### 6. Create Standings Page (`/app/league/[shortCode]/standings/page.tsx`)
-
-**Purpose:** League standings with records
+**Needs:**
+- Calculate standings from matchups
+- Display sortable table (by wins, win%, points)
+- Highlight current user's team
+- Link to team pages and schedules
 
 **Data Structure:**
 ```typescript
@@ -175,12 +73,9 @@ interface StandingsRow {
 }
 ```
 
-**Features:**
-- Sortable table (by wins, win%, points)
-- Highlight current user's team
-- Link to team pages and schedules
+### ❌ Not Yet Implemented
 
-### 7. Create Trade Modal Component
+### 2. Trade Modal Component
 
 **Location:** `/app/components/TradeModal/TradeModal.tsx`
 
@@ -202,31 +97,26 @@ interface TradeModalProps {
 }
 ```
 
-## Services Needed
+## Services Status
 
-### 1. MatchupService (`/lib/services/matchup/matchup_service.ts`)
+### ✅ Implemented Services
 
-```typescript
-export class MatchupService {
-  // Get all matchups for a league
-  static async getLeagueMatchups(leagueId: string): Promise<Result<Matchup[]>>;
-  
-  // Get matchups for a specific team
-  static async getTeamMatchups(leagueId: string, userId: string): Promise<Result<Matchup[]>>;
-  
-  // Get a specific matchup with enriched data
-  static async getMatchup(matchupId: string): Promise<Result<EnrichedMatchup>>;
-  
-  // Calculate team record (W/L/D)
-  static async getTeamRecord(leagueId: string, userId: string): Promise<Result<{ wins: number; losses: number; draws: number }>>;
-  
-  // Get standings for a league
-  static async getStandings(leagueId: string): Promise<Result<StandingsRow[]>>;
-  
-  // Calculate matchup scores from roster snapshots
-  static async calculateMatchupScores(matchupId: string, weekNumber: number): Promise<Result<{ user1Score: number; user2Score: number }>>;
-}
-```
+### 1. MatchupsService (`/lib/services/matchups/matchups_service.ts`)
+**Note:** Currently named `MatchupsService` (plural). Consider renaming to `MatchupService` (singular) for consistency.
+
+**Implemented Methods:**
+- `getMatchups(leagueId)` - Get all matchups for a league
+- `getMatchupById(matchupId)` - Get single matchup
+- `getMatchupDetails(matchupId)` - Get detailed matchup with team info and records
+- `getScheduleData(leagueId)` - Get schedule data organized by week
+- `getTeamSchedule(leagueId, userId)` - Get schedule for specific team
+- `getTeamRecord(leagueId, userId)` - Calculate team W/L/D record
+
+**Missing Methods:**
+- `getStandings(leagueId)` - Needed for standings page
+- `calculateMatchupScores(matchupId, weekNumber)` - Calculate scores from roster snapshots
+
+### ❌ Not Yet Implemented
 
 ### 2. TradeService (`/lib/services/trade/trade_service.ts`)
 
@@ -243,23 +133,22 @@ export class TradeService {
 }
 ```
 
-## Database Queries Needed
+## Database Queries Status
 
-### Matchup Queries (`/lib/database/queries/matchup_queries.ts`)
+### ✅ Implemented Queries
 
-```typescript
-// Get all matchups for a league
-export async function findByLeagueId(leagueId: string): Promise<Result<Matchup[]>>;
+### Matchup Queries (`/lib/database/queries/matchups_queries.ts`)
+**Note:** File is named `matchups_queries.ts` (plural). Consider renaming to `matchup_queries.ts` (singular) for consistency.
 
-// Get matchups for a specific team
-export async function findByTeam(leagueId: string, userId: string): Promise<Result<Matchup[]>>;
+**Implemented:**
+- `findByLeagueId(leagueId)` - Get all matchups for a league
+- `findById(matchupId)` - Get matchup by ID
 
-// Get matchup by ID
-export async function findById(matchupId: string): Promise<Result<Matchup>>;
+**May Need:**
+- `findByTeam(leagueId, userId)` - Get matchups for specific team (may be handled in service)
+- `findByWeek(leagueId, weekNumber)` - Get matchups by week (may be handled in service)
 
-// Get matchups by week
-export async function findByWeek(leagueId: string, weekNumber: number): Promise<Result<Matchup[]>>;
-```
+### ❌ Not Yet Implemented
 
 ### Trade Queries (`/lib/database/queries/trade_queries.ts`)
 
@@ -291,50 +180,204 @@ const canTrade = !isOwner && isLeagueMember; // Can trade with other teams
 
 ## Implementation Priority
 
-### Phase 1: Foundation
-- Create `MatchupService` and queries
-- Update rosters page to use DB
-- Add permission check to team page
+### ✅ Phase 1: Foundation - COMPLETED
+- ✅ Create `MatchupsService` and queries
+- ✅ Update rosters page to use DB
+- ✅ Add permission check to team page
 
-### Phase 2: Schedule & Match
-- Create schedule page (all matchups)
-- Create match page (head-to-head)
-- Create team schedule page
+### ✅ Phase 2: Schedule & Match - COMPLETED
+- ✅ Create schedule page (all matchups)
+- ✅ Create match page (head-to-head)
+- ✅ Create team schedule page
 
-### Phase 3: Standings
-- Create standings page
-- Calculate records from matchups
-- Add sorting and filtering
+### ⚠️ Phase 3: Standings - IN PROGRESS
+- ⚠️ Standings page exists but is placeholder
+- ❌ Calculate records from matchups (partially done in service)
+- ❌ Add sorting and filtering
+- ❌ Implement `getStandings()` method in MatchupsService
 
-### Phase 4: Trading
-- Create `TradeService` and queries
-- Create Trade Modal component
-- Integrate trade buttons on rosters and team pages
+### ❌ Phase 4: Trading - NOT STARTED
+- ❌ Create `TradeService` and queries
+- ❌ Create Trade Modal component
+- ❌ Integrate trade buttons on rosters and team pages
 
 ## Component Reusability
 
 **Shared Components:**
-- `TeamCard` - Display team info (name, icon, manager)
-- `MatchupCard` - Display matchup with scores
-- `RosterView` - Display roster (read-only for matchups)
-- `Scores` - Already exists, reuse for standings
+- ✅ `Scores` - Exists at `app/league/[shortCode]/team/[teamId]/components/Scores.tsx`
+- ✅ `RosterCard` - Exists at `app/league/components/RosterCard.tsx` (used in match page)
+- ✅ `ScheduleWeek` - Exists at `app/league/[shortCode]/schedule/ScheduleWeek.tsx`
+- ✅ `HeadToHead` - Exists at `app/league/[shortCode]/match/[matchId]/HeadToHead.tsx`
+- ⚠️ May need: `StandingsTable` component for standings page
 
-## Data Flow Example: Matchup Page
+## Data Flow Example: Matchup Page (✅ Implemented)
 
 ```
-User visits /league/[shortCode]/match/[matchupId]
+User visits /league/[shortCode]/match/[matchId]
   ↓
 Server Component fetches:
-  - Matchup by ID
+  - Matchup by ID (via MatchupsService.getMatchupDetails)
   - Team 1 member + profile
   - Team 2 member + profile
-  - Roster snapshots for both teams for the week
-  - Enriched player data
+  - Records for both teams
   ↓
-Calculate scores from roster snapshots + player_weekly
-  ↓
-Render MatchupPage with:
-  - MatchupHeader (teams, scores, week)
-  - TeamRosterView (side-by-side)
-  - ScoreBreakdown (optional)
+Render MatchPage with:
+  - HeadToHead component (teams, scores, week)
+  - RosterCard components for each team
 ```
+
+**Note:** Route uses `[matchId]` parameter, not `[matchupId]` as originally planned.
+
+## Code Organization & Naming Standards
+
+### Current Issues & Recommended Improvements
+
+#### 1. Naming Inconsistencies
+
+**Services - Singular vs Plural:**
+- **Issue:** `MatchupsService` (plural) exists but should follow singular naming convention
+- **Current:** `lib/services/matchups/matchups_service.ts` → `MatchupsService`
+- **Recommended:** 
+  - Rename to `lib/services/matchup/matchup_service.ts` → `MatchupService`
+  - Rename `lib/database/queries/matchups_queries.ts` → `matchup_queries.ts`
+- **Rationale:** Matches existing pattern: `DraftService`, `PlayerService`, `TeamService`, `LeagueService`
+- **Note:** This is a naming consistency issue - the service is fully functional as-is
+
+**Query Files:**
+- Align query file names with service names (use singular form)
+- Example: `matchups_queries.ts` → `matchup_queries.ts`
+
+#### 2. File Naming Conventions
+
+**Hook Files - Casing:**
+- **Issue:** `UseRosterCard.ts` uses PascalCase
+- **Current:** `app/league/[shortCode]/team/[teamId]/components/RosterCard/UseRosterCard.ts`
+- **Recommended:** Rename to `useRosterCard.ts` (camelCase)
+- **Rationale:** Matches existing hooks: `useDraftChannel.ts`, `usePickQueue.ts`, `useSettingsState.tsx`
+
+**Server Actions - Naming Consistency:**
+- **Issue:** Inconsistent suffixes - some end with `Action`, some don't
+- **Current Examples:**
+  - Has `Action`: `fetchLeagueSettingsAction`, `makeDraftPickAction`
+  - Missing `Action`: `fetchAllDraftData`, `fetchPlayerData`, `getProfile`
+- **Recommended:** Standardize all server actions to end with `Action` suffix
+  - `fetchAllDraftData` → `fetchAllDraftDataAction`
+  - `fetchPlayerData` → `fetchPlayerDataAction`
+  - `getProfile` → `getProfileAction`
+
+**Function Name Patterns:**
+- **Issue:** `createDraftActions` (plural) vs `createLeagueAction` (singular)
+- **Recommended:** Use singular form: `createDraftAction`
+
+#### 3. Component Organization
+
+**Root-Level Components:**
+- **Issue:** Some components at root of `app/components/`:
+  - `CreateALeagueCard.tsx`
+  - `JoinALeagueCard.tsx`
+- **Recommended:** Organize into domain folders:
+  ```
+  app/components/League/
+    CreateLeagueCard.tsx  (also rename: remove "A")
+    JoinLeagueCard.tsx
+  ```
+
+**Deep Nesting:**
+- **Current:** Very deep paths like:
+  ```
+  app/league/[shortCode]/team/[teamId]/components/RosterCard/Drag&DropLineUp/
+  ```
+- **Recommendation:** 
+  - Keep co-located if feature-specific
+  - Move to `app/components/Roster/` if reusable across features
+  - Document component organization patterns
+
+#### 4. Directory Structure
+
+**Services Organization:**
+- **Current:** Good domain-based organization
+- **Structure:**
+  ```
+  lib/services/
+    league/
+      leagues_service.ts
+      members_service.ts
+      settings_service.ts
+    draft/
+      draft_service.ts
+    player/
+      player_service.ts
+    team/
+      team_service.ts
+    matchup/  (should be singular, not matchups/)
+      matchup_service.ts
+  ```
+
+**Hooks Organization:**
+- **Current:** Mixed - some co-located, some in `hooks/` folders
+- **Recommended Standard:**
+  - Page/feature-specific hooks: Co-locate with components
+  - Shared hooks: Consider `app/hooks/` or `lib/hooks/` for reusable hooks
+
+**Types Organization:**
+- **Current:** Good separation in `lib/types/`
+- **Suggestion:** Consider domain-based subfolders with barrel exports:
+  ```
+  lib/types/league/
+    index.ts
+    league_types.ts
+    members_types.ts
+    settings_types.ts
+  ```
+
+**Constants Organization:**
+- **Current:** `lib/constants/assets.ts`, `lib/constants/character-data.ts`
+- **Good:** Centralized constants
+- **Suggestion:** Consider subfolders if it grows:
+  ```
+  lib/constants/
+    assets/
+      teams.ts
+      players.ts
+    game/
+      character-data.ts
+  ```
+
+### Priority Recommendations
+
+**High Priority:**
+1. ✅ Rename `MatchupsService` → `MatchupService` and related files
+2. ✅ Rename `UseRosterCard.ts` → `useRosterCard.ts`
+3. ✅ Standardize server action naming (add `Action` suffix consistently)
+
+**Medium Priority:**
+4. ✅ Organize root-level components into domain folders
+5. ✅ Standardize hook file naming (camelCase)
+6. ✅ Rename `createDraftActions` → `createDraftAction`
+
+**Low Priority:**
+7. Consider flattening deeply nested component structures
+8. Add barrel exports for types if needed
+9. Document component organization patterns in this file
+
+### Naming Conventions Summary
+
+**Services:**
+- Use singular form: `MatchupService`, `DraftService`, `PlayerService`
+- File: `*_service.ts` (e.g., `matchup_service.ts`)
+
+**Queries:**
+- Use singular form to match services: `matchup_queries.ts`
+- File: `*_queries.ts`
+
+**Server Actions:**
+- Always end with `Action` suffix: `createDraftAction`, `fetchPlayerDataAction`
+- Use singular form: `createDraftAction` (not `createDraftActions`)
+
+**Hooks:**
+- Use camelCase: `useRosterCard.ts` (not `UseRosterCard.ts`)
+- Prefix with `use`: `useDraftChannel`, `usePickQueue`
+
+**Components:**
+- Use PascalCase: `CreateLeagueCard.tsx`
+- Organize by domain when possible: `app/components/League/`

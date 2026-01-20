@@ -1,0 +1,74 @@
+const REAL_TEAM_ASSETS = {
+    icons: {
+        "Andy's Fandys": "/assets/RealTeams/Icon/Andy's Fandys-icon.png",
+        "CJYA monkeys": "/assets/RealTeams/Icon/CJYA monkeys-icon.png",
+        "DGR Dingers": "/assets/RealTeams/Icon/DGR Dingers-icon.png",
+        "Golf Rules": "/assets/RealTeams/Icon/Golf Rules-icon.png",
+        "Lightorious Swingers": "/assets/RealTeams/Icon/Lightorious Swingers-icon.png",
+        "Moarf23 Lobsters": "/assets/RealTeams/Icon/Moarf23 Lobsters-icon.png",
+        "Oogy Gooners": "/assets/RealTeams/Icon/Oogy Gooners-icon.png",
+        "Phillie Cheesesteaks": "/assets/RealTeams/Icon/Phillie Cheesesteaks-icon.png",
+        "Virgins": "/assets/RealTeams/Icon/Virgins-icon.png",
+        "Vswed Bombers": "/assets/RealTeams/Icon/Vswed Bombers-icon.png",
+        "Wet Blankets": "/assets/RealTeams/Icon/Wet Blankets-icon.png",
+        "Wishlist Curiousity": "/assets/RealTeams/Icon/Wishlist Curiousity-icon.png"
+    },
+    jerseys: {
+        "Andy's Fandys": "/assets/RealTeams/Jersey/Andy's Fandys-jersey.webp",
+        "CJYA monkeys": "/assets/RealTeams/Jersey/CJYA monkeys-jersey.webp",
+        "DGR Dingers": "/assets/RealTeams/Jersey/DGR Dingers-jersey.webp",
+        "Golf Rules": "/assets/RealTeams/Jersey/Golf Rules-jersey.webp",
+        "Lightorious Swingers": "/assets/RealTeams/Jersey/Lightorious Swingers-jersey.webp",
+        "Moarf23 Lobsters": "/assets/RealTeams/Jersey/Moarf23 Lobsters-jersey.webp",
+        "Oogy Gooners": "/assets/RealTeams/Jersey/Oogy Gooners-jersey.webp",
+        "Phillie Cheesesteaks": "/assets/RealTeams/Jersey/Phillie Cheesesteaks-jersey.webp",
+        "Virgins": "/assets/RealTeams/Jersey/Virgins-jersey.webp",
+        "Vswed Bombers": "/assets/RealTeams/Jersey/Vswed Bombers-jersey.webp",
+        "Wet Blankets": "/assets/RealTeams/Jersey/Wet Blankets-jersey.webp",
+        "Wishlist Curiousity": "/assets/RealTeams/Jersey/Wishlist Curiousity-jersey.webp"
+    },
+    logos: {
+        "Andy's Fandys": "/assets/RealTeams/Logo/Andy's Fandys-logo.png",
+        "CJYA monkeys": "/assets/RealTeams/Logo/CJYA monkeys-logo.png",
+        "DGR Dingers": "/assets/RealTeams/Logo/DGR Dingers-logo.png",
+        "Golf Rules": "/assets/RealTeams/Logo/Golf Rules-logo.png",
+        "Lightorious Swingers": "/assets/RealTeams/Logo/Lightorious Swingers-logo.png",
+        "Moarf23 Lobsters": "/assets/RealTeams/Logo/Moarf23 Lobsters-logo.png",
+        "Oogy Gooners": "/assets/RealTeams/Logo/Oogy Gooners-logo.png",
+        "Phillie Cheesesteaks": "/assets/RealTeams/Logo/Phillie Cheesesteaks-logo.png",
+        "Virgins": "/assets/RealTeams/Logo/Virgins-logo.png",
+        "Vswed Bombers": "/assets/RealTeams/Logo/Vswed Bombers-logo.png",
+        "Wet Blankets": "/assets/RealTeams/Logo/Wet Blankets-logo.png",
+        "Wishlist Curiousity": "/assets/RealTeams/Logo/Wishlist Curiousity-logo.png"
+    },
+    texts: {
+        "CJYA monkeys": "/assets/RealTeams/Text/CJYA monkeys-text.png",
+        "DGR Dingers": "/assets/RealTeams/Text/DGR Dingers-text.png",
+        "Golf Rules": "/assets/RealTeams/Text/Golf Rules-text.png",
+        "Lightorious Swingers": "/assets/RealTeams/Text/Lightorious Swingers-text.png",
+        "Moarf23 Lobsters": "/assets/RealTeams/Text/Moarf23 Lobsters-text.png",
+        "Oogy Gooners": "/assets/RealTeams/Text/Oogy Gooners-text.png",
+        "Phillie Cheesesteaks": "/assets/RealTeams/Text/Phillie Cheesesteaks-text.png",
+        "Virgins": "/assets/RealTeams/Text/Virgins-text.png",
+        "Vswed Bombers": "/assets/RealTeams/Text/Vswed Bombers-text.png",
+        "Wet Blankets": "/assets/RealTeams/Text/Wet Blankets-text.png",
+        "Wishlist Curiousity": "/assets/RealTeams/Text/Wishlist Curiousity-text.png"
+    }
+}
+
+
+export function getRealTeamIcon(name: string): string | null {
+    return REAL_TEAM_ASSETS.icons[name as keyof typeof REAL_TEAM_ASSETS.icons] ?? null;
+}
+
+export function getRealTeamJersey(name: string): string | null {
+    return REAL_TEAM_ASSETS.jerseys[name as keyof typeof REAL_TEAM_ASSETS.jerseys] ?? null;
+}
+
+export function getRealTeamLogo(name: string): string | null {
+    return REAL_TEAM_ASSETS.logos[name as keyof typeof REAL_TEAM_ASSETS.logos] ?? null;
+}
+
+export function getRealTeamText(name: string): string | null {
+    return REAL_TEAM_ASSETS.texts[name as keyof typeof REAL_TEAM_ASSETS.texts] ?? null;
+}

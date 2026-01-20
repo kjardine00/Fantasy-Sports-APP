@@ -47,7 +47,7 @@ export interface MatchupDetails {
     user2Record: { wins: number; losses: number; draws: number };
 }
 
-export class MatchupsService {
+export class MatchupService {
     static async getMatchups(leagueId: string): Promise<Result<Matchup[]>> {
         const result = await findByLeagueId(leagueId);
         if (result.error || !result.data) {

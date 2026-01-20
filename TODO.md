@@ -20,7 +20,7 @@
 
 ## 🐛 BUGS
 
-- [ ] Team page - the draft countdown doesn't convert correctly
+- [x] Team page - the draft countdown doesn't convert correctly (Couldn't replicate)
 - [x] Team page - edit mode changing weeks doesn't show the different weeks' rosters
 - [x] Fix the pickqueue drag and drop so the delete button is accessible
 - [ ] TeamPage loads the Setlineup very slowly
@@ -34,7 +34,7 @@
 
 - [ ] Score Tracking
 - [ ] Stat Retrieval
-- [ ] Player Trading?
+- [ ] Player Trading
 
 ---
 
@@ -106,3 +106,10 @@
 - [?] Draft completed did not change to true
 - [ ] Last pick r1 is causing first pick of r2 to skip causing the draft to break, I think this also breaks the auto-pick - **NEEDS TESTING**
 
+==================
+
+league-logo 1600px x 896px
+text 3333 * 347
+logo 2040 * 720
+icon 1200 * 1200
+jersey 800 * 800

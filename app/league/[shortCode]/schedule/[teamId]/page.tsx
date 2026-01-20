@@ -2,7 +2,7 @@ import { PageContainer, PageHeader } from '@/app/components/Layout'
 import Link from 'next/link'
 import React from 'react'
 import { LeagueService } from '@/lib/services/league/leagues_service'
-import { MatchupsService } from '@/lib/services/matchups/matchups_service'
+import { MatchupService } from '@/lib/services/matchup/matchups_service'
 import { MembersService } from '@/lib/services/league/members_service'
 import { redirect } from 'next/navigation'
 import { getDefaultTeamIcon } from '@/lib/constants/assets'
@@ -81,7 +81,7 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
   });
 
   // Fetch team schedule data
-  const scheduleResult = await MatchupsService.getTeamScheduleData(leagueId, userId);
+  const scheduleResult = await MatchupService.getTeamScheduleData(leagueId, userId);
   if (scheduleResult.error) {
     console.error("Failed to fetch team schedule data:", scheduleResult.error);
   }

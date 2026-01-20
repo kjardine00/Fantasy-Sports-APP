@@ -1,10 +1,10 @@
 import Link from "next/link";
-import React from "react";
 import { getCurrentUser } from "@/lib/contexts/UserContext";
 import DefaultLinks from "./components/DefaultLinks";
 import AuthButtons from "./components/AuthButtons";
 import MyLeaguesDropdown from "./components/MyLeaguesDropdown";
 import LogoutButton from "@/app/components/LogoutButton";
+import Image from "next/image";
 
 const Navbar = async ({ visible }: { visible: boolean }) => {
   const { user } = await getCurrentUser();
@@ -18,7 +18,10 @@ const Navbar = async ({ visible }: { visible: boolean }) => {
       {/* Logo / Right Side of the navbar*/}
       <div className="flex-1">
         <Link className="text-xl md:text-2xl px-4 md:px-6 font-bold tracking-tight" href="/">
-          Fantasy Sports
+          <span className="flex items-center gap-2">
+            <Image src="/assets/league-logo.png" alt="Fantasy Sports" width={1600} height={896} className="w-auto h-16 m-1" />
+            Fantasy League
+          </span>
         </Link>
       </div>
 
