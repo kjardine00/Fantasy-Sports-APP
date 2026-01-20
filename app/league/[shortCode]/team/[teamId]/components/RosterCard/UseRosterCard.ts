@@ -164,6 +164,10 @@ export const useRosterCard = ({
     setOriginalRoster(roster);
     if (!editMode) {
       setLineupState(null);
+    } else {
+      // When in edit mode and roster changes (e.g., week change), update lineupState
+      const newLineupState = rosterToLineupState(roster, ZONE_LIMITS);
+      setLineupState(newLineupState);
     }
   }, [roster, editMode]);
 
