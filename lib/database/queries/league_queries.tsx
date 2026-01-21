@@ -207,13 +207,13 @@ export async function existsByShortCode(shortCode: string) : Promise<Result<bool
 }
 
 /**
- * Finds all public leagues with member_count and invite_token.
- * @returns Array of public leagues with member_count and invite_token properties
+ * Finds all public leagues with joined_members and invite_token.
+ * @returns Array of public leagues with joined_members and invite_token properties
  */
-export async function findPublicLeagues(): Promise<Result<(League & { member_count: number; invite_token?: string })[]>> {
+export async function findPublicLeagues(): Promise<Result<(League & { joined_members: number; invite_token?: string })[]>> {
     const supabase = await createClient();
     
-    // First, fetch all public leagues
+    // Fetch all public leagues with joined_members (now from database column)
     const { data: leagues, error: leaguesError } = await supabase
         .from(TABLES.LEAGUES)
         .select("*")
@@ -228,17 +228,7 @@ export async function findPublicLeagues(): Promise<Result<(League & { member_cou
         return success([]);
     }
     
-    // Get member counts for all leagues in a single query
     const leagueIds = leagues.map(league => league.id);
-    const { data: memberCounts, error: countError } = await supabase
-        .from(TABLES.LEAGUES_MEMBERS)
-        .select("league_id")
-        .in("league_id", leagueIds)
-        .neq("status", "Deleted");
-    
-    if (countError) {
-        return failure(countError.message);
-    }
     
     // Get generic invite tokens for all leagues
     const { data: invites, error: invitesError } = await supabase
@@ -253,22 +243,16 @@ export async function findPublicLeagues(): Promise<Result<(League & { member_cou
         console.warn("Error fetching invite tokens:", invitesError.message);
     }
     
-    // Count members per league
-    const countMap = new Map<string, number>();
-    (memberCounts || []).forEach((member: { league_id: string }) => {
-        countMap.set(member.league_id, (countMap.get(member.league_id) || 0) + 1);
-    });
-    
     // Map invite tokens per league
     const inviteTokenMap = new Map<string, string>();
     (invites || []).forEach((invite: { league_id: string; token: string }) => {
         inviteTokenMap.set(invite.league_id, invite.token);
     });
     
-    // Merge counts and invite tokens with leagues
+    // Merge joined_members (from database) and invite tokens with leagues
     const leaguesWithCounts = leagues.map(league => ({
         ...league,
-        member_count: countMap.get(league.id) || 0,
+        joined_members: (league as any).joined_members ?? 0, // Use joined_members from database
         invite_token: inviteTokenMap.get(league.id)
     }));
     

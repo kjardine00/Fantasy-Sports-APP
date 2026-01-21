@@ -3,8 +3,6 @@ import { TABLES } from "@/lib/database/tables";
 import { Invite, InviteInsert } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
 
-// Find, Create, Update, Delete, Exists, Count
-
 // ============== FIND ==============
 export async function findById(inviteId: string): Promise<Result<Invite>> {
   const supabase = await createClient();

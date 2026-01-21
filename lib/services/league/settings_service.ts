@@ -82,14 +82,13 @@ export class SettingsService {
       // Draft doesn't exist, create it when scheduling
       const newDraft: DraftInsert = {
         league_id: leagueId,
-        is_active: false,
+        status: "not_started",
         current_pick: 1,
         current_round: 1,
         total_rounds: form.rosterSize,
         pick_time_limit_seconds: form.timePerPick,
         draft_order_type: form.draftType,
         scheduled_start: form.scheduledStart || null,
-        is_completed: false,
       };
 
       const createdDraftResult = await createDraft(newDraft);

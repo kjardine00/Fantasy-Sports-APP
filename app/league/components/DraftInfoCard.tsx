@@ -106,7 +106,7 @@ const DraftInfoCard = () => {
   const settings = league.settings as LeagueSettings | null;
   let isLeagueFull = allMembers.length >= (settings?.numberOfTeams ?? 0);
   let isDraftScheduled = draft?.scheduled_start ? true : false;
-  let isDraftCompleted = league.draft_completed;
+  let isDraftCompleted = league.draft_status === "completed";
   let draftSoon = (() => {
     if (!draft?.scheduled_start) return false;
     const now = new Date();
@@ -117,7 +117,7 @@ const DraftInfoCard = () => {
     const msUntilStart = start.getTime() - now.getTime();
     return msUntilStart > 0 && msUntilStart <= 60 * 60 * 1000; // within the next hour
   })();
-  let draftStarted = draft?.is_active;
+  let draftStarted = draft?.status === "in_progress";
 
   if (loading) return <div></div>;
   if (isDraftCompleted) return null;

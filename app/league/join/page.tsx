@@ -7,23 +7,23 @@ import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import IconDefault from "@/app/components/Default/IconDefault";
 
 const JoinLeaguePage = async () => {
-  // Fetch leagues on the server with member_count
+  // Fetch leagues on the server with joined_members
   const result = await findPublicLeagues();
   
   if (result.error) {
     console.error("Error fetching public leagues:", result.error);
   }
 
-  // Filter out full leagues and map member_count to currentMembers for the component
+  // Filter out full leagues and map joined_members to currentMembers for the component
   const leaguesWithMembers = (result.data ?? [])
     .filter((league) => {
       const settings = league.settings as LeagueSettings | null;
       const maxTeams = settings?.numberOfTeams ?? 0;
-      return maxTeams > league.member_count;
+      return maxTeams > (league as any).joined_members;
     })
-    .map(({ member_count, invite_token, ...league }) => ({
+    .map(({ joined_members, invite_token, ...league }) => ({
       ...league,
-      currentMembers: member_count,
+      currentMembers: (league as any).joined_members ?? 0,
       inviteToken: invite_token,
     })) as (League & { currentMembers: number; inviteToken?: string })[];
 

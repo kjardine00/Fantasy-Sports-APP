@@ -85,8 +85,8 @@ const SettingsPage = () => {
   }, [league.id]);
 
   // Check if editing should be disabled
-  const isDraftActive = draft?.is_active === true;
-  const isDraftCompleted = league.draft_completed === true;
+  const isDraftActive = draft?.status === "in_progress";
+  const isDraftCompleted = league.draft_status === "completed";
   const isEditingDisabled = isDraftActive || isDraftCompleted;
 
   // Auto-enable edit mode when coming from draft card (only if editing is allowed)

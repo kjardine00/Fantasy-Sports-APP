@@ -3,8 +3,6 @@ import { TABLES } from "@/lib/database/tables";
 import { Result, success, failure } from "@/lib/types";
 import { DraftQueue, DraftQueueInsert } from "@/lib/types";
 
-// Emojis for logging : ❌ ✅ ⚠️ 💾
-// ============== FIND ==============
 export async function find(draftId: string): Promise<Result<DraftQueue[]>> {
   const supabase = await createClient();
   const { data, error } = await supabase

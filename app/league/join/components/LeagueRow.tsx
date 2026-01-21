@@ -37,7 +37,7 @@ const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) =>
             <span>
               <span className="font-semibold">Status:</span>{" "}
               <span className="badge badge-sm">
-                {league.draft_completed ? "Draft Complete" : "Draft Pending"}
+                {league.draft_status === "completed" ? "Draft Complete" : "Draft Pending"}
               </span>
             </span>
             {draftDate && (

@@ -142,7 +142,7 @@ const DraftOrder = () => {
       isLoading,
       hasDraft: !!draft,
       draftId: draft?.id,
-      draftIsActive: draft?.is_active,
+      draftIsActive: draft?.status === "in_progress",
       allMembersCount: allMembers?.length ?? 0,
       sortedMembersCount: sortedMembers?.length ?? 0,
       hasCurrentDrafter: !!currentDrafter,
@@ -164,7 +164,7 @@ const DraftOrder = () => {
 
   // Only show "No Active Drafter" if we have draft data AND draft is active BUT no current drafter
   // This prevents showing the message while data is still loading
-  if (!currentDrafter && draft && draft.is_active) {
+  if (!currentDrafter && draft && draft.status === "in_progress") {
     console.warn("[DraftOrder] No active drafter but draft is active", {
       draftId: draft.id,
       current_user_id: draft.current_user_id,
@@ -174,7 +174,7 @@ const DraftOrder = () => {
   }
 
   // If draft exists but isn't active yet, show loading
-  if (draft && !draft.is_active) {
+  if (draft && draft.status !== "in_progress") {
     console.log("[DraftOrder] Draft exists but not active yet");
     return <div>Loading draft order...</div>;
   }

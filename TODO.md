@@ -20,12 +20,12 @@
 
 ## 🐛 BUGS
 
+- [ ] Last pick r1 is causing first pick of r2 to skip causing the draft to break (also breaks the auto-pick) - **NEEDS TESTING**
+- [ ] TeamPage loads the Setlineup very slowly
 - [x] Team page - the draft countdown doesn't convert correctly (Couldn't replicate)
+- [x] Spacing on the title on PageHeader component needs more padding
 - [x] Team page - edit mode changing weeks doesn't show the different weeks' rosters
 - [x] Fix the pickqueue drag and drop so the delete button is accessible
-- [ ] TeamPage loads the Setlineup very slowly
-- [x] Spacing on the title on PageHeader component needs more padding
-- [ ] Last pick r1 is causing first pick of r2 to skip causing the draft to break (also breaks the auto-pick) - **NEEDS TESTING**
 - [x] Fix the team matches page because rn it fetches based on the matchups not based on user and its round about and kinda foul
 
 ---

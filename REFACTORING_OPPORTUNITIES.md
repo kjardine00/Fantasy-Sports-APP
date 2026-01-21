@@ -2,39 +2,12 @@
 
 ## Database Denormalization & Column Additions
 
-### High Priority
-
-**1. Leagues: Flatten JSONB settings to columns**
-- **Current:** `settings` JSONB column with nested object
-- **Add columns:** `number_of_teams`, `roster_size`, `total_starting_players`, `allow_duplicate_picks`, `number_of_duplicate_picks`, `use_chemistry`, `chemistry_multiplier`, `use_big_plays`, `big_plays_multiplier`
-- **Impact:** Eliminates JSON parsing, enables direct queries/filtering
-
-**2. Leagues: Add member_count computed column**
-- **Current:** Counts members in JS via separate query
-- **Add:** `member_count INTEGER` with trigger to auto-update
-- **Impact:** Eliminates 2 queries + JS aggregation in `findPublicLeagues()`
-
 **3. Players: Denormalize character stats**
 - **Current:** Looks up from `character-data.ts` constant file
 - **Add columns:** `batting_stat_bar`, `pitching_stat_bar`, `fielding_stat_bar`, `running_stat_bar`, `character_class`, `chemistry_table_id`
 - **Impact:** Removes constant file lookup, enables direct queries
 
-**4. Players: Add character_icon_path column**
-- **Current:** Looks up from `assets.ts` constant file
-- **Add:** `character_icon_path TEXT`
-- **Impact:** Removes constant file lookup
-
-**5. Real Teams: Add jersey_icon_path column**
-- **Current:** Looks up from `assets.ts` constant file
-- **Add:** `jersey_icon_path TEXT`
-- **Impact:** Removes constant file lookup
-
 ### Medium Priority
-
-**6. Leagues: Add is_full computed column**
-- **Current:** Calculates `member_count >= numberOfTeams` in JS
-- **Add:** `is_full BOOLEAN GENERATED ALWAYS AS (member_count >= number_of_teams) STORED`
-- **Impact:** Simplifies filtering logic
 
 **7. Team Weekly Stats: Create aggregation table**
 - **Current:** Sums `player_points` in JS per week

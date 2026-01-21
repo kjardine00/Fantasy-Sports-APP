@@ -3,9 +3,6 @@ import { TABLES } from "@/lib/database/tables";
 import { Result, success, failure } from "@/lib/types";
 import { Draft, DraftInsert } from "@/lib/types";
 
-// Emojis for logging : ❌ ✅ ⚠️ 💾
-// ============== FIND ==============
-
 export async function find(draftId: string) : Promise<Result<Draft>> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -48,7 +45,7 @@ export async function findReadyToStart() {
     const { data: draftsToStart, error } = await supabase
     .from(TABLES.DRAFTS)
     .select("id, league_id")
-    .eq("is_active", false)
+    .eq("status", "not_started")
     .not("scheduled_start", "is", null)
     .lte("scheduled_start", new Date().toISOString());
 
@@ -78,7 +75,7 @@ export async function findActive(leagueId: string) {
     .from(TABLES.DRAFTS)
     .select("*")
     .eq("league_id", leagueId)
-    .eq("is_active", true)
+    .eq("status", "in_progress")
     .maybeSingle();
 
   return { data, error };
@@ -107,7 +104,7 @@ export async function start(draftId: string, firstUserId: string, pickDeadline: 
   const { data, error } = await supabase
     .from(TABLES.DRAFTS)
     .update({
-      is_active: true,
+      status: "in_progress",
       scheduled_start: now, // Update scheduled_start to current time when starting early (satisfies valid_times constraint: started_at >= scheduled_start)
       started_at: now, // Set started_at to current time
       current_user_id: firstUserId,
@@ -127,7 +124,7 @@ export async function end(draftId: string) {
   const { data, error } = await supabase
     .from(TABLES.DRAFTS)
     .update({
-      is_active: false,
+      status: "completed",
       ended_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     })

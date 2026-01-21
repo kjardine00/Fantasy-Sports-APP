@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useDraft } from "../../context/DraftContext";
-import { reorderQueueItemsAction, autoDraftPickAction, makeDraftPickAction } from "@/lib/server_actions/draft_actions";
+import { reorderQueueItemsAction, autoDraftPickAction, makeDraftPickAction, removeFromQueueAction } from "@/lib/server_actions/draft_actions";
 import { usePickQueue } from "../../hooks/usePickQueue";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import { SortableList } from "@/app/components/Sortable/SortableList";
@@ -44,6 +44,7 @@ const PickQueue = () => {
   const [items, setItems] = useState<QueueItemWithRequiredId[]>([]);
   const lastAutopickPickRef = useRef<number | null>(null);
   const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
+  const [deletingPlayerId, setDeletingPlayerId] = useState<string | null>(null);
 
   // Sync local state with context when myQueue changes
   // Filter out items without IDs since SortableList requires them
@@ -149,6 +150,26 @@ const PickQueue = () => {
     }
   };
 
+  const handleDeletePlayer = async (playerId: string) => {
+    if (!draft?.id || !playerId) {
+      console.error("❌ Missing required data for delete action");
+      return;
+    }
+
+    setDeletingPlayerId(playerId);
+
+    try {
+      await removeFromQueueAction(draft.id, playerId);
+      console.log("✅ Player removed from queue successfully");
+      // Refresh queue after deletion
+      await refreshMyQueue();
+    } catch (err) {
+      console.error("❌ Error removing player from queue:", err);
+    } finally {
+      setDeletingPlayerId(null);
+    }
+  };
+
   return (
     <div>
       <div className="flex justify-between items-center text-lg font-bold mb-4">
@@ -190,13 +211,22 @@ const PickQueue = () => {
                     />
                     <div className="text-lg flex-1">{player.name}</div>
                     <ButtonDefault
-                      onClick={() => handlePickPlayer(queueItem.player_id)}
+                      onClick={() => isOnTheClock 
+                        ? handlePickPlayer(queueItem.player_id)
+                        : handleDeletePlayer(queueItem.player_id)
+                      }
                       className="min-w-16 max-w-32"
-                      variant="accent"
-                      disabled={!isOnTheClock || pickingPlayerId === queueItem.player_id}
-                      aria-label="Pick"
+                      variant={isOnTheClock ? "accent" : "error"}
+                      disabled={
+                        (isOnTheClock && pickingPlayerId === queueItem.player_id) ||
+                        (!isOnTheClock && deletingPlayerId === queueItem.player_id)
+                      }
+                      aria-label={isOnTheClock ? "Pick" : "Delete"}
                     >
-                      {pickingPlayerId === queueItem.player_id ? "..." : "Pick"}
+                      {isOnTheClock 
+                        ? (pickingPlayerId === queueItem.player_id ? "..." : "Pick")
+                        : (deletingPlayerId === queueItem.player_id ? "..." : "Delete")
+                      }
                     </ButtonDefault>
                   </div>
                   <DragHandle attributes={attributes} listeners={listeners} />

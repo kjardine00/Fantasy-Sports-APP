@@ -88,7 +88,7 @@ const LeaguePage = () => {
                     </p>
                     <p>
                       <span className="font-medium">Status:</span>{" "}
-                      {league.draft_completed
+                      {league.draft_status === "completed"
                         ? "Draft Complete"
                         : "Draft Pending"}
                     </p>

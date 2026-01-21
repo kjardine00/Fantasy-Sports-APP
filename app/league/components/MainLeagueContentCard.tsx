@@ -37,7 +37,7 @@ const MainLeagueContentCard = () => {
             >
               Members
             </ButtonDefault>
-            {league.draft_completed && (
+            {league.draft_status === "completed" && (
               <>
                 <ButtonDefault
                   href={`/league/${league.short_code || ""}/rosters`}

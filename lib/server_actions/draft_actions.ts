@@ -146,7 +146,7 @@ export async function startDraftNowAction(draftId: string) {
     return { data: null, error: "Draft not found" };
   }
 
-  if (draftData.is_active === true) {
+  if (draftData.status === "in_progress") {
     return { data: null, error: "Draft already started" };
   }
 
@@ -217,7 +217,7 @@ export async function updateScheduledStartAction(
 
   const { data: draft } = await supabase
     .from("drafts")
-    .select("is_active, league_id, leagues!inner(owner_id)")
+    .select("status, league_id, leagues!inner(owner_id)")
     .eq("id", draftId)
     .single();
 
@@ -225,7 +225,7 @@ export async function updateScheduledStartAction(
     return { data: null, error: "Draft not found" };
   }
 
-  if (draft.is_active === true) {
+  if (draft.status === "in_progress") {
     return { data: null, error: "Draft already started" };
   }
 

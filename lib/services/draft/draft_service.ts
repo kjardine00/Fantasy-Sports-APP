@@ -104,13 +104,12 @@ export class DraftService {
 
     const newDraft: DraftInsert = {
       league_id: leagueId,
-      is_active: false,
+      status: "not_started",
       current_pick: 1,
       current_round: 1,
       total_rounds: totalRounds,
       pick_time_limit_seconds: 90,
       draft_order_type: draftType,
-      is_completed: false,
     };
 
     const { data, error } = await create(newDraft);
@@ -129,7 +128,7 @@ export class DraftService {
       return { data: null, error: "Draft not found" };
     }
 
-    if (draft.is_active === true) {
+    if (draft.status === "in_progress") {
       return { data: null, error: "Draft already started" };
     }
 
@@ -233,6 +232,7 @@ export class DraftService {
     }
 
     // End the draft (update drafts table)
+    // The trigger will automatically update leagues.draft_status to 'completed'
     const { data, error } = await endDraftQuery(draftId);
 
     if (error) {
@@ -240,20 +240,7 @@ export class DraftService {
       return { data: null, error: error.message };
     }
 
-    // Update the league's draft_completed field
-    const leagueUpdateResult = await updateLeague({
-      id: draft.league_id,
-      draft_completed: true,
-    });
-
-    if (leagueUpdateResult.error) {
-      console.error("❌ Error updating league draft_completed:", leagueUpdateResult.error);
-      // Don't fail the entire operation, but log the error
-      // The draft is already ended, so we'll continue
-    } else {
-      console.log("✅ League draft_completed updated to true");
-    }
-
+    // Note: leagues.draft_status is automatically updated by trigger when draft.status changes
     return { data, error: null };
   }
 
@@ -480,7 +467,7 @@ export class DraftService {
           await new Promise(resolve => setTimeout(resolve, 100));
           
           const { data: draft, error: draftError } = await findById(draftId);
-          if (!draftError && draft && draft.is_active && draft.pick_time_limit_seconds) {
+          if (!draftError && draft && draft.status === "in_progress" && draft.pick_time_limit_seconds) {
             // Only update if the deadline hasn't been set or is in the past
             // This prevents overwriting a deadline that was already set by the edge function
             const currentDeadline = draft.pick_deadline ? new Date(draft.pick_deadline).getTime() : 0;

@@ -15,7 +15,7 @@ const MyLeaguesDropdown = async ({ userId }: { userId: string }) => {
   }
 
   return (
-    <div className="dropdown dropdown-end">
+    <div className="dropdown dropdown-bottom">
       <div
         tabIndex={0}
         role="button"
@@ -25,7 +25,8 @@ const MyLeaguesDropdown = async ({ userId }: { userId: string }) => {
       </div>
       <ul
         tabIndex={0}
-        className="menu menu-md dropdown-content bg-base-200 rounded-box z-[1] w-52 p-2 shadow mt-1"
+        className="menu menu-md dropdown-content bg-base-200 rounded-box z-[60] w-52 p-2 shadow"
+        style={{ top: '100%', marginTop: '0.5rem' }}
       >
         <MyLeagues userId={userId} />
       </ul>

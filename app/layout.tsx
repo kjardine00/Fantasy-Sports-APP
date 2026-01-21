@@ -36,7 +36,7 @@ export default function RootLayout({
             <Navbar visible={true} />
             <AlertContainer />
             <AuthModal /> {/* This renders the modal when needed */}
-            <main className="flex-1 pt-16">
+            <main className="flex-1 pt-20">
               {children}
             </main>
           </AuthModalProvider>

@@ -68,7 +68,7 @@ const TeamPage = async ({ params }: TeamPageProps) => {
   const rosterWithPlayers = await PlayerService.enrichRosterData(
     rosterResult.data ?? []
   );
-  const isDraftCompleted = draft.data?.is_completed ?? false;
+  const isDraftCompleted = draft.data?.status === "completed";
 
   return (
     <PageContainer>

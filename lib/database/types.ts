@@ -151,13 +151,12 @@ export type Database = {
           draft_order_type: string | null
           ended_at: string | null
           id: string
-          is_active: boolean | null
-          is_completed: boolean
           league_id: string
           pick_deadline: string | null
           pick_time_limit_seconds: number | null
           scheduled_start: string | null
           started_at: string | null
+          status: "not_started" | "in_progress" | "completed"
           total_rounds: number
           updated_at: string | null
         }
@@ -169,13 +168,12 @@ export type Database = {
           draft_order_type?: string | null
           ended_at?: string | null
           id?: string
-          is_active?: boolean | null
-          is_completed?: boolean
           league_id: string
           pick_deadline?: string | null
           pick_time_limit_seconds?: number | null
           scheduled_start?: string | null
           started_at?: string | null
+          status?: "not_started" | "in_progress" | "completed"
           total_rounds: number
           updated_at?: string | null
         }
@@ -187,13 +185,12 @@ export type Database = {
           draft_order_type?: string | null
           ended_at?: string | null
           id?: string
-          is_active?: boolean | null
-          is_completed?: boolean
           league_id?: string
           pick_deadline?: string | null
           pick_time_limit_seconds?: number | null
           scheduled_start?: string | null
           started_at?: string | null
+          status?: "not_started" | "in_progress" | "completed"
           total_rounds?: number
           updated_at?: string | null
         }
@@ -263,7 +260,7 @@ export type Database = {
       leagues: {
         Row: {
           created_at: string | null
-          draft_completed: boolean | null
+          draft_status: "not_started" | "in_progress" | "completed"
           id: string
           is_public: boolean
           name: string
@@ -274,7 +271,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string | null
-          draft_completed?: boolean | null
+          draft_status?: "not_started" | "in_progress" | "completed"
           id?: string
           is_public?: boolean
           name: string
@@ -285,7 +282,7 @@ export type Database = {
         }
         Update: {
           created_at?: string | null
-          draft_completed?: boolean | null
+          draft_status?: "not_started" | "in_progress" | "completed"
           id?: string
           is_public?: boolean
           name?: string

@@ -106,7 +106,7 @@ const DraftPage = () => {
 
   return (
     <div>
-      <div className="sticky top-16 z-40">
+      <div className="sticky top-20 z-40">
         <Banner />
         <DraftOrder />
       </div>

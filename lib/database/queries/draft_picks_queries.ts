@@ -3,9 +3,6 @@ import { TABLES } from "@/lib/database/tables";
 import { Result, success, failure } from "@/lib/types";
 import { DraftPick, DraftPickInsert } from "@/lib/types";
 
-// Emojis for logging : ❌ ✅ ⚠️ 💾
-// ============== FIND ==============
-
 export async function find(draftId: string) : Promise<Result<DraftPick[]>> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -34,7 +31,6 @@ export async function create(pick: DraftPickInsert) : Promise<Result<DraftPick>>
   return success(data);
 }
 
-// TODO: Consider consolidating with findMany using optional include parameter
 export async function findManyWithPlayers(draftId: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
