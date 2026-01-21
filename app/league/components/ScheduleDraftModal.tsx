@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import ExitButtonDefault from "@/app/components/Default/ExitButtonDefault";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
-import IconDefault from "@/app/components/Default/IconDefault";
+import { Save } from "lucide-react";
 
 interface ScheduleDraftModalProps {
   isOpen: boolean;
@@ -202,7 +202,7 @@ const ScheduleDraftModal = ({
               loadingText="Saving..."
               className="min-w-24 max-w-64"
             >
-              <IconDefault name="save" />
+              <Save className="h-5 w-5" />
               Save
             </ButtonDefault>
           </div>

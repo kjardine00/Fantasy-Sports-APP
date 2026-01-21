@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
 import { useDraftStart } from "../hooks/useDraftStart";
-import IconDefault from "@/app/components/Default/IconDefault";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
 interface StartDraftButtonProps {

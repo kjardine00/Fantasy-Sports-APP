@@ -17,8 +17,6 @@ export interface SettingsFormState {
 
 export interface CreateLeagueData {
   name: string;
-  numberOfTeams: number;
-  useChemistry: boolean;
-  numOfDuplicatePlayers: string | number; // Can be "None" or a number string from form
-  isPublic: boolean;
+  number_of_teams: number;
+  is_public: boolean;
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import DefaultIcon from '@/app/components/Default/IconDefault';
+import { Plus } from 'lucide-react';
 import Image from 'next/image';
 import { RosterDisplayPlayer } from '@/lib/types/roster_display_types';
 import { getPlayerIcon } from '@/lib/constants/assets';
@@ -61,13 +61,13 @@ const RosterTable: React.FC<RosterTableProps> = ({ roster }) => {
                       className="w-8 h-8 object-contain"
                     />
                   ) : (
-                    <DefaultIcon name="plus" />
+                    <Plus className="h-5 w-5" />
                   )}
                   {item.name}
                 </span>
               ) : (
                 <>
-                  <DefaultIcon name="plus" />
+                  <Plus className="h-5 w-5" />
                   <span className="text-base-content/70">Empty</span>
                 </>
               )}
@@ -93,7 +93,7 @@ const EmptyRosterTable: React.FC = () => {
         <tr className="bg-base-100">
           <td className="py-2 px-3 text-sm">P</td>
           <td className="py-2 px-3 flex items-center gap-2 text-sm">
-            <DefaultIcon name="plus" />
+            <Plus className="h-5 w-5" />
             <span className="text-base-content/70">Empty</span>
           </td>
         </tr>

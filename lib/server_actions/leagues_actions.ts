@@ -37,34 +37,29 @@ export async function createLeagueAction(formData: FormData): Promise<LeagueActi
     };
   }
 
-  // 2. Validate Form Data
-  // TODO: Make sure this is actually validating the form data
-  const numOfDuplicatePlayersValue = formData.get("numOfDuplicatePlayers") as string;
-  // numOfDuplicatePlayers can be "None", "1", "2", "3" from the form
-  // Pass as string to let the service handle parsing
-  const data = {
-    name: formData.get("name") as string,
-    numberOfTeams: parseInt(formData.get("numberOfTeams") as string),
-    // useChemistry: formData.get("useChemistry") as string === "Yes", // Commented out - using default
-    useChemistry: (formData.get("useChemistry") as string) === "Yes" || false, // Default to false if not provided
-    numOfDuplicatePlayers: numOfDuplicatePlayersValue || "None", // Pass as string to handle "None" case
-    isPublic: formData.get("isPublic") as string === "Yes",
+  const name = formData.get("name") as string;
+  const numTeams: number = parseInt(formData.get("numberOfTeams") as string, 10);
+  const isPublic = formData.get("isPublic") as string === "Yes";
+
+  const newLeague = {
+    name: name,
+    number_of_teams: numTeams,
+    is_public: isPublic,
   };
 
-  // 3. Create League
-  const newLeague = await LeagueService.createLeague(user.id, data);
-  if (newLeague.error || !newLeague.data) {
-    console.error("Failed to create league: ", newLeague.error);
+  const newLeagueResult = await LeagueService.createLeague(user.id, newLeague);
+  if (newLeagueResult.error || !newLeagueResult.data) {
+    console.error("Failed to create league: ", newLeagueResult.error);
     return { 
       success: false, 
-      error: newLeague.error || "Failed to create league", 
+      error: newLeagueResult.error || "Failed to create league", 
       errorCode: "LEAGUE_CREATION_FAILED" 
     };
   }
 
-  const league = newLeague.data!;
+  const league = newLeagueResult.data!;
 
-  const genericInvite = await InviteService.createGenericInvite(league.id!, user.id, data.numberOfTeams)
+  const genericInvite = await InviteService.createGenericInvite(league.id!, user.id, numTeams)
   if (genericInvite.error || !genericInvite.data) {
     console.error("Failed to create generic invite: ", genericInvite.error);
     return { 
@@ -136,10 +131,9 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
     return { success: false, error: "You are already a member of this league" };
   }
 
-  // Get league and member count in parallel for better performance
   const [leagueResult, memberCountResult] = await Promise.all([
     LeagueService.getLeague(leagueId),
-    MembersService.getLeagueMemberCount(leagueId)
+    MembersService.getLeagueMemberCount(leagueId) // We should be able to use league.joined_members instead of this
   ]);
 
   if (leagueResult.error || !leagueResult.data) {
@@ -150,10 +144,11 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
     return { success: false, error: memberCountResult.error || "An error occurred counting league members" };
   }
 
-  const settings = leagueResult.data.settings as LeagueSettings | null;
+  const numberOfTeams = leagueResult.data.number_of_teams;
+  const joinedMembers = leagueResult.data.joined_members;
   const memberCount = memberCountResult.data;
   
-  if (memberCount === null || memberCount >= (settings?.numberOfTeams ?? 0)) {
+  if (leagueResult.data.is_full) {
     return { success: false, error: "This league is full" };
   }
 
@@ -161,9 +156,8 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
   const newMemberResult = await MembersService.createMember({
     league_id: leagueId,
     user_id: user.id,
+    // manager_name is set by the database from profiles
     role: "member",
-    abbreviation: null,
-    team_name: null,
     status: "Joined",
   });
 

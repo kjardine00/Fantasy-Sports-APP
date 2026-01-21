@@ -55,16 +55,11 @@ export class MembersService {
       return failure("No Number of Teams Found");
     }
     
-    // Use manager_name from the database (denormalized column, no N+1 query needed)
-    // Note: manager_name is populated by database triggers when member is created/updated
     const membersTable: MemberRow[] = allMembers.map((member, index) => {
-      // Access manager_name from the member object (added by migration)
-      // Type assertion needed until TypeScript types are regenerated
       const managerName = (member as any).manager_name || "Unknown User";
       
       return {
         league_number: index + 1, // Use array index for display purposes only
-        abbreviation: member.abbreviation || "TBD",
         team_icon: member.team_icon || "",
         team_name: member.team_name || `${managerName}'s Team`,
         manager_name: managerName,
@@ -90,7 +85,6 @@ export class MembersService {
         member.league_id,
         {
           role: member.role,
-          abbreviation: member.abbreviation,
           team_name: member.team_name,
         }
       );
@@ -109,7 +103,6 @@ export class MembersService {
       league_id: member.league_id,
       user_id: member.user_id,
       role: member.role,
-      abbreviation: member.abbreviation,
       team_name: member.team_name,
       status: member.status,
     }

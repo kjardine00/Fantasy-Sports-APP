@@ -1,8 +1,7 @@
-import React from "react";
 import { PageContainer, PageHeader } from "@/app/components/Layout";
 import CreateLeagueClient from "./CreateLeagueClient";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
-import IconDefault from "@/app/components/Default/IconDefault";
+import { Plus } from "lucide-react";
 
 const CreateLeaguePage = async () => {
   return (
@@ -19,7 +18,7 @@ const CreateLeaguePage = async () => {
             className="min-w-16 max-w-64"
             href="/league/join"
           >
-            <IconDefault name="plus" />
+            <Plus className="w-6 h-6" />
             Join A League
           </ButtonDefault>
         }

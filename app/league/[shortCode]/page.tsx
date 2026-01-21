@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLeague } from "./LeagueContext";
 import MyTeamCard from "../components/MyTeamCard";
 import MainLeagueContentCard from "../components/MainLeagueContentCard";
@@ -11,17 +11,13 @@ const LeaguePage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const hasCheckedRef = useRef(false);
 
-  // Check if team name or icon is missing and auto-open modal
-  // Only check once on mount, and close modal if team data exists
   useEffect(() => {
     const needsTeamSetup = !leagueMember.team_name || !leagueMember.team_icon;
     
     if (!hasCheckedRef.current) {
-      // First check - only open if needed
       hasCheckedRef.current = true;
       setIsModalOpen(needsTeamSetup);
     } else {
-      // Subsequent checks - close modal if team data now exists
       if (!needsTeamSetup && isModalOpen) {
         setIsModalOpen(false);
       }

@@ -67,7 +67,6 @@ export async function validateTokenAction(token: string, userId?: string) {
 }
 
 export async function acceptInviteAction(token: string, userId: string) {
-  // 1. Validate the invite token
   const validInvite = await InviteService.validateInviteToken(token, userId);
   if (validInvite.error || !validInvite.data) {
     throw new Error(
@@ -75,13 +74,11 @@ export async function acceptInviteAction(token: string, userId: string) {
     );
   }
 
-  // 2. Find the invite
   const invite = await InviteService.findByToken(token);
   if (invite.error || !invite.data) {
     throw new Error(invite.error || "An error occurred finding the invite");
   }
 
-  // 3. Check if the user is already a member of the league
   const member = await MembersService.getLeagueMember(
     invite.data.league_id,
     userId
@@ -90,34 +87,22 @@ export async function acceptInviteAction(token: string, userId: string) {
     throw new Error("You are already a member of this league");
   }
 
-  // 4. Check if the league is full - using count instead of fetching all members
-  const [leagueResult, memberCountResult] = await Promise.all([
-    LeagueService.getLeague(invite.data.league_id),
-    MembersService.getLeagueMemberCount(invite.data.league_id)
-  ]);
-
+  const leagueResult = await LeagueService.getLeague(invite.data.league_id);
   if (leagueResult.error || !leagueResult.data) {
     throw new Error(leagueResult.error || "An error occurred finding the league");
   }
 
-  if (memberCountResult.error) {
-    throw new Error(memberCountResult.error || "An error occurred counting league members");
-  }
+  const numberOfTeams = leagueResult.data.number_of_teams;
+  const memberCount = leagueResult.data.joined_members;
 
-  const settings = leagueResult.data.settings as LeagueSettings | null;
-  const memberCount = memberCountResult.data;
-
-  if (!settings?.numberOfTeams || memberCount === null || memberCount >= settings.numberOfTeams) {
+  if (!numberOfTeams || memberCount === null || memberCount >= numberOfTeams) {
     throw new Error("This league is full");
   }
 
-  // 5. Create the new member
   const newMemberResult = await MembersService.createMember({
     league_id: invite.data.league_id,
     user_id: userId,
     role: "member",
-    abbreviation: null,
-    team_name: null,
     status: "Joined",
   });
 
@@ -127,7 +112,7 @@ export async function acceptInviteAction(token: string, userId: string) {
     );
   }
 
-  // 6. Increment the invite usage (non-blocking - log error but don't fail the join)
+  // Increment the invite usage (non-blocking - log error but don't fail the join)
   // The member has already been created, so we don't want to fail the entire operation
   // if incrementing usage fails (e.g., due to RLS policy issues)
   const inviteUseCount = await InviteService.incrementUsage(invite.data.id!);
@@ -137,9 +122,7 @@ export async function acceptInviteAction(token: string, userId: string) {
       "Failed to increment invite usage (non-critical):",
       inviteUseCount.error || "Unknown error"
     );
-    // Continue with the operation - the member has joined successfully
   } else {
-    // 7. Deactivate the invite if it has reached the maximum number of uses
     if (
       inviteUseCount.data.max_uses &&
       (inviteUseCount.data.current_uses ?? 0) >= inviteUseCount.data.max_uses

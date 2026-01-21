@@ -5,25 +5,23 @@ import Link from "next/link";
 import { League, LeagueSettings } from "@/lib/types";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
-interface LeagueWithMembers extends League {
-  currentMembers: number;
+interface PublicLeagues extends League {
   inviteToken?: string;
 }
 
 interface LeagueRowProps {
-  league: LeagueWithMembers;
+  league: PublicLeagues;
   isJoining: boolean;
   setJoiningLeagueId: (id: string | null) => void;
 }
 
 const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) => {
-  const settings = league.settings as LeagueSettings | null;
-  const totalTeams = settings?.numberOfTeams ?? 0;
-  const currentMembers = league.currentMembers ?? 0;
-  const rosterSize = settings?.rosterSize ?? 0;
-  // const chemistryMultiplier = settings?.chemistryMultiplier ?? 0;
-  const draftDate = (league as any).draftDate;
+  const numberOfTeams = league.number_of_teams ?? 0;
+  const joinedMembers = league.joined_members ?? 0;
+  const rosterSize = league.roster_size ?? 0;
 
+  const inviteToken = league.inviteToken;
+  console.log(inviteToken)
   // If no invite token, show disabled button
   if (!league.inviteToken) {
     return (
@@ -32,23 +30,8 @@ const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) =>
           <h3 className="text-lg font-semibold mb-2">{league.name}</h3>
           <div className="flex flex-wrap gap-4 text-sm text-base-content/70">
             <span>
-              <span className="font-semibold">Members:</span> {currentMembers} / {totalTeams}
+              <span className="font-semibold">Members:</span> {joinedMembers} / {numberOfTeams}
             </span>
-            <span>
-              <span className="font-semibold">Status:</span>{" "}
-              <span className="badge badge-sm">
-                {league.draft_status === "completed" ? "Draft Complete" : "Draft Pending"}
-              </span>
-            </span>
-            {draftDate && (
-              <span>
-                <span className="font-semibold">Draft Date:</span>{" "}
-                {new Date(draftDate).toLocaleDateString()}
-              </span>
-            )}
-            {/* <span>
-              <span className="font-semibold">Chemistry Multiplier:</span> {chemistryMultiplier}x
-            </span> */}
             <span>
               <span className="font-semibold">Roster Size:</span> {rosterSize}
             </span>
@@ -78,23 +61,8 @@ const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) =>
         <h3 className="text-lg font-semibold mb-2">{league.name}</h3>
         <div className="flex flex-wrap gap-4 text-sm text-base-content/70">
           <span>
-            <span className="font-semibold">Members:</span> {currentMembers} / {totalTeams}
+            <span className="font-semibold">Members:</span> {joinedMembers} / {numberOfTeams}
           </span>
-          <span>
-            <span className="font-semibold">Status:</span>{" "}
-            <span className="badge badge-sm">
-              {league.draft_completed ? "Draft Complete" : "Draft Pending"}
-            </span>
-          </span>
-          {draftDate && (
-            <span>
-              <span className="font-semibold">Draft Date:</span>{" "}
-              {new Date(draftDate).toLocaleDateString()}
-            </span>
-          )}
-          {/* <span>
-            <span className="font-semibold">Chemistry Multiplier:</span> {chemistryMultiplier}x
-          </span> */}
           <span>
             <span className="font-semibold">Roster Size:</span> {rosterSize}
           </span>

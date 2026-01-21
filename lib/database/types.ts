@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "13.0.4"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       admin_settings: {
@@ -156,7 +181,7 @@ export type Database = {
           pick_time_limit_seconds: number | null
           scheduled_start: string | null
           started_at: string | null
-          status: "not_started" | "in_progress" | "completed"
+          status: Database["public"]["Enums"]["draft_status_enum"]
           total_rounds: number
           updated_at: string | null
         }
@@ -173,7 +198,7 @@ export type Database = {
           pick_time_limit_seconds?: number | null
           scheduled_start?: string | null
           started_at?: string | null
-          status?: "not_started" | "in_progress" | "completed"
+          status?: Database["public"]["Enums"]["draft_status_enum"]
           total_rounds: number
           updated_at?: string | null
         }
@@ -190,7 +215,7 @@ export type Database = {
           pick_time_limit_seconds?: number | null
           scheduled_start?: string | null
           started_at?: string | null
-          status?: "not_started" | "in_progress" | "completed"
+          status?: Database["public"]["Enums"]["draft_status_enum"]
           total_rounds?: number
           updated_at?: string | null
         }
@@ -260,47 +285,59 @@ export type Database = {
       leagues: {
         Row: {
           created_at: string | null
-          draft_status: "not_started" | "in_progress" | "completed"
+          draft_status: Database["public"]["Enums"]["draft_status_enum"] | null
           id: string
+          is_full: boolean | null
           is_public: boolean
+          joined_members: number | null
           name: string
+          number_of_teams: number
           owner_id: string
-          settings: Json | null
+          roster_size: number
           short_code: string | null
+          starting_players: number
           updated_at: string | null
         }
         Insert: {
           created_at?: string | null
-          draft_status?: "not_started" | "in_progress" | "completed"
+          draft_status?: Database["public"]["Enums"]["draft_status_enum"] | null
           id?: string
+          is_full?: boolean | null
           is_public?: boolean
+          joined_members?: number | null
           name: string
+          number_of_teams?: number
           owner_id: string
-          settings?: Json | null
+          roster_size?: number
           short_code?: string | null
+          starting_players?: number
           updated_at?: string | null
         }
         Update: {
           created_at?: string | null
-          draft_status?: "not_started" | "in_progress" | "completed"
+          draft_status?: Database["public"]["Enums"]["draft_status_enum"] | null
           id?: string
+          is_full?: boolean | null
           is_public?: boolean
+          joined_members?: number | null
           name?: string
+          number_of_teams?: number
           owner_id?: string
-          settings?: Json | null
+          roster_size?: number
           short_code?: string | null
+          starting_players?: number
           updated_at?: string | null
         }
         Relationships: []
       }
       leagues_members: {
         Row: {
-          abbreviation: string | null
           created_at: string | null
           draft_pick_order: number | null
           id: string
           league_id: string
           league_number: number | null
+          manager_name: string | null
           role: string | null
           status: string | null
           team_icon: string | null
@@ -308,12 +345,12 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          abbreviation?: string | null
           created_at?: string | null
           draft_pick_order?: number | null
           id?: string
           league_id: string
           league_number?: number | null
+          manager_name?: string | null
           role?: string | null
           status?: string | null
           team_icon?: string | null
@@ -321,12 +358,12 @@ export type Database = {
           user_id: string
         }
         Update: {
-          abbreviation?: string | null
           created_at?: string | null
           draft_pick_order?: number | null
           id?: string
           league_id?: string
           league_number?: number | null
+          manager_name?: string | null
           role?: string | null
           status?: string | null
           team_icon?: string | null
@@ -467,7 +504,6 @@ export type Database = {
           email: string | null
           id: string
           name: string | null
-          profile_picture: string | null
           role: string | null
           updated_at: string | null
         }
@@ -477,7 +513,6 @@ export type Database = {
           email?: string | null
           id?: string
           name?: string | null
-          profile_picture?: string | null
           role?: string | null
           updated_at?: string | null
         }
@@ -487,7 +522,6 @@ export type Database = {
           email?: string | null
           id?: string
           name?: string | null
-          profile_picture?: string | null
           role?: string | null
           updated_at?: string | null
         }
@@ -727,7 +761,7 @@ export type Database = {
     }
     Functions: {
       auto_pick: {
-        Args: { p_caller: string; p_draft_id: string }
+        Args: { p_caller?: string; p_draft_id: string }
         Returns: Json
       }
       delete_player_from_all_queues: {
@@ -774,7 +808,7 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      draft_status_enum: "not_started" | "in_progress" | "completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -900,7 +934,12 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  public: {
+  graphql_public: {
     Enums: {},
+  },
+  public: {
+    Enums: {
+      draft_status_enum: ["not_started", "in_progress", "completed"],
+    },
   },
 } as const

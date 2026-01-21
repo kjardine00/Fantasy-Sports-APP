@@ -7,7 +7,7 @@ import { LineupState } from "./types";
 import WeekRange from "./WeekRange";
 import SetLineUp from "./SetLineUp";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
-import IconDefault from "@/app/components/Default/IconDefault";
+import { Save, X, SquarePen } from "lucide-react";
 import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
 import { getAllEnrichedRostersByWeekAction } from "@/lib/server_actions/roster_actions";
 
@@ -179,11 +179,11 @@ const RosterCard = ({ week, roster, leagueId, userId, isOwnTeam = true }: Roster
                 variant="secondary"
                 className={!editMode ? "hidden" : ""}
               >
-                <IconDefault name="save" />
+                <Save className="h-5 w-5" />
                 Save
               </ButtonDefault>
               <ButtonDefault onClick={editMode ? exitEditMode : enterEditMode}>
-                <IconDefault name={editMode ? "cancel" : "edit"} />
+                {editMode ? <X className="h-5 w-5" /> : <SquarePen className="h-5 w-5" />}
                 {editMode ? "Cancel" : "Edit"}
               </ButtonDefault>
             </div>

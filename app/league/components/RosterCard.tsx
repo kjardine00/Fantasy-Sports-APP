@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import DefaultIcon from "@/app/components/Default/IconDefault";
+import { Plus } from "lucide-react";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import { LeagueMember } from "@/lib/database/type-aliases";
 import { RosterDisplayPlayer } from "@/lib/types/roster_display_types";
@@ -44,7 +44,7 @@ const RosterCard: React.FC<RosterCardProps> = ({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <DefaultIcon name="plus" />
+                <Plus className="h-5 w-5" />
               )}
             </div>
             <div className="flex items-center gap-2">

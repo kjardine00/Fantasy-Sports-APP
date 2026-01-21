@@ -30,7 +30,6 @@ interface LeagueProviderProps {
   }) => {
     const isCommissioner = leagueMember.role === "commissioner";
 
-    // Use useMemo to ensure context value updates when props change
     const contextValue = useMemo(
       () => ({
         league,

@@ -4,13 +4,12 @@ import React from "react";
 import { League } from "@/lib/types";
 import LeagueRow from "./LeagueRow";
 
-interface LeagueWithMembers extends League {
-  currentMembers: number;
+interface PublicLeagues extends League {
   inviteToken?: string;
 }
 
 interface LeaguesListProps {
-  leagues: LeagueWithMembers[];
+  leagues: PublicLeagues[];
   joiningLeagueId: string | null;
   setJoiningLeagueId: (id: string | null) => void;
 }

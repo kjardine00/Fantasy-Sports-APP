@@ -1,6 +1,6 @@
 import React from "react";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
-import IconDefault from "@/app/components/Default/IconDefault";
+import { SquarePen, X, Check } from "lucide-react";
 
 interface SettingsPageActionsProps {
   isEditing: boolean;
@@ -30,7 +30,7 @@ const SettingsPageActions = ({
         className="min-w-16 max-w-64"
         onClick={onEdit}
       >
-        <IconDefault name="edit" />
+        <SquarePen className="h-5 w-5" />
         Edit Settings
       </ButtonDefault>
     );
@@ -43,7 +43,7 @@ const SettingsPageActions = ({
         className="min-w-16 max-w-64"
         onClick={onCancel}
       >
-        <IconDefault name="cancel" />
+        <X className="h-5 w-5" />
         Cancel
       </ButtonDefault>
       <ButtonDefault
@@ -51,7 +51,7 @@ const SettingsPageActions = ({
         className="min-w-16 max-w-64"
         onClick={onSave}
       >
-        <IconDefault name="check" />
+        <Check className="h-5 w-5" />
         Save Changes
       </ButtonDefault>
     </>

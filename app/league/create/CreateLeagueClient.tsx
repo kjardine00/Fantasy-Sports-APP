@@ -87,7 +87,7 @@ const CreateLeagueClient = () => {
   };
 
   return (
-    <form action={handleSubmit} className="space-y-3">
+    <form action={handleSubmit} className="space-y-3 mx-auto max-w-5xl">
       <div className="form-control">
         <label className="label py-1" htmlFor="name">
           <span className="label-text font-medium">League Name</span>
@@ -133,48 +133,6 @@ const CreateLeagueClient = () => {
         >
           <option value="No">No</option>
           <option value="Yes">Yes</option>
-        </select>
-      </div>
-
-      {/* <div className="form-control">
-        <label className="label py-1" htmlFor="useChemistry">
-          <span className="label-text font-medium">
-            Enable Chemistry Bonus
-            <div
-              className="tooltip tooltip-right inline-block ml-2"
-              data-tip="Players with Chemistry will gain bonus points if they are both active when one scores"
-            >
-            </div>
-          </span>
-        </label>
-        <select
-          id="useChemistry"
-          className="select select-bordered w-full"
-          defaultValue="Yes"
-          name="useChemistry"
-        >
-          <option value="Yes">Yes</option>
-          <option value="No">No</option>
-        </select>
-      </div> */}
-
-      <div className="form-control">
-        <label className="label py-1" htmlFor="numOfDuplicatePlayers">
-          <span className="label-text font-medium">
-            Number of Duplicate Players
-          </span>
-        </label>
-        <select
-          id="numOfDuplicatePlayers"
-          defaultValue="None"
-          className="select select-bordered w-full"
-          name="numOfDuplicatePlayers"
-        >
-          <option disabled={true}>Number of Duplicate Players</option>
-          <option>None</option>
-          <option>1</option>
-          <option>2</option>
-          <option>3</option>
         </select>
       </div>
 
