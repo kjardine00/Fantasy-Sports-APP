@@ -42,20 +42,10 @@
 
 ### High Priority
 
-**12. PlayerService.getEnrichedPlayers()**
-- **Current:** 2 queries (players → teams) + JS join
-- **Refactor:** Single query with `players → real_teams` join
-- **Impact:** 2 queries → 1 query, ~50% faster
-
 **13. TeamService.getRosterForWeek()**
 - **Current:** Fetches roster → enriches separately
 - **Refactor:** Join `roster_snapshots → players → real_teams`
 - **Impact:** 2-3 queries → 1 query
-
-**14. MembersService.getMembersTable()**
-- **Current:** N+1 query (fetches profiles per member)
-- **Refactor:** Join `leagues_members → profiles` in initial query
-- **Impact:** N+1 → 1 query
 
 ### Medium Priority
 

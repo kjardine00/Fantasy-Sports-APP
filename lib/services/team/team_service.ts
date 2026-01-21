@@ -9,10 +9,14 @@ import {
   findByTeam as findRosterSnapshotsByTeam,
   findByTeamAndWeek as findRosterSnapshotByWeek,
   findByTeamAndWeekWithPlayers,
+  findByTeamAndWeekWithPlayersAndTeams,
   upsertRosterSnapshots,
 } from "@/lib/database/queries/roster_snapshots_queries";
-import { EnrichedRosterPlayer } from "@/lib/types/player_types";
+import { EnrichedRosterPlayer, EnrichedPlayer } from "@/lib/types/player_types";
 import { RosterDisplayPlayer } from "@/lib/types/roster_display_types";
+import { PlayerService } from "@/lib/services/player/player_service";
+import { getCharacterData } from "@/lib/constants/character-data";
+import { getJerseyIcon, getPlayerIcon } from "@/lib/constants/assets";
 
 // Emojis for logging : ❌ ✅ ⚠️ 💾s
 
@@ -98,6 +102,106 @@ static async getRosterDisplayForWeek(
   }
 
   return success(result.data);
+}
+
+/**
+ * Get enriched roster for a specific week with player and team data
+ * OPTIMIZED: Single query joins roster_snapshots → players → real_teams
+ * Falls back to base roster (all benched) if no snapshot exists
+ */
+static async getEnrichedRosterForWeek(
+  leagueId: string,
+  userId: string,
+  weekNumber: number
+): Promise<Result<EnrichedRosterPlayer[]>> {
+  // Try to fetch snapshot with full player and team data in one query
+  const snapshotsResult = await findByTeamAndWeekWithPlayersAndTeams(
+    leagueId,
+    userId,
+    weekNumber
+  );
+
+  if (snapshotsResult.error) {
+    return failure(snapshotsResult.error);
+  }
+
+  const weekSnapshots = snapshotsResult.data ?? [];
+
+  if (weekSnapshots.length > 0) {
+    // We have snapshots - transform to EnrichedRosterPlayer format
+    const enrichedRoster: EnrichedRosterPlayer[] = weekSnapshots.map((snapshot: any) => {
+      const player = snapshot.players;
+      // Handle Supabase's nested structure - real_teams can be an array or single object
+      const team = player?.real_teams 
+        ? (Array.isArray(player.real_teams) ? player.real_teams[0] : player.real_teams)
+        : null;
+
+      // Convert snapshot to Roster format
+      const roster: Roster = {
+        id: snapshot.id,
+        league_id: snapshot.league_id,
+        user_id: snapshot.user_id,
+        player_id: snapshot.player_id,
+        slot_role: snapshot.slot_role,
+        slot_number: snapshot.slot_number,
+        pick_number: null,
+        round: null,
+        locked: snapshot.locked ?? false,
+        locked_at: snapshot.locked_at,
+        locked_for_week: snapshot.week_number,
+        created_at: snapshot.created_at,
+        updated_at: snapshot.created_at,
+      };
+
+      // Enrich player data if available
+      let enrichedPlayer: EnrichedPlayer | null = null;
+      if (player) {
+        const characterData = getCharacterData(player.name);
+        
+        enrichedPlayer = {
+          id: player.id!,
+          team_id: player.team_id || "",
+          character_icon: getPlayerIcon(player.name) || "",
+          team_name: team?.name,
+          team_jersey_icon: team?.name
+            ? getJerseyIcon(team.name) || undefined
+            : undefined,
+          team_abbrev: undefined,
+          team_logo: team?.logo || undefined,
+          ...characterData,
+          name: player.name,
+        };
+      }
+
+      return {
+        ...roster,
+        player: enrichedPlayer,
+      };
+    });
+
+    return success(enrichedRoster);
+  } else {
+    // No snapshot - fetch base roster and enrich it
+    const baseRosterResult = await findTeamByLeagueIdAndUserId(leagueId, userId);
+    if (baseRosterResult.error || !baseRosterResult.data) {
+      return failure(baseRosterResult.error || "Failed to fetch base roster");
+    }
+
+    // Convert to bench roster format
+    const benchRoster: Roster[] = baseRosterResult.data.map((r) => ({
+      ...r,
+      slot_role: "Bench",
+      slot_number: null,
+    }));
+
+    // Enrich the base roster
+    const enrichedResult = await PlayerService.enrichRosterData(benchRoster);
+    if (enrichedResult.error || !enrichedResult.data) {
+      return failure(enrichedResult.error || "Failed to enrich roster data");
+    }
+
+    return enrichedResult;
+  }
 }
 
 // Keep existing getRoster for backward compatibility (returns base roster)

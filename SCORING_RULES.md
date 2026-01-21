@@ -30,3 +30,35 @@ This document outlines the point values for each statistic that counts towards a
 | Stat | Abbreviation | Scoring |
 |------|--------------|---------|
 | Big Plays | BP | 2 |
+
+
+
+
+
+Offense
+single: 1
+double: 2
+triple: 3
+HR: 4
+RBI: 1
+Runs: 1
+Successful Bunts: 0.5
+Sacrifice Fly: 0.5
+Stolen Base: 2
+Walk: 1
+Strikeout: -2
+GIDP: -2
+
+Defense
+Big Plays: 2
+Bobbles: -0.5
+Wall Jumps: 3
+Pitcher Wins: 4
+Pitcher Outs: 0.3
+Earned Runs: -3
+Walks: -0.3
+Hits: -0.3
+Strikeouts: 2
+Quality Start: 2
+Star Pitches: 1
+Wins: 4

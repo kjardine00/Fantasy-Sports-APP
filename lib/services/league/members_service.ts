@@ -2,7 +2,6 @@ import { Result, success, failure } from "@/lib/types";
 import { MemberRow } from "@/lib/types/members_types";
 import { League, LeagueMember, LeagueMemberInsert, LeagueSettings } from "@/lib/types";
 import { findAll, findByUserId, findByUserIdIncludingDeleted, findById, create, countMembers, updateStatusToDeleted, updateMemberToJoined } from "@/lib/database/queries/leagues_members_queries";
-import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 
 export class MembersService {
   static async getLeagueMember(leagueId: string, userId: string) : Promise<Result<LeagueMember>> {
@@ -56,20 +55,12 @@ export class MembersService {
       return failure("No Number of Teams Found");
     }
     
-    // Fetch profiles for all members in parallel
-    const profilePromises = allMembers.map(member => findByAuthId(member.user_id));
-    const profileResults = await Promise.all(profilePromises);
-    
-    // Create a map of user_id to profile name for quick lookup
-    const profileMap = new Map<string, string>();
-    profileResults.forEach((result, index) => {
-      if (result.data) {
-        profileMap.set(allMembers[index].user_id, result.data.name || "Unknown User");
-      }
-    });
-    
+    // Use manager_name from the database (denormalized column, no N+1 query needed)
+    // Note: manager_name is populated by database triggers when member is created/updated
     const membersTable: MemberRow[] = allMembers.map((member, index) => {
-      const managerName = profileMap.get(member.user_id) || "Unknown User";
+      // Access manager_name from the member object (added by migration)
+      // Type assertion needed until TypeScript types are regenerated
+      const managerName = (member as any).manager_name || "Unknown User";
       
       return {
         league_number: index + 1, // Use array index for display purposes only

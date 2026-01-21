@@ -3,7 +3,7 @@ import { EnrichedPlayer, EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { getJerseyIcon, getPlayerIcon } from "@/lib/constants/assets";
 import { Player, Roster, RealTeam } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
-import { find, findAll, findByIds } from "../../database/queries/players_queries";
+import { find, findAll, findByIds, findByIdsWithTeams } from "../../database/queries/players_queries";
 import { findAll as findAllRealTeams, findByIds as findRealTeamsByIds } from "../../database/queries/real_teams_queries";
 
 export class PlayerService {
@@ -58,7 +58,7 @@ export class PlayerService {
 
   /**
    * Get enriched player data for multiple players (batch operation)
-   * OPTIMIZED: Only fetches the specific players and teams needed
+   * OPTIMIZED: Single query with join to real_teams (2 queries → 1 query)
    */
   static async getEnrichedPlayers(
     playerIds: string[]
@@ -67,32 +67,27 @@ export class PlayerService {
       return success([]);
     }
 
-    // Fetch only the specific players we need (OPTIMIZED)
-    const playersResult = await findByIds(playerIds);
+    // Single query with join to real_teams
+    const playersResult = await findByIdsWithTeams(playerIds);
     if (playersResult.error || !playersResult.data) {
       return failure(playersResult.error || "Failed to fetch players");
     }
-    const players = playersResult.data;
 
-    // Get unique team IDs from the players we fetched (OPTIMIZED)
-    const teamIds = [...new Set(
-      players
-        .map(p => p.team_id)
-        .filter((id): id is string => id !== null && id !== undefined)
-    )];
-
-    // Fetch only the teams we need (OPTIMIZED)
-    const teamsResult = teamIds.length > 0 
-      ? await findRealTeamsByIds(teamIds)
-      : { data: [], error: null };
-    
-    if (teamsResult.error) {
-      return failure(teamsResult.error || "Failed to fetch teams");
-    }
-    const teams = teamsResult.data || [];
-
-    // Enrich all players
-    const enriched = players.map((player) => this.enrichPlayer(player, teams));
+    // Transform the joined data structure
+    // Supabase returns real_teams as a single object (many-to-one relationship)
+    const enriched = playersResult.data.map((playerWithTeam: any) => {
+      // Extract the team from the joined data
+      // real_teams can be null or a single object (many-to-one relationship)
+      const team = Array.isArray(playerWithTeam.real_teams) 
+        ? playerWithTeam.real_teams[0] || null
+        : playerWithTeam.real_teams || null;
+      
+      // Create a Player object without the real_teams property
+      const { real_teams, ...player } = playerWithTeam;
+      
+      // Enrich with the team data
+      return this.enrichPlayer(player as Player, team ? [team] : []);
+    });
 
     return success(enriched);
   }

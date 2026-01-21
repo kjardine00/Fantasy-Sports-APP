@@ -2,7 +2,6 @@
 
 import { requireAuth } from "../contexts/UserContext";
 import { TeamService } from "../services/team/team_service";
-import { PlayerService } from "../services/player/player_service";
 import { Result } from "../types";
 import { Roster, RosterSnapshot } from "../types";
 import { EnrichedRosterPlayer } from "../types/player_types";
@@ -54,6 +53,7 @@ export async function getRosterForWeekAction(
 /**
  * Get enriched roster for a specific week
  * Falls back to base roster (all benched) if no snapshot exists
+ * OPTIMIZED: Uses single query with joins (roster_snapshots → players → real_teams)
  */
 export async function getEnrichedRosterForWeekAction(
   leagueId: string,
@@ -62,19 +62,13 @@ export async function getEnrichedRosterForWeekAction(
 ): Promise<Result<EnrichedRosterPlayer[]>> {
   await requireAuth();
 
-  const rosterResult = await TeamService.getRosterForWeek(leagueId, userId, weekNumber);
-  if (rosterResult.error || !rosterResult.data) {
-    console.error("Failed to fetch roster for week:", rosterResult.error);
-    return { error: rosterResult.error, data: null };
+  const result = await TeamService.getEnrichedRosterForWeek(leagueId, userId, weekNumber);
+  if (result.error || !result.data) {
+    console.error("Failed to fetch enriched roster for week:", result.error);
+    return { error: result.error, data: null };
   }
 
-  const enrichedResult = await PlayerService.enrichRosterData(rosterResult.data);
-  if (enrichedResult.error || !enrichedResult.data) {
-    console.error("Failed to enrich roster data:", enrichedResult.error);
-    return { error: enrichedResult.error, data: null };
-  }
-
-  return enrichedResult;
+  return result;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/database/server'
 import { TABLES } from '@/lib/database/tables'
-import { RosterSnapshot } from '@/lib/types'
+import { RosterSnapshot, Player, RealTeam } from '@/lib/types'
 import { Result, failure, success } from '@/lib/types'
 
 /**
@@ -99,6 +99,44 @@ export async function findByTeamAndWeekWithPlayers(
   }));
 
   return success(transformed);
+}
+
+/**
+ * Find roster snapshots for a specific week with full player and team data joined
+ * OPTIMIZED: Single query joins roster_snapshots → players → real_teams
+ * Returns all roster snapshot fields plus complete player and team data
+ */
+export async function findByTeamAndWeekWithPlayersAndTeams(
+  leagueId: string,
+  userId: string,
+  weekNumber: number
+): Promise<Result<Array<RosterSnapshot & {
+  players: (Player & {
+    real_teams: RealTeam | null;
+  }) | null;
+}>>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from(TABLES.ROSTER_SNAPSHOTS)
+    .select(`
+      *,
+      players:player_id (
+        *,
+        real_teams!players_team_id_fkey (
+          *
+        )
+      )
+    `)
+    .eq('league_id', leagueId)
+    .eq('user_id', userId)
+    .eq('week_number', weekNumber)
+    .order('slot_number', { ascending: true, nullsFirst: true });
+
+  if (error) {
+    return failure(error.message);
+  }
+
+  return success(data ?? []);
 }
 
 /**
