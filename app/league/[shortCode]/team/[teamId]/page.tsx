@@ -9,7 +9,6 @@ import { LeagueService } from "@/lib/services/league/leagues_service";
 import { ProfileService } from "@/lib/services/profile/profile_service";
 import { DraftService } from "@/lib/services/draft/draft_service";
 import { TeamService } from "@/lib/services/team/team_service";
-import { PlayerService } from "@/lib/services/player/player_service";
 import { PageContainer, PageHeader } from "@/app/components/Layout";
 import { requireAuth } from "@/lib/contexts/UserContext";
 
@@ -22,8 +21,6 @@ interface TeamPageProps {
 
 const TeamPage = async ({ params }: TeamPageProps) => {
   const { shortCode, teamId } = await params;
-
-  // Get current user
   const { user } = await requireAuth();
 
   // Get league by shortCode first
@@ -57,16 +54,16 @@ const TeamPage = async ({ params }: TeamPageProps) => {
     TeamService.getWeek(),
   ]);
 
-  // Get roster for the current week (falls back to base roster if no snapshot exists)
-  const rosterResult = await TeamService.getRosterForWeek(
+  // Get enriched roster for the current week (OPTIMIZED: single query with joins)
+  // Falls back to base roster if no snapshot exists
+  const weekNumber = week.data?.week_number ?? 1;
+  const rosterResult = await TeamService.getEnrichedRosterForWeek(
     leagueId,
     member.user_id,
-    week.data?.week_number ?? 1
+    weekNumber
   );
 
-  const rosterWithPlayers = await PlayerService.enrichRosterData(
-    rosterResult.data ?? []
-  );
+  const rosterWithPlayers = rosterResult.data ?? [];
   const isDraftCompleted = draft.data?.status === "completed";
 
   return (
@@ -128,8 +125,8 @@ const TeamPage = async ({ params }: TeamPageProps) => {
           />
         ) : (
           <RosterCard
-            week={week.data?.week_number ?? 1}
-            roster={rosterWithPlayers.data ?? []}
+            week={weekNumber}
+            roster={rosterWithPlayers}
             leagueId={leagueId}
             userId={member.user_id}
             isOwnTeam={isOwnTeam}

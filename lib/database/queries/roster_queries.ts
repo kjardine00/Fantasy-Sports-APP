@@ -29,6 +29,7 @@ export async function findTeamByLeagueIdAndUserId(leagueId: string, userId: stri
     if (error) {
         return failure(error.message);
     }
+    
     return success(data ?? []);
 }
 

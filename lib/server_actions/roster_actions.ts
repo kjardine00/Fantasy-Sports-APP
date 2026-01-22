@@ -2,6 +2,7 @@
 
 import { requireAuth } from "../contexts/UserContext";
 import { TeamService } from "../services/team/team_service";
+import { PlayerService } from "../services/player/player_service";
 import { Result } from "../types";
 import { Roster, RosterSnapshot } from "../types";
 import { EnrichedRosterPlayer } from "../types/player_types";
@@ -74,6 +75,7 @@ export async function getEnrichedRosterForWeekAction(
 /**
  * Get all enriched rosters organized by week number
  * Returns an array where index = week number
+ * OPTIMIZED: Batches all player enrichment into a single query instead of N queries
  */
 export async function getAllEnrichedRostersByWeekAction(
   leagueId: string,
@@ -88,17 +90,38 @@ export async function getAllEnrichedRostersByWeekAction(
     return { error: rostersResult.error, data: null };
   }
 
-  // Enrich all rosters
+  // Collect all unique player IDs from all weeks
+  const allPlayerIds = new Set<string>();
+  for (let week = 1; week <= maxWeeks; week++) {
+    const weekRoster = rostersResult.data[week];
+    if (weekRoster) {
+      weekRoster.forEach((roster) => {
+        if (roster.player_id) {
+          allPlayerIds.add(roster.player_id);
+        }
+      });
+    }
+  }
+
+  // Fetch all players with teams in a single query (OPTIMIZED)
+  const enrichedPlayersResult = await PlayerService.getEnrichedPlayers(Array.from(allPlayerIds));
+  if (enrichedPlayersResult.error || !enrichedPlayersResult.data) {
+    console.error("Failed to fetch enriched players:", enrichedPlayersResult.error);
+    return { error: enrichedPlayersResult.error, data: null };
+  }
+
+  // Create a map for O(1) lookup
+  const playerMap = new Map(enrichedPlayersResult.data.map((p) => [p.id, p]));
+
+  // Enrich all rosters using the pre-fetched player data
   const enrichedRosters: EnrichedRosterPlayer[][] = [];
   for (let week = 1; week <= maxWeeks; week++) {
     const weekRoster = rostersResult.data[week];
     if (weekRoster) {
-      const enrichedResult = await PlayerService.enrichRosterData(weekRoster);
-      if (enrichedResult.error || !enrichedResult.data) {
-        console.error(`Failed to enrich roster for week ${week}:`, enrichedResult.error);
-        return { error: enrichedResult.error, data: null };
-      }
-      enrichedRosters[week] = enrichedResult.data;
+      enrichedRosters[week] = weekRoster.map((roster) => ({
+        ...roster,
+        player: roster.player_id ? playerMap.get(roster.player_id) || null : null,
+      }));
     }
   }
 
