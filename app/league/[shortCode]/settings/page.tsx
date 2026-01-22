@@ -1,17 +1,14 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useLeague } from "../LeagueContext";
-import { SettingsFormState } from "@/lib/types/settings_types";
 import {
   PageContainer,
   PageHeader,
 } from "@/app/components/Layout";
 import BasicSettings from "./components/BasicSettings";
 import DraftSettings from "./components/DraftSettings";
-import RosterSettings from "./components/RosterSettings";
-import ScoringSettings from "./components/ScoringSettings";
 import SettingsPageActions from "./components/SettingsPageActions";
 import { useSettingsState } from "./hooks/useSettingsState";
 import { getDraftByLeagueIDAction } from "@/lib/server_actions/draft_actions";
@@ -47,15 +44,16 @@ const SettingsPage = () => {
   } = useSettingsState({
     leagueId: league.id,
     leagueShortCode: league.short_code || "",
+    joinedMembers: league.joined_members,
     defaultSettings: {
       leagueName: league.name,
-      numberOfTeams: 10,
-      isPublic: false,
+      numberOfTeams: league.number_of_teams ?? 10,
+      isPublic: league.is_public ?? false,
       draftType: "snake",
       scheduledStart: "",
       timePerPick: 90,
-      rosterSize: 10,
-      totalStartingPlayers: 6,
+      rosterSize: league.roster_size ?? 10,
+      totalStartingPlayers: league.starting_players ?? 6,
       allowDuplicatePicks: false,
       numberOfDuplicates: 0,
       useChemistry: false,
@@ -88,6 +86,7 @@ const SettingsPage = () => {
   const isDraftActive = draft?.status === "in_progress";
   const isDraftCompleted = league.draft_status === "completed";
   const isEditingDisabled = isDraftActive || isDraftCompleted;
+  const canEdit = isEditing && !isEditingDisabled;
 
   // Auto-enable edit mode when coming from draft card (only if editing is allowed)
   useEffect(() => {
@@ -129,22 +128,18 @@ const SettingsPage = () => {
       />
       <BasicSettings
         settings={settings}
-        isEditing={isEditing && !isEditingDisabled}
+        isEditing={canEdit}
         onInputChange={handleInputChange}
+        joinedMembers={league.joined_members}
       />
       <DraftSettings
         settings={settings}
-        isEditing={isEditing && !isEditingDisabled}
+        isEditing={canEdit}
         isCommissioner={isCommissioner}
         onInputChange={handleInputChange}
         onSaveDraftSettings={saveDraftSettings}
         autoOpenScheduleModal={shouldOpenScheduleModal}
         onModalOpened={() => setShouldOpenScheduleModal(false)}
-      />
-      <RosterSettings
-        settings={settings}
-        isEditing={isEditing && !isEditingDisabled}
-        onInputChange={handleInputChange}
       />
       {/* <ScoringSettings
         settings={settings}

@@ -8,12 +8,13 @@ import {
   scheduleDraftAction,
 } from "@/lib/server_actions/leagues_actions";
 import { SettingsFormState } from "@/lib/types/settings_types";
-import { combineDateAndTime, convertLocalToUTC } from "../utils/dateTimeUtils";
+import { convertLocalToUTC } from "../utils/dateTimeUtils";
 
 interface UseSettingsStateProps {
   leagueId: string | undefined;
   leagueShortCode: string;
   defaultSettings: SettingsFormState;
+  joinedMembers?: number | null;
 }
 
 interface DraftSettingsInput {
@@ -39,6 +40,7 @@ export const useSettingsState = ({
   leagueId,
   leagueShortCode,
   defaultSettings,
+  joinedMembers,
 }: UseSettingsStateProps): UseSettingsStateReturn => {
   const router = useRouter();
   const { addAlert } = useAlert();
@@ -78,6 +80,17 @@ export const useSettingsState = ({
 
   const handleSave = async () => {
     if (!leagueId) return;
+
+    // Validate number of teams is not less than joined members
+    const minNumberOfTeams = joinedMembers ?? 0;
+    if (settings.numberOfTeams < minNumberOfTeams) {
+      addAlert({
+        message: `Number of teams cannot be less than ${minNumberOfTeams} (current joined members)`,
+        type: AlertType.ERROR,
+        duration: 5000,
+      });
+      return;
+    }
 
     // Check if there are any changes before saving
     const hasChanges = JSON.stringify(settings) !== JSON.stringify(originalSettings);

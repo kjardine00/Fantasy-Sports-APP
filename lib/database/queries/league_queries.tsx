@@ -104,6 +104,11 @@ export async function update(league: LeagueUpdate & { id: string }) : Promise<Re
     return success(data);
 }
 
+/**
+ * @deprecated This function is deprecated. The settings JSONB column no longer exists.
+ * Use the update() function to update individual columns directly instead.
+ * Example: update({ id: leagueId, number_of_teams: 10, roster_size: 10, ... })
+ */
 export async function updateSettings(leagueId: string, settings: Partial<LeagueSettings>) : Promise<Result<League>> {
     const supabase = await createClient();
 

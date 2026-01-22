@@ -1,7 +1,7 @@
 "use server";
 
 import { MemberRow } from "../types/members_types";
-import { League, LeagueMember, LeagueSettings } from "../types";
+import { League, LeagueMember } from "../types";
 import { MembersService } from "../services/league/members_service";
 import { findByUserId } from "@/lib/database/queries/leagues_members_queries";
 import { createClient } from "@/lib/database/server";
@@ -13,39 +13,38 @@ import { requireAuth } from "../contexts/UserContext";
  * Use this when allMembers is already available from context
  */
 export async function getMembersTableDataFromMembers(
-    leagueId: string, 
-    league: League, 
-    allMembers: LeagueMember[]
+  leagueId: string,
+  league: League,
+  allMembers: LeagueMember[]
 ): Promise<MemberRow[]> {
-    const membersTable = await MembersService.getMembersTable(leagueId, league, allMembers);
-    if (membersTable.error || !membersTable.data) {
-        console.error(membersTable.error);
-        throw new Error(membersTable.error || "Failed to get members table");
+  const membersTable = await MembersService.getMembersTable(leagueId, league, allMembers);
+  if (membersTable.error || !membersTable.data) {
+    console.error(membersTable.error);
+    throw new Error(membersTable.error || "Failed to get members table");
+  }
+
+  let result = membersTable.data;
+  const numberOfTeams = league.number_of_teams || 0;
+
+  if (numberOfTeams && result.length < numberOfTeams) {
+    // Create placeholder rows for missing slots
+    const placeholderRows: MemberRow[] = [];
+    const currentCount = result.length;
+    for (let i = currentCount + 1; i <= numberOfTeams; i++) {
+      placeholderRows.push({
+        league_number: i, // Use sequential number for display
+        team_icon: "",
+        team_name: "",
+        manager_name: "",
+        status: "empty",
+      });
     }
 
-    const settings = league.settings as LeagueSettings | null;
-    let result = membersTable.data;
-    
-    if (settings?.numberOfTeams && result.length < settings.numberOfTeams) {
-      // Create placeholder rows for missing slots
-      const placeholderRows: MemberRow[] = [];
-      const currentCount = result.length;
-      for (let i = currentCount + 1; i <= settings.numberOfTeams; i++) {
-        placeholderRows.push({
-          league_number: i, // Use sequential number for display
-          abbreviation: "",
-          team_icon: "",
-          team_name: "",
-          manager_name: "",
-          status: "empty",
-        });
-      }
-      
-      // Combine members and placeholders, sort by display number
-      result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
-    }
-    
-    return result;
+    // Combine members and placeholders, sort by display number
+    result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
+  }
+
+  return result;
 }
 
 /**
@@ -53,104 +52,103 @@ export async function getMembersTableDataFromMembers(
  * Use this only when allMembers is not available from context
  */
 export async function getMembersTableData(leagueId: string, league: League, userId: string): Promise<MemberRow[]> {
-    const allMembersResult = await MembersService.getAllLeagueMembers(leagueId);
-    if (allMembersResult.error || !allMembersResult.data) {
-        console.error(allMembersResult.error);
-        throw new Error(allMembersResult.error || "Failed to get league members");
+  const allMembersResult = await MembersService.getAllLeagueMembers(leagueId);
+  if (allMembersResult.error || !allMembersResult.data) {
+    console.error(allMembersResult.error);
+    throw new Error(allMembersResult.error || "Failed to get league members");
+  }
+
+  const membersTable = await MembersService.getMembersTable(leagueId, league, allMembersResult.data);
+  if (membersTable.error || !membersTable.data) {
+    console.error(membersTable.error);
+    throw new Error(membersTable.error || "Failed to get members table");
+  }
+
+  let result = membersTable.data;
+  const numberOfTeams = league.number_of_teams || 0;
+
+  if (numberOfTeams && result.length < numberOfTeams) {
+    // Create placeholder rows for missing slots
+    const placeholderRows: MemberRow[] = [];
+    const currentCount = result.length;
+    for (let i = currentCount + 1; i <= numberOfTeams; i++) {
+      placeholderRows.push({
+        league_number: i, // Use sequential number for display
+        team_icon: "",
+        team_name: "",
+        manager_name: "",
+        status: "empty",
+      });
     }
 
-    const membersTable = await MembersService.getMembersTable(leagueId, league, allMembersResult.data);
-    if (membersTable.error || !membersTable.data) {
-        console.error(membersTable.error);
-        throw new Error(membersTable.error || "Failed to get members table");
-    }
+    // Combine members and placeholders, sort by display number
+    result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
+  }
 
-    const settings = league.settings as LeagueSettings | null;
-    let result = membersTable.data;
-    
-    if (settings?.numberOfTeams && result.length < settings.numberOfTeams) {
-      // Create placeholder rows for missing slots
-      const placeholderRows: MemberRow[] = [];
-      const currentCount = result.length;
-      for (let i = currentCount + 1; i <= settings.numberOfTeams; i++) {
-        placeholderRows.push({
-          league_number: i, // Use sequential number for display
-          abbreviation: "",
-          team_icon: "",
-          team_name: "",
-          manager_name: "",
-          status: "empty",
-        });
-      }
-      
-      // Combine members and placeholders, sort by display number
-      result = [...result, ...placeholderRows].sort((a, b) => a.league_number - b.league_number);
-    }
-    
-    return result;
+  return result;
 }
 
 export async function getAllLeagueMembersAction(leagueId: string) {
-    const result = await MembersService.getAllLeagueMembers(leagueId);
+  const result = await MembersService.getAllLeagueMembers(leagueId);
 
-    if (result.error || !result.data) {
-        throw new Error(result.error || "Failed to get all league members");
-    }
+  if (result.error || !result.data) {
+    throw new Error(result.error || "Failed to get all league members");
+  }
 
-    return result.data;
+  return result.data;
 }
 
 export async function updateTeamAction(
-    prevState: { success: boolean; error?: string } | null,
-    formData: FormData
-  ): Promise<{ success: boolean; error?: string }> {
-    try {
-      const leagueId = formData.get("leagueId") as string;
-      const teamId = formData.get("teamId") as string;
-      const teamName = formData.get("teamName") as string;
-      const teamLogo = formData.get("teamLogo") as string;
-  
-      if (!leagueId || !teamName) {
-        return { success: false, error: "Missing required fields" };
-      }
+  prevState: { success: boolean; error?: string } | null,
+  formData: FormData
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const leagueId = formData.get("leagueId") as string;
+    const teamId = formData.get("teamId") as string;
+    const teamName = formData.get("teamName") as string;
+    const teamLogo = formData.get("teamLogo") as string;
 
-      // Get authenticated user
-      const { user } = await requireAuth();
-      if (!user) {
-        return { success: false, error: "Authentication required" };
-      }
-
-      // Find member by user_id and league_id (league_number is no longer used)
-      const memberResult = await findByUserId(user.id, leagueId);
-
-      if (memberResult.error || !memberResult.data) {
-        return { success: false, error: memberResult.error || "Team not found" };
-      }
-  
-      // Update the member using user_id and league_id (more reliable than league_number)
-      const supabase = await createClient();
-      const { error } = await supabase
-        .from(TABLES.LEAGUES_MEMBERS)
-        .update({
-          team_name: teamName,
-          team_icon: teamLogo || null,
-        })
-        .eq("league_id", leagueId)
-        .eq("user_id", user.id);
-  
-      if (error) {
-        return { success: false, error: error.message };
-      }
-  
-      return { success: true };
-    } catch (error) {
-      console.error("Error updating team:", error);
-      return {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to update team",
-      };
+    if (!leagueId || !teamName) {
+      return { success: false, error: "Missing required fields" };
     }
+
+    // Get authenticated user
+    const { user } = await requireAuth();
+    if (!user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    // Find member by user_id and league_id (league_number is no longer used)
+    const memberResult = await findByUserId(user.id, leagueId);
+
+    if (memberResult.error || !memberResult.data) {
+      return { success: false, error: memberResult.error || "Team not found" };
+    }
+
+    // Update the member using user_id and league_id (more reliable than league_number)
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from(TABLES.LEAGUES_MEMBERS)
+      .update({
+        team_name: teamName,
+        team_icon: teamLogo || null,
+      })
+      .eq("league_id", leagueId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating team:", error);
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to update team",
+    };
   }
+}
 
 export async function deleteMemberAction(userId: string, leagueId: string): Promise<{ success: boolean; error?: string }> {
   try {

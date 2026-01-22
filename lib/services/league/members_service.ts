@@ -49,14 +49,24 @@ export class MembersService {
   }
   
   static async getMembersTable(leagueId: string, league: League, allMembers: LeagueMember[]) : Promise<Result<MemberRow[]>> {
-    const settings = league.settings as LeagueSettings | null;
-    const numberOfTeams = settings?.numberOfTeams;
+    const numberOfTeams = league.number_of_teams || 0;
     if (!numberOfTeams || numberOfTeams === 0) {
       return failure("No Number of Teams Found");
     }
     
     const membersTable: MemberRow[] = allMembers.map((member, index) => {
-      const managerName = (member as any).manager_name || "Unknown User";
+      const managerName = member.manager_name || "Unknown User";
+
+      // export interface MemberRow {
+      //   league_number: number;
+      //   team_icon: string;
+      //   team_name: string;
+      //   manager_name: string;
+      //   status: string;
+      //   user_id?: string; // Optional for sorting purposes
+      //   role?: string; // Optional role (e.g., "commissioner", "member")
+      //   draft_pick_order?: number | null; // Optional draft pick order for sorting
+      // }
       
       return {
         league_number: index + 1, // Use array index for display purposes only

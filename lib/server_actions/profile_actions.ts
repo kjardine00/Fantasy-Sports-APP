@@ -11,7 +11,6 @@ export async function createNewProfile(authId: string, email: string, name: stri
     name: name,
     email: email,
     role: "user",
-    profile_picture: null,
     // created_at is created by the database
     updated_at: new Date().toISOString(),
   };

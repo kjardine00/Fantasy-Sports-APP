@@ -2,38 +2,14 @@ import { Result, success, failure } from "@/lib/types";
 
 import { SettingsFormState } from "@/lib/types/settings_types";
 import { League, LeagueSettings, Draft, DraftInsert } from "@/lib/types";
-import { findById, update, updateSettings } from "@/lib/database/queries/league_queries";
+import { findById, update } from "@/lib/database/queries/league_queries";
 import { findByLeagueId, update as updateDraft, create as createDraft } from "@/lib/database/queries/draft_queries";
-
-/**
- * Parses and validates league settings from unknown JSON data.
- * Returns a LeagueSettings object with defaults for any missing or invalid fields.
- */
-function parseLeagueSettings(settings: unknown): LeagueSettings | null {
-  if (!settings || typeof settings !== 'object') return null;
-  try {
-    const obj = settings as Record<string, unknown>;
-    return {
-      numberOfTeams: typeof obj.numberOfTeams === 'number' ? obj.numberOfTeams : 10,
-      rosterSize: typeof obj.rosterSize === 'number' ? obj.rosterSize : 10,
-      totalStartingPlayers: typeof obj.totalStartingPlayers === 'number' ? obj.totalStartingPlayers : 6,
-      allowDuplicatePicks: typeof obj.allowDuplicatePicks === 'boolean' ? obj.allowDuplicatePicks : false,
-      numberOfDuplicatePicks: typeof obj.numberOfDuplicatePicks === 'number' ? obj.numberOfDuplicatePicks : 0,
-      useChemistry: typeof obj.useChemistry === 'boolean' ? obj.useChemistry : true,
-      chemistryMultiplier: typeof obj.chemistryMultiplier === 'number' ? obj.chemistryMultiplier : 1.5,
-      useBigPlays: typeof obj.useBigPlays === 'boolean' ? obj.useBigPlays : false,
-      bigPlaysMultiplier: typeof obj.bigPlaysMultiplier === 'number' ? obj.bigPlaysMultiplier : 2,
-    };
-  } catch {
-    return null;
-  }
-}
 
 export class SettingsService {
   static async getLeagueSettings(leagueId: string): Promise<Result<SettingsFormState>> {
     const league: Result<League> = await findById(leagueId)
-    if (league.error || !league.data || !league.data.settings) {
-      console.error(league.error || "League or League Settingsnot Found");
+    if (league.error || !league.data) {
+      console.error(league.error || "League not found");
       return failure(league.error || "Failed to get league settings");
     }
 
@@ -43,26 +19,28 @@ export class SettingsService {
       console.error(draft.error || "Draft not found");
     }
 
-    const leagueSettings = parseLeagueSettings(league.data.settings);
+    // Read from individual columns instead of settings JSONB
     const settings: SettingsFormState = {
       // league name
       leagueName: league.data.name,
-      // league settings
-      numberOfTeams: leagueSettings?.numberOfTeams ?? 10,
+      // league settings - read from individual columns
+      numberOfTeams: league.data.number_of_teams ?? 10,
       isPublic: league.data.is_public ?? false,
       // draft settings
       draftType: (draft.data?.draft_order_type as "snake" | "auction") ?? "snake",
       scheduledStart: draft.data?.scheduled_start ?? "",
       timePerPick: draft.data?.pick_time_limit_seconds ?? 90,
-      // more league settings
-      rosterSize: leagueSettings?.rosterSize ?? 10,
-      totalStartingPlayers: leagueSettings?.totalStartingPlayers ?? 6,
-      allowDuplicatePicks: leagueSettings?.allowDuplicatePicks ?? false,
-      numberOfDuplicates: leagueSettings?.numberOfDuplicatePicks ?? 0,
-      useChemistry: leagueSettings?.useChemistry ?? true,
-      chemistryMultiplier: leagueSettings?.chemistryMultiplier ?? 1.5,
-      useBigPlays: leagueSettings?.useBigPlays ?? false,
-      bigPlaysMultiplier: leagueSettings?.bigPlaysMultiplier ?? 2,
+      // more league settings - read from individual columns
+      rosterSize: league.data.roster_size ?? 10,
+      totalStartingPlayers: league.data.starting_players ?? 6,
+      // Advanced settings - these don't have columns yet, using defaults
+      // TODO: These may need to be removed or stored elsewhere
+      allowDuplicatePicks: false,
+      numberOfDuplicates: 0,
+      useChemistry: false,
+      chemistryMultiplier: 1.5,
+      useBigPlays: false,
+      bigPlaysMultiplier: 2,
     }
 
     return success(settings);
@@ -117,14 +95,13 @@ export class SettingsService {
       }
     }
 
-    // Also update league settings if roster size changed
-    const settings: Partial<LeagueSettings> = {
-      rosterSize: form.rosterSize,
-    };
-
-    const updatedLeagueSettings = await updateSettings(league.data.id!, settings)
-    if (updatedLeagueSettings.error || !updatedLeagueSettings.data) {
-      console.error(updatedLeagueSettings.error || "Failed to update league settings");
+    // Also update league roster_size if it changed
+    const updatedLeague = await update({
+      id: league.data.id!,
+      roster_size: form.rosterSize,
+    })
+    if (updatedLeague.error || !updatedLeague.data) {
+      console.error(updatedLeague.error || "Failed to update league roster size");
       // Don't fail if this update fails, draft was already saved
     }
     
@@ -142,38 +119,23 @@ export class SettingsService {
     // Check if draft exists (optional - draft may not exist yet)
     const draft: Result<Draft> = await findByLeagueId(leagueId);
 
-    const settings: Partial<LeagueSettings> = {
-      numberOfTeams: form.numberOfTeams,
-      rosterSize: form.rosterSize,
-      totalStartingPlayers: form.totalStartingPlayers,
-      allowDuplicatePicks: form.allowDuplicatePicks,
-      numberOfDuplicatePicks: form.numberOfDuplicates,
-      useChemistry: form.useChemistry,
-      chemistryMultiplier: form.chemistryMultiplier,
-      useBigPlays: form.useBigPlays,
-      bigPlaysMultiplier: form.bigPlaysMultiplier,
-      // Not used here from SettingsFormState:
-      // leagueName
-      // isPublic
-    };
-
-    // Update league name and is_public
+    // Update league with individual columns instead of settings JSONB
     const updatedLeague = await update({
       id: league.data!.id!,
       name: form.leagueName,
       is_public: form.isPublic,
+      number_of_teams: form.numberOfTeams,
+      roster_size: form.rosterSize,
+      starting_players: form.totalStartingPlayers,
     })
     if (updatedLeague.error || !updatedLeague.data) {
       console.error(updatedLeague.error || "Failed to update league");
       return failure(updatedLeague.error || "Failed to update league");
     }
 
-    // Update league settings
-    const updatedLeagueSettings = await updateSettings(league.data.id!, settings)
-    if (updatedLeagueSettings.error || !updatedLeagueSettings.data) {
-      console.error(updatedLeagueSettings.error || "Failed to update league settings");
-      return failure(updatedLeagueSettings.error || "Failed to update league settings");
-    }
+    // Note: Advanced settings (allowDuplicatePicks, useChemistry, useBigPlays, etc.)
+    // don't have individual columns yet. These are currently ignored when saving.
+    // TODO: Either add columns for these or remove them from the UI
 
     // Only update draft if it exists (draft is optional)
     if (!draft.error && draft.data) {
@@ -192,7 +154,7 @@ export class SettingsService {
       }
     }
     
-    return success(updatedLeagueSettings.data);
+    return success(updatedLeague.data);
   }
 
   static getDefaults(): SettingsFormState {

@@ -12,7 +12,7 @@ const MainLeagueContentCard = () => {
       <div className="main-container card w-full bg-base-100 shadow-2xl border border-base-300">
         <div className="card-body">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
+            <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
             <h2 className="text-2xl font-semibold text-base-content">
               {league.name || "League Name"}
             </h2>

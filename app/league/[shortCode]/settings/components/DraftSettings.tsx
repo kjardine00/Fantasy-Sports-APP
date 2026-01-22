@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
+import { PageSection } from '@/app/components/Layout';
 import SettingsTableRow from './SettingsTableRow';
 import { SettingsFormState } from '@/lib/types/settings_types';
+import { SelectInput, DisplayText, SELECT_CLASSES, INPUT_CLASSES } from './SettingsInputs';
 import { 
   formatTimeDisplay, 
   getTodayDate, 
@@ -11,7 +13,6 @@ import {
   isToday,
   convertUTCToLocal,
   convertLocalToUTC,
-  combineDateAndTime,
 } from '../utils/dateTimeUtils';
 import ScheduleDraftModal from '@/app/league/components/ScheduleDraftModal';
 
@@ -147,39 +148,33 @@ const DraftSettings = ({
 
   const timeOptions = getAvailableTimeOptions(draftDateLocal);
 
+  const scheduleButton = !isDraftScheduled && isCommissioner && isEditing ? (
+    <button
+      onClick={handleScheduleDraft}
+      className="btn btn-primary rounded-full shadow-lg hover:shadow-xl transition-all duration-200 gap-2"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+        />
+      </svg>
+      Schedule Draft
+    </button>
+  ) : null;
+
   return (
-    <div className="mx-6 px-4 py-8 border-t border-base-300">
-      <div className="flex items-center justify-between gap-3 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-8 bg-gradient-to-b from-primary to-secondary rounded-full"></div>
-          <h2 className="text-2xl font-bold text-base-content">Draft Settings</h2>
-        </div>
-        {!isDraftScheduled && isCommissioner && isEditing && (
-          <button
-            onClick={handleScheduleDraft}
-            className="btn btn-primary rounded-full shadow-lg hover:shadow-xl transition-all duration-200 gap-2"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-              />
-            </svg>
-            Schedule Draft
-          </button>
-        )}
-      </div>
-      <div className="bg-base-200/50 rounded-xl p-4 shadow-inner">
-        <div className="overflow-x-auto">
-          <table className="table table-zebra">
+    <PageSection title="Draft Settings" showBorderTop headerAction={scheduleButton}>
+      <div className="overflow-x-auto">
+        <table className="table table-zebra">
             <tbody>
               {/* Draft Type Row */}
               <SettingsTableRow
@@ -203,17 +198,15 @@ const DraftSettings = ({
                     value={draftDateLocal}
                     onChange={(e) => setDraftDateLocal(e.target.value)}
                     min={getTodayDate()}
-                    className="input input-bordered input-md w-full max-w-xs focus:input-primary transition-all"
+                    className={INPUT_CLASSES}
                   />
                 }
                 displayComponent={
-                  <span className="text-base-content font-medium">
-                    {draftDateLocal || (
-                      <span className="text-base-content/50 italic">
-                        Not set
-                      </span>
-                    )}
-                  </span>
+                  draftDateLocal ? (
+                    <DisplayText value={draftDateLocal} />
+                  ) : (
+                    <span className="text-base-content/50 italic">Not set</span>
+                  )
                 }
               />
               {/* Draft Time row */}
@@ -234,7 +227,7 @@ const DraftSettings = ({
                           onInputChange("scheduledStart", "");
                         }
                       }}
-                      className="select select-bordered w-full max-w-xs focus:select-primary transition-all"
+                      className={SELECT_CLASSES}
                     >
                       <option value="">Select Time</option>
                       {timeOptions.map((option) => (
@@ -246,15 +239,11 @@ const DraftSettings = ({
                   </div>
                 }
                 displayComponent={
-                  <span className="text-base-content font-medium">
-                    {parsedDraftTime ? (
-                      formatTimeDisplay(parsedDraftTime)
-                    ) : (
-                      <span className="text-base-content/50 italic">
-                        Not set
-                      </span>
-                    )}
-                  </span>
+                  parsedDraftTime ? (
+                    <DisplayText value={formatTimeDisplay(parsedDraftTime)} />
+                  ) : (
+                    <span className="text-base-content/50 italic">Not set</span>
+                  )
                 }
               />
               {/* Time per Pick row */}
@@ -263,39 +252,33 @@ const DraftSettings = ({
                 tooltip="Auto-picks if time expires"
                 isEditing={isEditing && isDraftScheduled}
                 editComponent={
-                  <div className="form-control">
-                    <select
-                      value={settings.timePerPick.toString()}
-                      onChange={(e) =>
-                        onInputChange(
-                          "timePerPick",
-                          parseInt(e.target.value)
-                        )
-                      }
-                      className="select select-bordered w-full max-w-xs focus:select-primary transition-all"
-                    >
-                      <option value="60">60 seconds</option>
-                      <option value="90">90 seconds</option>
-                      <option value="120">2 minutes</option>
-                      <option value="300">5 minutes</option>
-                      <option value="600">10 minutes</option>
-                    </select>
-                  </div>
+                  <SelectInput
+                    value={settings.timePerPick}
+                    onChange={(value) => onInputChange("timePerPick", value)}
+                    options={[
+                      { value: 60, label: "60 seconds" },
+                      { value: 90, label: "90 seconds" },
+                      { value: 120, label: "2 minutes" },
+                      { value: 300, label: "5 minutes" },
+                      { value: 600, label: "10 minutes" },
+                    ]}
+                  />
                 }
                 displayComponent={
-                  <span className="text-base-content font-medium">
-                    {settings.timePerPick < 60
-                      ? `${settings.timePerPick} seconds`
-                      : settings.timePerPick < 3600
-                        ? `${settings.timePerPick / 60} minute${settings.timePerPick / 60 > 1 ? "s" : ""}`
-                        : `${settings.timePerPick / 3600} hour${settings.timePerPick / 3600 > 1 ? "s" : ""}`}
-                  </span>
+                  <DisplayText
+                    value={
+                      settings.timePerPick < 60
+                        ? `${settings.timePerPick} seconds`
+                        : settings.timePerPick < 3600
+                          ? `${settings.timePerPick / 60} minute${settings.timePerPick / 60 > 1 ? "s" : ""}`
+                          : `${settings.timePerPick / 3600} hour${settings.timePerPick / 3600 > 1 ? "s" : ""}`
+                    }
+                  />
                 }
               />
             </tbody>
           </table>
         </div>
-      </div>
       <ScheduleDraftModal
         isOpen={isScheduleModalOpen}
         onClose={() => setIsScheduleModalOpen(false)}
@@ -305,7 +288,7 @@ const DraftSettings = ({
         initialDraftTime={parsedDraftTime}
         initialTimePerPick={settings.timePerPick}
       />
-    </div>
+    </PageSection>
   );
 };
 
