@@ -16,6 +16,9 @@ import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationMo
 import { useLeague } from "../LeagueContext";
 
 const DraftPage = () => {
+
+  const debugTimerOff: boolean = true;
+
   const params = useParams();
   const shortCode = params.shortCode as string;
   const { draft, refreshDraft, isDraftEnded } = useDraft();
@@ -55,7 +58,7 @@ const DraftPage = () => {
     <div>
       <div className="sticky top-20 z-40">
         <Banner />
-        <DraftOrder />
+        <DraftOrder debugTimerOff={debugTimerOff} />
       </div>
 
       <div className="league-page bg-base-200">

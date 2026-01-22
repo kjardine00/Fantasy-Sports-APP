@@ -103,8 +103,10 @@ const DraftInfoCard = () => {
     fetchDraft();
   }, [league.id]);
 
-  const settings = league.settings as LeagueSettings | null;
-  let isLeagueFull = allMembers.length >= (settings?.numberOfTeams ?? 0);
+  // Use league properties directly from the database
+  const numberOfTeams = league.number_of_teams ?? 0;
+  const joinedMembers = league.joined_members ?? 0;
+  let isLeagueFull = numberOfTeams > 0 && joinedMembers >= numberOfTeams;
   let isDraftScheduled = draft?.scheduled_start ? true : false;
   let isDraftCompleted = league.draft_status === "completed";
   let draftSoon = (() => {
@@ -157,7 +159,7 @@ const DraftInfoCard = () => {
               Your League is not full
             </h2>
             <h3 className="card-subtitle text-md">
-              {allMembers.length} out of {settings?.numberOfTeams ?? 0} teams
+              {joinedMembers} out of {numberOfTeams} teams
               have managers
             </h3>
 
@@ -329,7 +331,7 @@ const DraftInfoCard = () => {
               Your League is not full
             </h2>
             <h3 className="text-md text-center">
-              {allMembers.length} out of {settings?.numberOfTeams ?? 0} teams have managers
+              {joinedMembers} out of {numberOfTeams} teams have managers
             </h3>
             <p className="text-sm text-center text-base-content/80">
               Make sure all members join before the draft starts.

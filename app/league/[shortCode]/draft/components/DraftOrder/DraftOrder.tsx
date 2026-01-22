@@ -10,7 +10,11 @@ import { useLeague } from "../../../LeagueContext";
 import { useDraftOrder } from "../../hooks/useDraftOrder";
 import { timeOutAction } from "@/lib/server_actions/draft_actions";
 
-const DraftOrder = () => {
+interface DraftOrderProps {
+  debugTimerOff?: boolean;
+}
+
+const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
   const { draft, isLoading, error } = useDraft();
   const { allMembers } = useLeague();
 
@@ -80,7 +84,11 @@ const DraftOrder = () => {
     <div className="navbar bg-base-300 text-primary-content flex flex-row justify-start items-center min-h-16 py-2">
       <div className="flex flex-col items-center p-2 mx-2 text-2xl">
         <RoundNumber roundNumber={currentRound} totalRounds={totalRounds} />
-        <DraftOrderTimer pickDeadline={draft?.pick_deadline || null} timeOut={timeOut} />
+        <DraftOrderTimer 
+          pickDeadline={draft?.pick_deadline || null} 
+          timeOut={timeOut} 
+          debugTimerOff={debugTimerOff}
+        />
       </div>
 
       <CurrentDrafter

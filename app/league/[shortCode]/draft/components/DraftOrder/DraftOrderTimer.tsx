@@ -5,6 +5,7 @@ import React from 'react'
 interface DraftOrderTimerProps {
     pickDeadline: string | null // ISO string timestamp
     timeOut: () => void
+    debugTimerOff?: boolean // When true, timer is disabled
 }
 
 interface CountdownValues {
@@ -13,7 +14,7 @@ interface CountdownValues {
     seconds: number;
 }
 
-const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut }) => {
+const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut, debugTimerOff = false }) => {
     // Calculate time remaining from deadline timestamp
     const calculateTimeRemaining = React.useCallback(() => {
         if (!pickDeadline) return 0;
@@ -42,6 +43,11 @@ const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut
     }, [pickDeadline])
 
     React.useEffect(() => {
+        // If timer is disabled via debug flag, don't process deadline changes
+        if (debugTimerOff) {
+            return;
+        }
+
         // Check if deadline actually changed (new pick)
         const deadlineChanged = pickDeadline !== lastDeadlineRef.current
         
@@ -73,11 +79,12 @@ const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut
                 }
             }
         }
-    }, [pickDeadline, calculateTimeRemaining, timeOut])
+    }, [pickDeadline, calculateTimeRemaining, timeOut, debugTimerOff])
 
     // Countdown interval - recalculate from deadline each second
     React.useEffect(() => {
-        if (!pickDeadline) {
+        // If timer is disabled via debug flag, don't start the interval
+        if (debugTimerOff || !pickDeadline) {
             return;
         }
 
@@ -104,7 +111,12 @@ const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut
         }, 1000)
 
         return () => clearInterval(interval)
-    }, [pickDeadline, calculateTimeRemaining, timeOut])
+    }, [pickDeadline, calculateTimeRemaining, timeOut, debugTimerOff])
+
+    // If timer is disabled, show empty space
+    if (debugTimerOff) {
+        return <div></div>;
+    }
 
     return (
         <div className="">
