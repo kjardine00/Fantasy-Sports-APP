@@ -70,7 +70,7 @@ const PickHistory = () => {
   }, [fetchPicks]);
 
   // Subscribe to pick changes via useDraftChannel
-  useDraftChannel(undefined, undefined, fetchPicks);
+  useDraftChannel(undefined, fetchPicks);
 
   // Create a map of user_id to team_name
   const teamNameMap = new Map<string, string>();

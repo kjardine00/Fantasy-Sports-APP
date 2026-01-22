@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useState, useEffect, useRef } from "react";
-import { useParams, useRouter, usePathname } from "next/navigation";
+import { useCallback, useEffect } from "react";
+import { useParams } from "next/navigation";
 import Banner from "./components/Banner";
 import DraftOrder from "./components/DraftOrder/DraftOrder";
 import PickQueue from "./components/Roster&Queue/PickQueue";
@@ -9,100 +9,47 @@ import Roster from "./components/Roster&Queue/Roster";
 import DraftablePlayers from "./components/MainSection/DraftablePlayers";
 import PickHistory from "./components/PickHistory/PickHistory";
 import { useDraftChannel } from "./hooks/useDraftChannel";
+import { useDraftNavigation } from "./hooks/useDraftNavigation";
+import { useDraftModals } from "./hooks/useDraftModals";
 import { useDraft } from "./context/DraftContext";
 import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
 import { useLeague } from "../LeagueContext";
 
 const DraftPage = () => {
-  const router = useRouter();
   const params = useParams();
-  const pathname = usePathname();
   const shortCode = params.shortCode as string;
-  const { draft, refreshDraft } = useDraft();
+  const { draft, refreshDraft, isDraftEnded } = useDraft();
   const { leagueMember } = useLeague();
-  const [showCompletionModal, setShowCompletionModal] = useState(false);
-  const [showNavigationModal, setShowNavigationModal] = useState(false);
-  const pendingNavigationRef = useRef<string | null>(null);
-  const shouldBlockNavigationRef = useRef(true);
-
   
+  const {
+    showNavigationModal,
+    handleConfirmNavigation,
+    handleCancelNavigation,
+    disableBlocking,
+  } = useDraftNavigation();
+
+  const {
+    showCompletionModal,
+    showCompletionModalHandler,
+    handleCompletionConfirm,
+  } = useDraftModals({
+    shortCode,
+    leagueNumber: leagueMember?.league_number ?? undefined,
+    disableBlocking,
+  });
+
   const handlePickMade = useCallback(() => {
     refreshDraft();
   }, [refreshDraft]);
 
-  const handleDraftEnd = useCallback(() => {
-    shouldBlockNavigationRef.current = false;
-    setShowCompletionModal(true);
-  }, [])
+  useDraftChannel(handlePickMade);
 
-  // const handleGoToRoster = useCallback(() => {
-  //   router.push(`/league/${leagueShortCode}/rosters`);
-  // }, [router, leagueShortCode])
-
-  useDraftChannel(handlePickMade, handleDraftEnd);
-
-  // Warn user before navigating away from draft page (browser-level navigation)
+  // React to draft end detection from DraftProvider
   useEffect(() => {
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (shouldBlockNavigationRef.current) {
-        e.preventDefault();
-        // Modern browsers ignore custom messages and show their own
-        e.returnValue = "";
-        return "";
-      }
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    };
-  }, []);
-
-  // Intercept link clicks for internal navigation
-  useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (!shouldBlockNavigationRef.current) return;
-
-      const target = e.target as HTMLElement;
-      const link = target.closest('a[href]') as HTMLAnchorElement;
-      
-      if (link && link.href) {
-        const url = new URL(link.href);
-        const currentUrl = new URL(window.location.href);
-        
-        // Only intercept internal navigation (same origin)
-        if (url.origin === currentUrl.origin && url.pathname !== currentUrl.pathname) {
-          e.preventDefault();
-          e.stopPropagation();
-          pendingNavigationRef.current = url.pathname;
-          setShowNavigationModal(true);
-        }
-      }
-    };
-
-    document.addEventListener('click', handleClick, true);
-
-    return () => {
-      document.removeEventListener('click', handleClick, true);
-    };
-  }, []);
-
-  // Handle navigation confirmation
-  const handleConfirmNavigation = useCallback(() => {
-    shouldBlockNavigationRef.current = false;
-    setShowNavigationModal(false);
-    
-    if (pendingNavigationRef.current) {
-      router.push(pendingNavigationRef.current);
-      pendingNavigationRef.current = null;
+    if (isDraftEnded) {
+      showCompletionModalHandler();
     }
-  }, [router]);
-
-  const handleCancelNavigation = useCallback(() => {
-    setShowNavigationModal(false);
-    pendingNavigationRef.current = null;
-  }, []);
+  }, [isDraftEnded, showCompletionModalHandler]);
 
   return (
     <div>
@@ -151,12 +98,8 @@ const DraftPage = () => {
 
       <ConfirmationModal
         isOpen={showCompletionModal}
-        onClose={() => {}}
-        onConfirm={() => {
-          shouldBlockNavigationRef.current = false;
-          const teamId = leagueMember?.league_number?.toString() ?? '';
-          router.push(`/league/${shortCode}/schedule/${teamId}`);
-        }}
+        onClose={() => { }}
+        onConfirm={handleCompletionConfirm}
         title="Draft Complete! 🎉"
         description="All picks have been made. Your roster is ready!"
         confirmText="View Schedule"

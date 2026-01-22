@@ -7,43 +7,18 @@ import { Draft } from "@/lib/types";
 
 export function useDraftChannel(
   onPickMade?: () => void,
-  onDraftEnd?: () => void,
   onPicksChanged?: () => void
 ) {
   const { draft, refreshMyRoster, refreshMyQueue, refreshDraft } = useDraft();
   const draftId = draft?.id;
 
   const onPicksChangedRef = useRef(onPicksChanged);
-
   const onPickMadeRef = useRef(onPickMade);
-  const onDraftEndRef = useRef(onDraftEnd);
-  const prevRoundRef = useRef<number | null>(null);
 
   useEffect(() => {
     onPickMadeRef.current = onPickMade;
-    onDraftEndRef.current = onDraftEnd;
     onPicksChangedRef.current = onPicksChanged;
-  }, [onPickMade, onDraftEnd, onPicksChanged]);
-
-  useEffect(() => {
-    if (!draftId || !draft) {
-      prevRoundRef.current = null;
-      return;
-    }
-
-    const currentRound = draft.current_round ?? 0;
-    const totalRounds = draft.total_rounds;
-    const prevRound = prevRoundRef.current;
-
-    if (
-      currentRound > totalRounds &&
-      (prevRound === null || prevRound <= totalRounds)
-    ) {
-      onDraftEndRef.current?.();
-    }
-
-    prevRoundRef.current = currentRound;
-  }, [draftId, draft?.current_round, draft?.total_rounds]);
+  }, [onPickMade, onPicksChanged]);
 
   useEffect(() => {
     if (!draftId) {

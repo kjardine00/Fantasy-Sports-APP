@@ -21,6 +21,7 @@ export interface DraftContextType {
 
     isLoading: boolean;
     error: string | null;
+    isDraftEnded: boolean;
 
     leagueId: string;
     currentUserId: string;

@@ -22,6 +22,7 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
 
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    const [isDraftEnded, setIsDraftEnded] = useState(false)
 
     // Fetch draft metadata (current pick, round, timer, status)
     const refreshDraft = useCallback(async () => {
@@ -121,6 +122,20 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
         }
     }, [draft?.id, currentUserId, refreshMyQueue, refreshMyRoster])
 
+    // Detect draft end: current_round > total_rounds
+    useEffect(() => {
+        if (!draft) {
+            setIsDraftEnded(false);
+            return;
+        }
+
+        const currentRound = draft.current_round ?? 0;
+        const totalRounds = draft.total_rounds ?? 0;
+        const ended = currentRound > totalRounds;
+        
+        setIsDraftEnded(ended);
+    }, [draft?.current_round, draft?.total_rounds])
+
     // Subscribe to database changes for draft updates
     useEffect(() => {
         if (!leagueId || !draft?.id) {
@@ -158,6 +173,7 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
         myRoster,
         isLoading,
         error,
+        isDraftEnded,
 
         // Helper data
         leagueId: leagueId ?? '',
