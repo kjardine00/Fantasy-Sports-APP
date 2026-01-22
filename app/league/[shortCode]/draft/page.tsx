@@ -17,7 +17,7 @@ import { useLeague } from "../LeagueContext";
 
 const DraftPage = () => {
 
-  const debugTimerOff: boolean = true;
+  const debugTimerOff: boolean = false;
 
   const params = useParams();
   const shortCode = params.shortCode as string;

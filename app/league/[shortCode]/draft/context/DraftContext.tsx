@@ -30,6 +30,7 @@ export interface DraftContextType {
     refreshDraft: () => Promise<void>;
     refreshMyQueue: () => Promise<void>;
     refreshMyRoster: () => Promise<void>;
+    updateDeadlineOptimistically: (newDeadline: string) => void;
 }
 
 export const DraftContext = createContext<DraftContextType | undefined> (undefined);

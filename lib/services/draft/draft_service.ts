@@ -411,7 +411,6 @@ export class DraftService {
   }
 
   static async autoPick(draftId: string, callerId?: string) {
-    // Basic validation
     if (!draftId) {
       return { data: null, error: "Invalid draft_id" };
     }
@@ -421,12 +420,12 @@ export class DraftService {
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     
     if (!serviceRoleKey) {
-      console.error("❌ SUPABASE_SERVICE_ROLE_KEY not configured");
+      console.error("[autoPick] SUPABASE_SERVICE_ROLE_KEY not configured");
       return { data: null, error: "Service role key not configured" };
     }
 
     if (!anonKey) {
-      console.error("❌ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY not configured");
+      console.error("[autoPick] NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY not configured");
       return { data: null, error: "Anon key not configured" };
     }
 
@@ -447,7 +446,6 @@ export class DraftService {
         body: JSON.stringify(requestBody)
       });
 
-      // Get response body
       const responseText = await response.text();
       let responseData;
       
@@ -457,96 +455,42 @@ export class DraftService {
         responseData = { error: responseText || `HTTP ${response.status}` };
       }
 
-      // Log response with request ID if available
-      const requestId = response.headers.get('sb-request-id') || 
-                       response.headers.get('x-deno-execution-id') ||
-                       'unknown';
-      
-      console.log(`📝 Edge function response`, {
-        status: response.status,
-        request_id: requestId,
-        draft_id: draftId,
-        success: response.ok,
-        response_data: responseData
-      });
-
-      // Success case
       if (response.ok) {
-        // Check if response explicitly indicates failure
         if (responseData && responseData.success === false) {
           return { data: null, error: responseData.error || "Auto-pick failed" };
         }
         
-        // Note: The edge function should handle advancing the pick and updating the deadline.
-        // If it doesn't, we'll try to update it here, but this is a fallback.
-        // The edge function's advancePick logic should be the source of truth.
-        try {
-          // Wait a brief moment to allow the edge function to complete its updates
-          await new Promise(resolve => setTimeout(resolve, 100));
-          
-          const { data: draft, error: draftError } = await findById(draftId);
-          if (!draftError && draft && draft.status === "in_progress" && draft.pick_time_limit_seconds) {
-            // Only update if the deadline hasn't been set or is in the past
-            // This prevents overwriting a deadline that was already set by the edge function
-            const currentDeadline = draft.pick_deadline ? new Date(draft.pick_deadline).getTime() : 0;
-            const now = Date.now();
-            
-            // Only update if deadline is missing or expired (edge function should have set it)
-            if (!draft.pick_deadline || currentDeadline <= now) {
-              const nextDeadline = new Date(
-                now + draft.pick_time_limit_seconds * 1000
-              ).toISOString();
-
-              // Update the draft with the new pick_deadline
-              const { error: updateError } = await updateDraftQuery(draftId, {
-                pick_deadline: nextDeadline,
-              });
-
-              if (updateError) {
-                // Log but don't fail - edge function may have already updated it
-                console.warn("⚠️ Failed to update pick_deadline after auto-pick (may have been updated by edge function):", updateError.message);
-              } else {
-                console.log("✅ Updated pick_deadline after auto-pick:", nextDeadline);
-              }
-            } else {
-              console.log("✅ pick_deadline already set by edge function:", draft.pick_deadline);
-            }
-          }
-        } catch (deadlineError) {
-          // Log error but don't fail the request - the auto-pick already succeeded
-          // The edge function should have handled the deadline update
-          console.warn("⚠️ Error updating pick_deadline after auto-pick (edge function should have handled it):", deadlineError);
-        }
+        const nextDeadline = responseData?.result?.next_deadline || null;
         
-        // If success is true or undefined, treat as success
-        return { data: responseData, error: null };
+        return { 
+          data: {
+            ...responseData,
+            next_deadline: nextDeadline
+          }, 
+          error: null 
+        };
       }
 
-      // Handle error codes
       if (response.status === 400) {
-        console.error("❌ Bad request (400):", responseData);
         return { data: null, error: responseData.error || "Invalid request" };
       }
 
       if (response.status === 401 || response.status === 403) {
-        console.error("❌ Authentication error:", response.status);
         return { data: null, error: "Authentication failed" };
       }
 
       if (response.status === 409) {
-        console.warn("⚠️ Conflict (409) - concurrent pick detected");
         return { data: null, error: "Concurrent pick detected" };
       }
 
-      // Other errors
-      console.error(`❌ Edge function error (${response.status}):`, responseData);
+      console.error(`[autoPick] Edge function error (${response.status}):`, responseData);
       return { 
         data: null, 
         error: responseData.error || `Edge function failed: ${response.status}` 
       };
 
     } catch (err) {
-      console.error("❌ Unexpected error calling edge function:", err);
+      console.error("[autoPick] Unexpected error:", err);
       return { 
         data: null, 
         error: err instanceof Error ? err.message : "Unknown error" 

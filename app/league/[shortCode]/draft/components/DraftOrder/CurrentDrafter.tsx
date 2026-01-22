@@ -5,12 +5,14 @@ interface CurrentDrafterProps {
   drafterTeamIcon?: string;
   drafterTeamName?: string;
   pickNumber?: number;
+  isCurrentUser?: boolean;
 }
 
 const CurrentDrafter: React.FC<CurrentDrafterProps> = ({
   drafterTeamIcon,
   drafterTeamName,
   pickNumber,
+  isCurrentUser = false,
 }) => {
   const [isVisible, setIsVisible] = useState(true);
   const [displayData, setDisplayData] = useState({
@@ -50,7 +52,7 @@ const CurrentDrafter: React.FC<CurrentDrafterProps> = ({
 
   return (
     <div
-      className={`flex flex-row items-center gap-2 bg-accent rounded-lg p-4 mx-4 transition-all duration-300 ease-in-out ${
+      className={`flex flex-row items-center gap-2 ${isCurrentUser ? 'bg-accent' : 'bg-base-200'} rounded-lg p-4 mx-4 transition-all duration-300 ease-in-out ${
         isVisible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"
       }`}
     >

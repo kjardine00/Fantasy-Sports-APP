@@ -113,3 +113,6 @@ text 3333 * 347
 logo 2040 * 720
 icon 1200 * 1200
 jersey 800 * 800
+
+
+TODO: Randomize the draft order on draft start

@@ -3,9 +3,10 @@
 import React from 'react'
 
 interface DraftOrderTimerProps {
-    pickDeadline: string | null // ISO string timestamp
+    pickDeadline: string | null
     timeOut: () => void
-    debugTimerOff?: boolean // When true, timer is disabled
+    debugTimerOff?: boolean
+    draftId?: string
 }
 
 interface CountdownValues {
@@ -14,8 +15,7 @@ interface CountdownValues {
     seconds: number;
 }
 
-const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut, debugTimerOff = false }) => {
-    // Calculate time remaining from deadline timestamp
+const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut, debugTimerOff = false, draftId }) => {
     const calculateTimeRemaining = React.useCallback(() => {
         if (!pickDeadline) return 0;
         const now = Date.now();
@@ -29,40 +29,51 @@ const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut
         minutes: 0,
         seconds: 0,
     })
-    // Track whether we've already called timeout for the current deadline
-    const timeoutCalledRef = React.useRef<boolean>(false)
-    const lastDeadlineRef = React.useRef<string | null>(pickDeadline)
-    // Track if we've started counting down (to prevent triggering timeout on stale deadlines)
+    
+    const lastProcessedDeadlineRef = React.useRef<string | null>(null)
     const countdownStartedRef = React.useRef<boolean>(false)
-    // Store deadline in ref so interval can access it
     const pickDeadlineRef = React.useRef<string | null>(pickDeadline)
+    const timeoutInFlightRef = React.useRef<boolean>(false)
+    const broadcastChannelRef = React.useRef<BroadcastChannel | null>(null)
 
-    // Update deadline ref when it changes
     React.useEffect(() => {
+        if (typeof window === 'undefined' || !draftId) return;
+        
+        const channelName = `draft-timeout-${draftId}`;
+        const channel = new BroadcastChannel(channelName);
+        broadcastChannelRef.current = channel;
+        
+        channel.onmessage = (event) => {
+            if (event.data.type === 'timeout-started') {
+                timeoutInFlightRef.current = true;
+            } else if (event.data.type === 'timeout-completed') {
+                timeoutInFlightRef.current = false;
+            }
+        };
+        
+        return () => {
+            channel.close();
+            broadcastChannelRef.current = null;
+        };
+    }, [draftId]);
+
+    React.useLayoutEffect(() => {
         pickDeadlineRef.current = pickDeadline
     }, [pickDeadline])
 
     React.useEffect(() => {
-        // If timer is disabled via debug flag, don't process deadline changes
         if (debugTimerOff) {
             return;
         }
 
-        // Check if deadline actually changed (new pick)
-        const deadlineChanged = pickDeadline !== lastDeadlineRef.current
+        const deadlineChanged = pickDeadline !== lastProcessedDeadlineRef.current
         
         if (deadlineChanged) {
-            // New deadline - reset everything
-            console.log("[DraftOrderTimer] New deadline detected", {
-                oldDeadline: lastDeadlineRef.current,
-                newDeadline: pickDeadline,
-            })
-            timeoutCalledRef.current = false
+            lastProcessedDeadlineRef.current = pickDeadline
             const newTimeRemaining = calculateTimeRemaining()
             countdownStartedRef.current = newTimeRemaining > 0
-            lastDeadlineRef.current = pickDeadline
+            timeoutInFlightRef.current = false
             
-            // Initialize countdown display
             if (newTimeRemaining > 0) {
                 const hours = Math.floor(newTimeRemaining / 3600)
                 const minutes = Math.floor((newTimeRemaining % 3600) / 60)
@@ -70,39 +81,52 @@ const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut
                 setCountdown({ hours, minutes, seconds })
             } else {
                 setCountdown({ hours: 0, minutes: 0, seconds: 0 })
-                // Only trigger timeout if we were actively counting down (not if deadline was already expired on mount)
-                if (countdownStartedRef.current && !timeoutCalledRef.current) {
-                    timeoutCalledRef.current = true
-                    setTimeout(() => {
-                        timeOut()
-                    }, 0)
-                }
             }
         }
-    }, [pickDeadline, calculateTimeRemaining, timeOut, debugTimerOff])
+    }, [pickDeadline, calculateTimeRemaining, debugTimerOff])
 
-    // Countdown interval - recalculate from deadline each second
     React.useEffect(() => {
-        // If timer is disabled via debug flag, don't start the interval
         if (debugTimerOff || !pickDeadline) {
             return;
         }
 
         const interval = setInterval(() => {
-            // Recalculate from deadline each second to stay in sync
-            const timeRemaining = calculateTimeRemaining()
+            if (timeoutInFlightRef.current) return;
+            
+            const currentDeadline = pickDeadlineRef.current
+            if (currentDeadline !== lastProcessedDeadlineRef.current) return;
+            
+            const timeRemaining = currentDeadline 
+                ? Math.max(0, Math.floor((new Date(currentDeadline).getTime() - Date.now()) / 1000))
+                : 0
             
             if (timeRemaining <= 0) {
-                // Time expired
-                if (countdownStartedRef.current && !timeoutCalledRef.current) {
-                    timeoutCalledRef.current = true
-                    setTimeout(() => {
-                        timeOut()
-                    }, 0)
+                if (countdownStartedRef.current && 
+                    currentDeadline === lastProcessedDeadlineRef.current &&
+                    !timeoutInFlightRef.current) {
+                    
+                    const expiredDeadline = currentDeadline
+                    lastProcessedDeadlineRef.current = null
+                    countdownStartedRef.current = false
+                    timeoutInFlightRef.current = true
+                    
+                    broadcastChannelRef.current?.postMessage({ type: 'timeout-started' })
+                    
+                    timeOut()
+                        .then(() => {
+                            timeoutInFlightRef.current = false
+                            broadcastChannelRef.current?.postMessage({ type: 'timeout-completed' })
+                        })
+                        .catch((error) => {
+                            console.error("[DraftOrderTimer] timeOut() error:", error)
+                            lastProcessedDeadlineRef.current = expiredDeadline
+                            countdownStartedRef.current = true
+                            timeoutInFlightRef.current = false
+                            broadcastChannelRef.current?.postMessage({ type: 'timeout-completed' })
+                        })
                 }
                 setCountdown({ hours: 0, minutes: 0, seconds: 0 })
             } else {
-                // Update countdown display
                 const hours = Math.floor(timeRemaining / 3600)
                 const minutes = Math.floor((timeRemaining % 3600) / 60)
                 const seconds = timeRemaining % 60
@@ -111,9 +135,8 @@ const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut
         }, 1000)
 
         return () => clearInterval(interval)
-    }, [pickDeadline, calculateTimeRemaining, timeOut, debugTimerOff])
+    }, [pickDeadline, timeOut, debugTimerOff])
 
-    // If timer is disabled, show empty space
     if (debugTimerOff) {
         return <div></div>;
     }

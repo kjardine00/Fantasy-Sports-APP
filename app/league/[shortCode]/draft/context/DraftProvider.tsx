@@ -166,6 +166,13 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
         };
     }, [leagueId, draft?.id, refreshDraft]);
 
+    // Optimistically update deadline (for immediate timer update after auto-pick)
+    const updateDeadlineOptimistically = useCallback((newDeadline: string) => {
+        if (draft) {
+            setDraft({ ...draft, pick_deadline: newDeadline });
+        }
+    }, [draft]);
+
     const contextValue: DraftContextType = {
         // State
         draft,
@@ -184,6 +191,7 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
         refreshDraft,
         refreshMyQueue,
         refreshMyRoster,
+        updateDeadlineOptimistically,
     };
 
     return (

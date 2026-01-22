@@ -513,14 +513,30 @@ export async function getActiveDraftAction(leagueId: string) {
   return { data, error: null };
 }
 
+const inFlightTimeouts = new Map<string, Promise<{ data: any; error: any }>>();
+
 export async function timeOutAction(draftId: string, userId: string) {
-  // Call the edge function to auto-pick when time runs out
-  const { data, error } = await DraftService.autoPick(draftId, userId);
-
-  if (error) {
-    console.error("❌ Error in timeout auto-pick:", error);
-    return { data: null, error };
+  const existingPromise = inFlightTimeouts.get(draftId);
+  if (existingPromise) {
+    return existingPromise;
   }
+  
+  const timeoutPromise = (async () => {
+    try {
+      const { data, error } = await DraftService.autoPick(draftId, userId);
 
-  return { data, error: null };
+      if (error) {
+        console.error("[timeOutAction] Error in timeout auto-pick:", error);
+        return { data: null, error };
+      }
+
+      return { data, error: null };
+    } finally {
+      inFlightTimeouts.delete(draftId);
+    }
+  })();
+
+  inFlightTimeouts.set(draftId, timeoutPromise);
+
+  return timeoutPromise;
 }

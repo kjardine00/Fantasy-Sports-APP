@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import DraftOrderTimer from "./DraftOrderTimer";
 import RoundNumber from "./RoundNumber";
 import CurrentDrafter from "./CurrentDrafter";
@@ -15,7 +15,7 @@ interface DraftOrderProps {
 }
 
 const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
-  const { draft, isLoading, error } = useDraft();
+  const { draft, isLoading, error, currentUserId } = useDraft();
   const { allMembers } = useLeague();
 
   const {
@@ -26,57 +26,36 @@ const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
     totalRounds,
   } = useDraftOrder(draft, allMembers);
 
-  // Move useCallback before early returns to maintain hook order
+  const { refreshDraft, updateDeadlineOptimistically } = useDraft();
+
   const timeOut = useCallback(async () => {
     if (draft?.id && currentDrafter?.userId) {
-      await timeOutAction(draft.id, currentDrafter.userId);
+      const result = await timeOutAction(draft.id, currentDrafter.userId);
+      
+      if (result?.data?.next_deadline) {
+        updateDeadlineOptimistically(result.data.next_deadline);
+      }
+      
+      refreshDraft();
     }
-  }, [draft?.id, currentDrafter?.userId]);
+  }, [draft?.id, currentDrafter?.userId, refreshDraft, updateDeadlineOptimistically]);
 
   const isStillLoading =
     isLoading || !draft || !sortedMembers || sortedMembers.length === 0;
 
-  // Log loading state for debugging
-  useEffect(() => {
-    const computedIsStillLoading = isLoading || !draft || !sortedMembers || sortedMembers.length === 0;
-    console.log("[DraftOrder] Render check", {
-      isLoading,
-      hasDraft: !!draft,
-      draftId: draft?.id,
-      draftIsActive: draft?.status === "in_progress",
-      allMembersCount: allMembers?.length ?? 0,
-      sortedMembersCount: sortedMembers?.length ?? 0,
-      hasCurrentDrafter: !!currentDrafter,
-      currentUserId: draft?.current_user_id,
-      isStillLoading: computedIsStillLoading,
-    });
-  }, [isLoading, draft, allMembers, sortedMembers, currentDrafter]);
-
   if (isStillLoading) {
-    const reason = !draft ? "no draft" : !sortedMembers || sortedMembers.length === 0 ? "no members" : isLoading ? "isLoading=true" : "unknown";
-    console.log("[DraftOrder] Showing loading state", { reason });
     return <div>Loading draft order...</div>;
   }
 
   if (error) {
-    console.error("[DraftOrder] Error state", { error });
     return <div>Error: {error}</div>;
   }
 
-  // Only show "No Active Drafter" if we have draft data AND draft is active BUT no current drafter
-  // This prevents showing the message while data is still loading
   if (!currentDrafter && draft && draft.status === "in_progress") {
-    console.warn("[DraftOrder] No active drafter but draft is active", {
-      draftId: draft.id,
-      current_user_id: draft.current_user_id,
-      sortedMembersCount: sortedMembers.length,
-    });
     return <div>No Active Drafter</div>;
   }
 
-  // If draft exists but isn't active yet, show loading
   if (draft && draft.status !== "in_progress") {
-    console.log("[DraftOrder] Draft exists but not active yet");
     return <div>Loading draft order...</div>;
   }
 
@@ -88,6 +67,7 @@ const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
           pickDeadline={draft?.pick_deadline || null} 
           timeOut={timeOut} 
           debugTimerOff={debugTimerOff}
+          draftId={draft?.id}
         />
       </div>
 
@@ -95,6 +75,7 @@ const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
         drafterTeamIcon={currentDrafter?.teamIcon}
         drafterTeamName={currentDrafter?.teamName}
         pickNumber={currentDrafter?.pickNumber}
+        isCurrentUser={currentDrafter?.userId === currentUserId}
       />
 
       <UpcomingPicks upcomingTeams={upcomingPicks} />
