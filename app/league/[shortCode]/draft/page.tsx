@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Realistic from "react-canvas-confetti/dist/presets/realistic";
 import Banner from "./components/Banner";
 import DraftOrder from "./components/DraftOrder/DraftOrder";
 import PickQueue from "./components/Roster&Queue/PickQueue";
 import Roster from "./components/Roster&Queue/Roster";
 import DraftablePlayers from "./components/MainSection/DraftablePlayers";
 import PickHistory from "./components/PickHistory/PickHistory";
+import DraftSoundNotification from "./components/DraftSoundNotification";
 import { useDraftChannel } from "./hooks/useDraftChannel";
 import { useDraftNavigation } from "./hooks/useDraftNavigation";
 import { useDraftModals } from "./hooks/useDraftModals";
@@ -24,6 +26,9 @@ const DraftPage = () => {
   const { draft, refreshDraft, isDraftEnded } = useDraft();
   const { leagueMember } = useLeague();
   
+  // Sound notification state
+  const [soundOn, setSoundOn] = useState(true);
+  
   const {
     showNavigationModal,
     handleConfirmNavigation,
@@ -37,7 +42,7 @@ const DraftPage = () => {
     handleCompletionConfirm,
   } = useDraftModals({
     shortCode,
-    leagueNumber: leagueMember?.league_number ?? undefined,
+    teamId: leagueMember?.id ?? undefined,
     disableBlocking,
   });
 
@@ -56,8 +61,12 @@ const DraftPage = () => {
 
   return (
     <div>
+      <DraftSoundNotification soundOn={soundOn} />
       <div className="sticky top-20 z-40">
-        <Banner />
+        <Banner 
+          soundOn={soundOn}
+          onSoundToggle={() => setSoundOn(!soundOn)}
+        />
         <DraftOrder debugTimerOff={debugTimerOff} />
       </div>
 
@@ -99,13 +108,23 @@ const DraftPage = () => {
         </div>
       </div>
 
+      {showCompletionModal && (
+        <Realistic 
+          autorun={{ speed: 0.3 }}
+          decorateOptions={(options) => ({
+            ...options,
+            origin: { y: 0.5 }
+          })}
+        />
+      )}
+
       <ConfirmationModal
         isOpen={showCompletionModal}
         onClose={() => { }}
         onConfirm={handleCompletionConfirm}
         title="Draft Complete! 🎉"
-        description="All picks have been made. Your roster is ready!"
-        confirmText="View Schedule"
+        description="All picks have been made. Set your first week's lineup now!"
+        confirmText="View Your Team"
         cancelText=""
         variant="primary"
         showIcon={true}

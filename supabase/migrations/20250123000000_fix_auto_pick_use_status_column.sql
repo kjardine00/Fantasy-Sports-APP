@@ -201,14 +201,13 @@ BEGIN
     RETURN jsonb_build_object('success', false, 'error', 'no_members_found');
   END IF;
   
-  -- Calculate next pick number based on the pick we just made
+  -- Calculate total picks and check if the pick we just made was the last pick
   -- The pick was inserted with pick_number = v_draft_record.current_pick
-  -- So next pick is current_pick + 1
-  v_next_pick_number := (v_draft_record.current_pick) + 1;
+  -- So if current_pick >= total_picks, the draft is complete
   v_total_picks := (v_draft_record.total_rounds) * v_team_count;
 
-  -- Check if draft is complete
-  IF v_next_pick_number > v_total_picks THEN
+  -- Check if draft is complete (the pick we just made was the last pick)
+  IF v_draft_record.current_pick >= v_total_picks THEN
     -- End the draft by setting status to 'completed' and ended_at timestamp
     UPDATE public.drafts
     SET status = 'completed'::draft_status_enum,
@@ -223,6 +222,9 @@ BEGIN
     );
   END IF;
 
+  -- Calculate next pick number for advancement
+  v_next_pick_number := (v_draft_record.current_pick) + 1;
+  
   -- Calculate next round using CEIL (same as TypeScript)
   v_next_round := CEIL(v_next_pick_number::numeric / v_team_count::numeric)::integer;
   

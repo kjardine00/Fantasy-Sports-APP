@@ -55,6 +55,35 @@ const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
     return <div>No Active Drafter</div>;
   }
 
+  // When draft is completed, show the last pick information
+  if (draft && draft.status === "completed") {
+    // Get the last pick information - use the last current_pick before completion
+    const lastPickNumber = draft.current_pick ?? 0;
+    const lastDrafter = sortedMembers.find(
+      (m) => m.user_id === draft.current_user_id
+    );
+
+    return (
+      <div className="navbar bg-base-300 text-primary-content flex flex-row justify-start items-center min-h-16 py-2">
+        <div className="flex flex-col items-center p-2 mx-2 text-2xl">
+          <RoundNumber roundNumber={totalRounds} totalRounds={totalRounds} />
+          <div className="text-sm">Draft Complete</div>
+        </div>
+
+        {lastDrafter && (
+          <CurrentDrafter
+            drafterTeamIcon={lastDrafter.team_icon || ""}
+            drafterTeamName={lastDrafter.team_name ?? "Team Name"}
+            pickNumber={lastPickNumber}
+            isCurrentUser={lastDrafter.user_id === currentUserId}
+          />
+        )}
+
+        <div className="text-sm opacity-75">All picks have been made</div>
+      </div>
+    );
+  }
+
   if (draft && draft.status !== "in_progress") {
     return <div>Loading draft order...</div>;
   }

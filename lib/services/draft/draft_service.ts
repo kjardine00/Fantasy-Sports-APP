@@ -367,15 +367,17 @@ export class DraftService {
 
     const teamCount = members.length;
     const currentPick = draft.current_pick ?? 0;
-    const nextPickNumber = currentPick + 1;
     const totalPicks = (draft.total_rounds ?? 0) * teamCount;
 
-    // Check if draft is complete
-    if (nextPickNumber > totalPicks) {
-      console.log("✅ [advancePick] Draft complete, ending draft");
+    // Check if the pick we just made was the last pick
+    // currentPick is the pick that was just made, so if it equals totalPicks, we're done
+    if (currentPick >= totalPicks) {
+      console.log("✅ [advancePick] Draft complete (pick", currentPick, "of", totalPicks, "), ending draft");
       await this.endDraft(draft.id);
       return;
     }
+
+    const nextPickNumber = currentPick + 1;
 
     // Calculate next round and user
     const nextRound = Math.ceil(nextPickNumber / teamCount);

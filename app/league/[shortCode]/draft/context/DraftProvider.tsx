@@ -122,19 +122,17 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
         }
     }, [draft?.id, currentUserId, refreshMyQueue, refreshMyRoster])
 
-    // Detect draft end: current_round > total_rounds
+    // Detect draft end: check status === 'completed'
     useEffect(() => {
         if (!draft) {
             setIsDraftEnded(false);
             return;
         }
 
-        const currentRound = draft.current_round ?? 0;
-        const totalRounds = draft.total_rounds ?? 0;
-        const ended = currentRound > totalRounds;
+        const ended = draft.status === 'completed';
         
         setIsDraftEnded(ended);
-    }, [draft?.current_round, draft?.total_rounds])
+    }, [draft?.status])
 
     // Subscribe to database changes for draft updates
     useEffect(() => {

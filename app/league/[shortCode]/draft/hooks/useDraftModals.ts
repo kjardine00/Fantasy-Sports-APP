@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 interface UseDraftModalsProps {
   shortCode: string;
-  leagueNumber?: number | null;
+  teamId?: string | null;
   disableBlocking: () => void;
 }
 
@@ -24,11 +24,11 @@ interface UseDraftModalsReturn {
  * Provides:
  * - Modal state
  * - Handler to show completion modal
- * - Handler to confirm completion (navigates to schedule)
+ * - Handler to confirm completion (navigates to team page)
  */
 export function useDraftModals({
   shortCode,
-  leagueNumber,
+  teamId,
   disableBlocking,
 }: UseDraftModalsProps): UseDraftModalsReturn {
   const router = useRouter();
@@ -40,9 +40,10 @@ export function useDraftModals({
 
   const handleCompletionConfirm = useCallback(() => {
     disableBlocking();
-    const teamId = leagueNumber?.toString() ?? '';
-    router.push(`/league/${shortCode}/schedule/${teamId}`);
-  }, [shortCode, leagueNumber, router, disableBlocking]);
+    if (teamId) {
+      router.push(`/league/${shortCode}/team/${teamId}`);
+    }
+  }, [shortCode, teamId, router, disableBlocking]);
 
   return {
     showCompletionModal,

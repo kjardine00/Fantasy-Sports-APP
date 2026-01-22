@@ -4,7 +4,7 @@ import React from 'react'
 
 interface DraftOrderTimerProps {
     pickDeadline: string | null
-    timeOut: () => void
+    timeOut: () => Promise<void>
     debugTimerOff?: boolean
     draftId?: string
 }
@@ -117,7 +117,7 @@ const DraftOrderTimer: React.FC<DraftOrderTimerProps> = ({ pickDeadline, timeOut
                             timeoutInFlightRef.current = false
                             broadcastChannelRef.current?.postMessage({ type: 'timeout-completed' })
                         })
-                        .catch((error) => {
+                        .catch((error: any) => {
                             console.error("[DraftOrderTimer] timeOut() error:", error)
                             lastProcessedDeadlineRef.current = expiredDeadline
                             countdownStartedRef.current = true
