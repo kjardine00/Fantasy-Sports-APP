@@ -196,7 +196,10 @@ export class DraftService {
   ) {
     const { data: members } = await findPickOrderByUser(leagueId);
 
-    if (!members || members.length === 0) return null;
+    if (!members || members.length === 0) {
+      console.log("🔍 [getPickingUserByPickNumber] No members found");
+      return null;
+    }
 
     const teamCount = members.length;
     const round = Math.ceil(pickNumber / teamCount);
@@ -204,8 +207,10 @@ export class DraftService {
     const positionInRound = (pickNumber - 1) % teamCount;
 
     let orderIndex: number;
+    const isEvenRound = round % 2 === 0;
+    const isSnakeDraft = draftOrderType === "snake";
 
-    if (draftOrderType === "snake" && round % 2 === 0) {
+    if (isSnakeDraft && isEvenRound) {
       // Even rounds: reverse order (last team first, first team last)
       // positionInRound 0 -> last team (index teamCount-1)
       // positionInRound 1 -> second-to-last team (index teamCount-2)
@@ -219,7 +224,19 @@ export class DraftService {
       orderIndex = positionInRound;
     }
 
-    return members[orderIndex]?.user_id || null;
+    const selectedUserId = members[orderIndex]?.user_id || null;
+
+    // Only log if there's an issue or for debugging
+    if (!selectedUserId) {
+      console.warn("⚠️ [getPickingUserByPickNumber] No user found", {
+        pickNumber,
+        round,
+        orderIndex,
+        teamCount
+      });
+    }
+
+    return selectedUserId;
   }
 
   static async endDraft(draftId: string) {
@@ -321,64 +338,65 @@ export class DraftService {
 
     const result = await createDraftPick(pick);
     if (result.error || !result.data) {
-      console.error("❌ Error creating draft pick:", result.error);
+      console.error("❌ [makePick] Error creating draft pick:", result.error);
       return failure(result.error || "Failed to create draft pick");
     }
 
+    console.log("✅ [makePick] Pick", pick.pick_number, "created, advancing draft");
+
     // Advance to the next pick after successful pick
-    await this.advancePick(draft);
+    await this.advancePick(draft.id);
 
     return success(result.data);
   }
 
-  private static async advancePick(draft: Draft) {
+  private static async advancePick(draftId: string) {
     // Fetch the latest draft state to ensure we have current data
-    const { data: latestDraft, error: draftError } = await findById(draft.id);
-    if (draftError || !latestDraft) {
-      console.error("❌ Failed to fetch latest draft state:", draftError);
+    const { data: draft, error: draftError } = await findById(draftId);
+    if (draftError || !draft) {
+      console.error("❌ [advancePick] Failed to fetch draft:", draftError);
       return;
     }
 
-    const { data: members } = await findPickOrderByUser(latestDraft.league_id);
-    
+    // Get members for this league
+    const { data: members } = await findPickOrderByUser(draft.league_id);
     if (!members || members.length === 0) {
-      console.error("❌ No members found in league");
+      console.error("❌ [advancePick] No members found in league");
       return;
     }
 
     const teamCount = members.length;
-    const nextPickNumber = (latestDraft.current_pick ?? 0) + 1;
-    const totalPicks = (latestDraft.total_rounds ?? 0) * teamCount;
+    const currentPick = draft.current_pick ?? 0;
+    const nextPickNumber = currentPick + 1;
+    const totalPicks = (draft.total_rounds ?? 0) * teamCount;
 
     // Check if draft is complete
     if (nextPickNumber > totalPicks) {
-      console.log("✅ Draft complete, ending draft");
-      await this.endDraft(latestDraft.id);
+      console.log("✅ [advancePick] Draft complete, ending draft");
+      await this.endDraft(draft.id);
       return;
     }
 
-    // Calculate next round
+    // Calculate next round and user
     const nextRound = Math.ceil(nextPickNumber / teamCount);
-    
-    // Get next user ID
     const nextUserId = await this.getPickingUserByPickNumber(
-      latestDraft.league_id,
+      draft.league_id,
       nextPickNumber,
-      latestDraft.draft_order_type as "snake" | "auction"
+      draft.draft_order_type as "snake" | "auction"
     );
 
     if (!nextUserId) {
-      console.error("❌ Could not determine next user");
+      console.error("❌ [advancePick] Could not determine next user");
       return;
     }
 
     // Calculate new deadline
     const nextDeadline = new Date(
-      Date.now() + (latestDraft.pick_time_limit_seconds ?? 90) * 1000
+      Date.now() + (draft.pick_time_limit_seconds ?? 90) * 1000
     ).toISOString();
 
     // Update draft with next pick info
-    const { error } = await updateDraftQuery(latestDraft.id, {
+    const { error } = await updateDraftQuery(draft.id, {
       current_pick: nextPickNumber,
       current_round: nextRound,
       current_user_id: nextUserId,
@@ -386,9 +404,9 @@ export class DraftService {
     });
 
     if (error) {
-      console.error("❌ Error advancing pick:", error);
+      console.error("❌ [advancePick] Error advancing pick:", error);
     } else {
-      console.log("✅ Draft advanced to pick", nextPickNumber, "round", nextRound, "deadline:", nextDeadline);
+      console.log("✅ [advancePick] Advanced to pick", nextPickNumber, "round", nextRound);
     }
   }
 

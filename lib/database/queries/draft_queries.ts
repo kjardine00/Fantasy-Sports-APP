@@ -92,7 +92,7 @@ export async function update(draftId: string, updates: Partial<Draft>) {
     })
     .eq("id", draftId)
     .select()
-    .single();
+    .maybeSingle(); // Use maybeSingle() instead of single() to handle 0 rows gracefully
 
   return { data, error };
 }
