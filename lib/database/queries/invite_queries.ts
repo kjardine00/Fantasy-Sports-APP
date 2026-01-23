@@ -71,7 +71,10 @@ export async function create(invite: InviteInsert): Promise<Result<Invite>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.INVITES)
-    .insert(invite)
+    .insert({
+      ...invite,
+      created_at: new Date().toISOString(),
+    })
     .select()
     .single();
 

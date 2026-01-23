@@ -92,7 +92,7 @@ BEGIN
       player_id,
       round,
       pick_number,
-      picked_at
+      created_at
     ) VALUES (
       v_pick_id,
       p_draft_id,
@@ -101,7 +101,7 @@ BEGIN
       v_queue_row.player_id,
       v_draft_record.current_round,
       v_draft_record.current_pick,
-      v_now
+      now()
     );
 
     v_result := jsonb_build_object(
@@ -113,8 +113,7 @@ BEGIN
          'user_id', p_caller,
          'player_id', v_queue_row.player_id,
          'round', v_draft_record.current_round,
-         'pick_number', v_draft_record.current_pick,
-         'picked_at', to_char(v_now, 'YYYY-MM-DD"T"HH24:MI:SS.USZ')
+         'pick_number', v_draft_record.current_pick
       )
     );
   ELSIF v_random_player.player_id IS NOT NULL THEN
@@ -127,7 +126,7 @@ BEGIN
       player_id,
       round,
       pick_number,
-      picked_at
+      created_at
     ) VALUES (
       v_pick_id,
       p_draft_id,
@@ -136,7 +135,7 @@ BEGIN
       v_random_player.player_id,
       v_draft_record.current_round,
       v_draft_record.current_pick,
-      v_now
+      now()
     );
 
     v_result := jsonb_build_object(
@@ -148,8 +147,7 @@ BEGIN
          'user_id', p_caller,
          'player_id', v_random_player.player_id,
          'round', v_draft_record.current_round,
-         'pick_number', v_draft_record.current_pick,
-         'picked_at', to_char(v_now, 'YYYY-MM-DD"T"HH24:MI:SS.USZ')
+         'pick_number', v_draft_record.current_pick
       ),
       'fallback', 'random_player'
     );

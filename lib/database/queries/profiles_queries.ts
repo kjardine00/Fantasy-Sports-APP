@@ -7,7 +7,10 @@ export async function create(profile: ProfileInsert): Promise<Result<Profile>> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from(TABLES.PROFILES)
-    .insert(profile)
+    .insert({
+      ...profile,
+      created_at: new Date().toISOString(),
+    })
     .select()
     .single()
 

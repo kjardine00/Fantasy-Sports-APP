@@ -158,7 +158,10 @@ export async function upsertRosterSnapshot(
     
     const { data, error } = await supabase
         .from(TABLES.ROSTER_SNAPSHOTS)
-        .upsert(snapshot, {
+        .upsert({
+            ...snapshot,
+            created_at: new Date().toISOString(),
+        }, {
             onConflict: 'league_id,user_id,week_number,player_id',
             ignoreDuplicates: false,
         })
@@ -187,12 +190,19 @@ export async function upsertRosterSnapshots(
 ): Promise<Result<RosterSnapshot[]>> {
     const supabase = await createClient();
     
+    const now = new Date().toISOString();
     const { data, error } = await supabase
         .from(TABLES.ROSTER_SNAPSHOTS)
-        .upsert(snapshots, {
-            onConflict: 'league_id,user_id,week_number,player_id',
-            ignoreDuplicates: false,
-        })
+        .upsert(
+            snapshots.map(snapshot => ({
+                ...snapshot,
+                created_at: now,
+            })),
+            {
+                onConflict: 'league_id,user_id,week_number,player_id',
+                ignoreDuplicates: false,
+            }
+        )
         .select();
 
     if (error) {

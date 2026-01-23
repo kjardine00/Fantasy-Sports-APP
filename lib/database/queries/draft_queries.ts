@@ -21,7 +21,10 @@ export async function create(draft: DraftInsert) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.DRAFTS)
-    .insert(draft)
+    .insert({
+      ...draft,
+      created_at: new Date().toISOString(),
+    })
     .select()
     .single();
 

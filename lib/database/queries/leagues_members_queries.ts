@@ -105,7 +105,10 @@ import { createClient } from "@/lib/database/server";
     const supabase = await createClient();
     const { data, error } = await supabase
     .from(TABLES.LEAGUES_MEMBERS)
-    .insert(member)
+    .insert({
+      ...member,
+      created_at: new Date().toISOString(),
+    })
     .select()
     .single();
     

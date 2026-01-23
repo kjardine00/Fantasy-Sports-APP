@@ -21,7 +21,10 @@ export async function add(queue: DraftQueueInsert): Promise<Result<DraftQueue>> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.DRAFT_QUEUES)
-    .insert(queue)
+    .insert({
+      ...queue,
+      created_at: new Date().toISOString(),
+    })
     .select()
     .single();
 

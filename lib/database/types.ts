@@ -504,6 +504,7 @@ export type Database = {
           email: string | null
           id: string
           name: string | null
+          profile_picture: string | null
           role: string | null
           updated_at: string | null
         }
@@ -513,6 +514,7 @@ export type Database = {
           email?: string | null
           id?: string
           name?: string | null
+          profile_picture?: string | null
           role?: string | null
           updated_at?: string | null
         }
@@ -522,6 +524,7 @@ export type Database = {
           email?: string | null
           id?: string
           name?: string | null
+          profile_picture?: string | null
           role?: string | null
           updated_at?: string | null
         }

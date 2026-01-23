@@ -77,7 +77,10 @@ export async function create(league: LeagueInsert): Promise<Result<League>> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from(TABLES.LEAGUES)
-    .insert(league)
+    .insert({
+      ...league,
+      created_at: new Date().toISOString(),
+    })
     .select()
     .single();
     
