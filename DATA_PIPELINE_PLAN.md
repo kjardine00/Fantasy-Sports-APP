@@ -210,10 +210,10 @@ Missing from API: Successful Bunts, Walks (Hit), GIDP, Batters Hit, Bobbles, Wal
 - [x] Create migration for schema changes
 
 ### Phase 2: Discovery
-- [ ] Inspect API response structure (date ranges, characterId format)
+- [ ] Inspect API response structure (characterId format, cumulative stats structure)
 - [ ] Verify how API `characterId` maps to DB `player_id`
 - [ ] Document week boundary requirements
-- [ ] Test API with date range queries (if available)
+- [ ] Note: API cannot filter by date range - must fetch all data and filter client-side
 
 ### Phase 3: Mapping
 - [ ] Finalize stat field mapping (API field → DB column)
@@ -248,7 +248,7 @@ Missing from API: Successful Bunts, Walks (Hit), GIDP, Batters Hit, Bobbles, Wal
 
 ### Phase 8: Admin Interface
 - [ ] Create admin page/route (e.g., `/admin/stats` or `/league/[shortCode]/admin`)
-- [ ] Add permission check (admin/commissioner only)
+- [ ] Add permission check (admin access for manual data fetching from mobile device)
 - [ ] Build manual fetch trigger: "Fetch Stats from API"
 - [ ] Build manual processing trigger: "Process Stats to DB" (fetch + calculate + store)
 - [ ] Add week selector for targeted processing
@@ -276,20 +276,15 @@ Since cron jobs can only run every 24hrs (insufficient for same-day multiple ser
 - **Regular week**: Fetch after games complete, process for that week
 - **Floating week same day**: Fetch after floating series, process separately to get correct deltas
 - **Multiple series same day**: Fetch after each series, process to capture deltas correctly
-- **Backfill**: Re-process a previous week if stats were updated
+- **Backfill**: Re-process a previous week if needed (note: updated stats for previous weeks not expected)
 - **Debug**: Manually trigger to test ingestion logic
 
 ### UI Considerations
-- Week selector (1-6 regular, 7 floating, or date range)
+- Week selector (1-6 regular, 7 floating)
 - Action buttons: "Fetch API", "Process Stats", "Fetch & Process All"
 - Status display: last run time, success/failure, record counts
 - Error display: show any failures with details
 - Progress indicator: show which step is running (fetch, calculate, score, lock)
-
-## Open Questions
-- [ ] Can API filter by date range, or must we fetch all and filter client-side?
-- [ ] Who has admin access? (commissioner only, or specific admin role?)
-- [ ] What happens if API returns updated stats for a previous week? (recalculate deltas manually?)
 
 ## Resolved Decisions
 - ✅ Weeks numbered 1-6 regular + 7 floating (week 7)
@@ -297,3 +292,6 @@ Since cron jobs can only run every 24hrs (insufficient for same-day multiple ser
 - ✅ CharacterId used as primary key for players
 - ✅ Missing stats left as NULL until backend confirms availability
 - ✅ Locking prevents roster changes after player is scored
+- ✅ API cannot filter by date range - must fetch all data and filter client-side
+- ✅ Admin access is for manual data fetching/processing from mobile device without direct DB access (e.g., trigger "Fetch Data" button from phone)
+- ✅ API returning updated stats for previous weeks is not expected to happen
