@@ -1,87 +1,130 @@
 "use client";
 
-import DraggablePlayer from "../league/[shortCode]/team/[teamId]/components/RosterCard/Drag&DropLineUp/DraggablePlayer";
-import ButtonDefault from "../components/Default/ButtonDefault";
+import ButtonDefault from "../components/Default/ButtonDefault"
 import { useState } from "react";
-import { EnrichedPlayer } from "@/lib/types/player_types";
 
 const TestInvitePage = () => {
-  const [isOnBench, setIsOnBench] = useState<boolean>(true);
+  const [loading, setLoading] = useState(false);
 
-  // Mock player data for testing
-  const mockPlayers: EnrichedPlayer[] = [
-    {
-      id: "1",
-      name: "Test Player 1",
-      team_id: "team1",
-      character_icon: "",
-    },
-    {
-      id: "2",
-      name: "Test Player 2",
-      team_id: "team2",
-      character_icon: "",
-    },
-    {
-      id: "3",
-      name: "Test Player 3",
-      team_id: "team3",
-      character_icon: "",
-    },
-    {
-      id: "4",
-      name: "Test Player 4",
-      team_id: "team4",
-      character_icon: "",
-    },
-    {
-      id: "5",
-      name: "Test Player 5",
-      team_id: "team5",
-      character_icon: "",
-    },
-    {
-      id: "6",
-      name: "Test Player 6",
-      team_id: "team6",
-      character_icon: "",
-    },
-  ];
+  const handleFetch = async () => {
+    try {
+      setLoading(true);
+      console.log("Fetching team stats...");
+      
+      const response = await fetch("/api/stats/fetch-team-stats");
+      const data = await response.json();
+      
+      if (data.success) {
+        console.log("Team Stats:", data.data.teamStats);
+        console.log("Characters:", data.data.characters);
+        console.log(`Total characters: ${data.data.count}`);
+      } else {
+        console.error("❌ Error:", data.error);
+      }
+    } catch (error) {
+      console.error("❌Failed to fetch:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleIngest = async () => {
+    try {
+      setLoading(true);
+      console.log("Ingesting stats to database...");
+      
+      const response = await fetch("/api/stats/ingest", {
+        method: "POST",
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        console.log("Ingestion result:", data.data);
+        console.log(`✅ Stored: ${data.data.stored}, Updated: ${data.data.updated}, Skipped: ${data.data.skipped}, Deltas: ${data.data.deltasCalculated}`);
+      } else {
+        console.error("❌ Error:", data.error);
+      }
+    } catch (error) {
+      console.error("❌ Failed to ingest:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTestIngestWeek1 = async () => {
+    try {
+      setLoading(true);
+      console.log("Testing ingestion with mock data - Week 1 (baseline)...");
+      
+      const response = await fetch("/api/stats/ingest-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ useTestFiles: true, team: 2, week: 1 }),
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        console.log("✅ Week 1 ingestion (baseline):", data.data);
+        console.log(`Stored: ${data.data.stored}, Updated: ${data.data.updated}, Skipped: ${data.data.skipped}, New Players: ${data.data.newPlayersInserted || 0}`);
+        console.log("🎯 Check players and player_weekly tables!");
+      } else {
+        console.error("❌ Week 1 ingestion error:", data.error);
+      }
+    } catch (error) {
+      console.error("❌ Failed to test ingest Week 1:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleTestIngestWeek2 = async () => {
+    try {
+      setLoading(true);
+      console.log("Testing ingestion with mock data - Week 2 (deltas)...");
+      
+      const response = await fetch("/api/stats/ingest-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ useTestFiles: true, team: 2, week: 2 }),
+      });
+      const data = await response.json();
+      
+      if (data.success) {
+        console.log("✅ Week 2 ingestion (with deltas):", data.data);
+        console.log(`Updated: ${data.data.updated}, Deltas calculated: ${data.data.deltasCalculated}`);
+        console.log("🎯 Check player_weekly table for delta values!");
+      } else {
+        console.error("❌ Week 2 ingestion error:", data.error);
+      }
+    } catch (error) {
+      console.error("❌ Failed to test ingest Week 2:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <div className="">
-      <ButtonDefault onClick={() => setIsOnBench(!isOnBench)}>
-        Toggle
-      </ButtonDefault>
-
-      {!isOnBench ? (
-        <table>
-          <thead>
-            <tr>
-              <th>Icon</th>
-              <th>Name</th>
-              <th>Team</th>
-              <th>Pts: Batting</th>
-              <th>Pts: Pitching</th>
-              <th>Pts: ExtraPoints</th>
-            </tr>
-          </thead>
-          <tbody>
-            <DraggablePlayer player={mockPlayers[0]} isOnBench={isOnBench} />
-            <DraggablePlayer player={mockPlayers[1]} isOnBench={isOnBench} />
-            <DraggablePlayer player={mockPlayers[2]} isOnBench={isOnBench} />
-          </tbody>
-        </table>
-      ) : (
-        <div className="flex flex-row gap-2">
-          <DraggablePlayer player={mockPlayers[0]} isOnBench={isOnBench} />
-          <DraggablePlayer player={mockPlayers[1]} isOnBench={isOnBench} />
-          <DraggablePlayer player={mockPlayers[2]} isOnBench={isOnBench} />
-          <DraggablePlayer player={mockPlayers[3]} isOnBench={isOnBench} />
-          <DraggablePlayer player={mockPlayers[4]} isOnBench={isOnBench} />
-          <DraggablePlayer player={mockPlayers[5]} isOnBench={isOnBench} />
-        </div>
-      )}
+    <div className="p-4 m-4">
+      <h1 className="text-2xl font-bold">Stats API Test</h1>
+      
+      <div className="m-4">
+        <ButtonDefault onClick={handleFetch} disabled={loading} className="m-4">
+          {loading ? "Loading..." : "Fetch Team Stats (Test)"}
+        </ButtonDefault>
+        
+        <ButtonDefault onClick={handleIngest} disabled={loading} className="m-4">
+          {loading ? "Loading..." : "Ingest to Database (Real API)"}
+        </ButtonDefault>
+        
+        <ButtonDefault onClick={handleTestIngestWeek1} disabled={loading} className="m-4">
+          {loading ? "Loading..." : "Test Ingestion - Week 1 (Baseline)"}
+        </ButtonDefault>
+        
+        <ButtonDefault onClick={handleTestIngestWeek2} disabled={loading} className="m-4">
+          {loading ? "Loading..." : "Test Ingestion - Week 2 (Deltas)"}
+        </ButtonDefault>
+      </div>
+    
     </div>
   );
 };

@@ -94,3 +94,5 @@ Roster Page moving to week doesn't save in edit mode,
 week selector to have the week selected in the middle so I can click backwards
 bench players want to see what their stats are
 add a button on the roster page to copy previous week as well as add an afk roster thing to tranfer previous week to next week when the next week is over, 
+
+TODO: Add a validation to not allow a draft of players to happen until I have set the teams for the IRL teams

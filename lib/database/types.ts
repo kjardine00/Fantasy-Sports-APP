@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "13.0.4"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
       admin_settings: {
@@ -429,28 +404,106 @@ export type Database = {
       }
       player_weekly: {
         Row: {
+          battershit: number | null
+          bigplays: number | null
+          bobbles: number | null
           created_at: string | null
+          doubles: number | null
+          earnedruns: number | null
+          fielder_points: number
+          gidp: number | null
+          hitsallowed: number | null
+          hitter_score: number
+          homeruns: number | null
           id: string
+          outspitched: number | null
+          pitching_score: number
           player_id: string
-          stats: Json | null
+          runs: number | null
+          runsbattedin: number | null
+          sacrificeflys: number | null
+          singles: number | null
+          steals: number | null
+          strikeouts: number | null
+          strikeoutspitching: number | null
+          successfulbunts: number | null
+          total_points: number
+          triples: number | null
           updated_at: string | null
+          walks: number | null
+          walksallowed: number | null
+          walkshit: number | null
+          walljumps: number | null
           week_number: number
+          wins: number | null
         }
         Insert: {
+          battershit?: number | null
+          bigplays?: number | null
+          bobbles?: number | null
           created_at?: string | null
+          doubles?: number | null
+          earnedruns?: number | null
+          fielder_points?: number
+          gidp?: number | null
+          hitsallowed?: number | null
+          hitter_score?: number
+          homeruns?: number | null
           id?: string
+          outspitched?: number | null
+          pitching_score?: number
           player_id: string
-          stats?: Json | null
+          runs?: number | null
+          runsbattedin?: number | null
+          sacrificeflys?: number | null
+          singles?: number | null
+          steals?: number | null
+          strikeouts?: number | null
+          strikeoutspitching?: number | null
+          successfulbunts?: number | null
+          total_points?: number
+          triples?: number | null
           updated_at?: string | null
+          walks?: number | null
+          walksallowed?: number | null
+          walkshit?: number | null
+          walljumps?: number | null
           week_number: number
+          wins?: number | null
         }
         Update: {
+          battershit?: number | null
+          bigplays?: number | null
+          bobbles?: number | null
           created_at?: string | null
+          doubles?: number | null
+          earnedruns?: number | null
+          fielder_points?: number
+          gidp?: number | null
+          hitsallowed?: number | null
+          hitter_score?: number
+          homeruns?: number | null
           id?: string
+          outspitched?: number | null
+          pitching_score?: number
           player_id?: string
-          stats?: Json | null
+          runs?: number | null
+          runsbattedin?: number | null
+          sacrificeflys?: number | null
+          singles?: number | null
+          steals?: number | null
+          strikeouts?: number | null
+          strikeoutspitching?: number | null
+          successfulbunts?: number | null
+          total_points?: number
+          triples?: number | null
           updated_at?: string | null
+          walks?: number | null
+          walksallowed?: number | null
+          walkshit?: number | null
+          walljumps?: number | null
           week_number?: number
+          wins?: number | null
         }
         Relationships: [
           {
@@ -464,28 +517,100 @@ export type Database = {
       }
       players: {
         Row: {
+          battershit: number | null
+          bigplays: number | null
+          bobbles: number | null
+          character_id: number | null
+          doubles: number | null
+          earnedruns: number | null
+          gidp: number | null
+          hitsallowed: number | null
+          homeruns: number | null
           id: string
+          inningspitched: number | null
           name: string
+          runs: number | null
+          runsbattedin: number | null
+          sacrificeflys: number | null
           season: number
+          singles: number | null
+          steals: number | null
+          strikeouts: number | null
+          strikeoutspitching: number | null
+          successfulbunts: number | null
           team: string | null
           team_id: string | null
+          triples: number | null
           updated_at: string | null
+          walks: number | null
+          walksallowed: number | null
+          walkshit: number | null
+          walljumps: number | null
+          wins: number | null
         }
         Insert: {
+          battershit?: number | null
+          bigplays?: number | null
+          bobbles?: number | null
+          character_id?: number | null
+          doubles?: number | null
+          earnedruns?: number | null
+          gidp?: number | null
+          hitsallowed?: number | null
+          homeruns?: number | null
           id?: string
+          inningspitched?: number | null
           name: string
+          runs?: number | null
+          runsbattedin?: number | null
+          sacrificeflys?: number | null
           season: number
+          singles?: number | null
+          steals?: number | null
+          strikeouts?: number | null
+          strikeoutspitching?: number | null
+          successfulbunts?: number | null
           team?: string | null
           team_id?: string | null
+          triples?: number | null
           updated_at?: string | null
+          walks?: number | null
+          walksallowed?: number | null
+          walkshit?: number | null
+          walljumps?: number | null
+          wins?: number | null
         }
         Update: {
+          battershit?: number | null
+          bigplays?: number | null
+          bobbles?: number | null
+          character_id?: number | null
+          doubles?: number | null
+          earnedruns?: number | null
+          gidp?: number | null
+          hitsallowed?: number | null
+          homeruns?: number | null
           id?: string
+          inningspitched?: number | null
           name?: string
+          runs?: number | null
+          runsbattedin?: number | null
+          sacrificeflys?: number | null
           season?: number
+          singles?: number | null
+          steals?: number | null
+          strikeouts?: number | null
+          strikeoutspitching?: number | null
+          successfulbunts?: number | null
           team?: string | null
           team_id?: string | null
+          triples?: number | null
           updated_at?: string | null
+          walks?: number | null
+          walksallowed?: number | null
+          walkshit?: number | null
+          walljumps?: number | null
+          wins?: number | null
         }
         Relationships: [
           {
@@ -504,7 +629,6 @@ export type Database = {
           email: string | null
           id: string
           name: string | null
-          profile_picture: string | null
           role: string | null
           updated_at: string | null
         }
@@ -514,7 +638,6 @@ export type Database = {
           email?: string | null
           id?: string
           name?: string | null
-          profile_picture?: string | null
           role?: string | null
           updated_at?: string | null
         }
@@ -524,7 +647,6 @@ export type Database = {
           email?: string | null
           id?: string
           name?: string | null
-          profile_picture?: string | null
           role?: string | null
           updated_at?: string | null
         }
@@ -767,6 +889,10 @@ export type Database = {
         Args: { p_caller?: string; p_draft_id: string }
         Returns: Json
       }
+      convert_draft_picks_to_rosters: {
+        Args: { p_draft_id: string }
+        Returns: Json
+      }
       delete_player_from_all_queues: {
         Args: { p_draft_id: string; p_player_id: string }
         Returns: number
@@ -937,9 +1063,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       draft_status_enum: ["not_started", "in_progress", "completed"],

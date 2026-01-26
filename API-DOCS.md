@@ -1,5 +1,5 @@
 Base
-twitchassblast.com/api/data/api/data
+twitchassblast.com/api/data
 
 Teams & Stats
 
@@ -47,3 +47,8 @@ Path: teamName (string)
 
 GET /teams/name/{teamName}/characters/{characterId}/stats
 Path: teamName (string), characterId (int)
+
+GET /matches
+
+GET /matches/{matchId}
+Path: matchId (UUID produced can be got from the list of matches from the /matches endpoint)

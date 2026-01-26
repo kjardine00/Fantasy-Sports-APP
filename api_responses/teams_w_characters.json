@@ -1,0 +1,166 @@
+{
+    "data": [
+        {
+            "characterName": "Toadsworth",
+            "characterId": 271,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "toadsworth"
+        },
+        {
+            "characterName": "mustache man",
+            "characterId": 272,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "mario"
+        },
+        {
+            "characterName": "DK",
+            "characterId": 273,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "dk"
+        },
+        {
+            "characterName": "Wah wah",
+            "characterId": 274,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "wario"
+        },
+        {
+            "characterName": "Poop troopa",
+            "characterId": 275,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "bowser jr"
+        },
+        {
+            "characterName": "Princess",
+            "characterId": 276,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "daisy"
+        },
+        {
+            "characterName": "Paratroopa(R)",
+            "characterId": 277,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "paratroopa(r)"
+        },
+        {
+            "characterName": "Goomba",
+            "characterId": 278,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "goomba"
+        },
+        {
+            "characterName": "Paragoomba",
+            "characterId": 279,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "paragoomba"
+        },
+        {
+            "characterName": "Dixie",
+            "characterId": 280,
+            "teamLogo": "CJ",
+            "teamName": "cjs team",
+            "teamId": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+            "characterLogo": "dixie"
+        },
+        {
+            "characterName": "dino",
+            "characterId": 261,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "yoshi"
+        },
+        {
+            "characterName": "Magikoopa(G)",
+            "characterId": 262,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "magikoopa(g)"
+        },
+        {
+            "characterName": "bone daddy",
+            "characterId": 263,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "dry bones(b)"
+        },
+        {
+            "characterName": "Dry Bones(Gy)",
+            "characterId": 264,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "dry bones(gy)"
+        },
+        {
+            "characterName": "Bro(F)",
+            "characterId": 265,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "bro(f)"
+        },
+        {
+            "characterName": "Bro(B)",
+            "characterId": 266,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "bro(b)"
+        },
+        {
+            "characterName": "Waluigi",
+            "characterId": 267,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "waluigi"
+        },
+        {
+            "characterName": "Wario",
+            "characterId": 268,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "wario"
+        },
+        {
+            "characterName": "Diddy",
+            "characterId": 269,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "diddy"
+        },
+        {
+            "characterName": "mini shroom",
+            "characterId": 270,
+            "teamLogo": "Lightorious",
+            "teamName": "Lights team",
+            "teamId": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+            "characterLogo": "toad(p)"
+        }
+    ],
+    "success": true,
+    "message": null
+}

@@ -1,0 +1,32 @@
+[
+    {
+        "matchId": "3a07f18f-07ee-408b-aa56-28b58d79ade8",
+        "status": "confirmed",
+        "scheduledDate": "2026-01-23T09:35:00Z",
+        "team1Id": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+        "team2Id": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+        "eventName": "CJ vs light",
+        "matchesPerEvent": 3,
+        "statsComplete": false
+    },
+    {
+        "matchId": "e6194b1f-b6cf-474d-b308-171791b9270d",
+        "status": "Confirmed",
+        "scheduledDate": "2026-01-30T10:35:00Z",
+        "team1Id": "02af3ea8-2df8-4dc7-8067-369e0ad07df5",
+        "team2Id": "b0d48e13-c30c-4754-9d83-c624a52ae13f",
+        "eventName": "Round 1 Week Match",
+        "matchesPerEvent": 3,
+        "statsComplete": false
+    },
+    {
+        "matchId": "eba5d810-84dd-49e9-a5e1-9e342f990af0",
+        "status": "pending",
+        "scheduledDate": "2026-01-26T05:00:00Z",
+        "team1Id": null,
+        "team2Id": null,
+        "eventName": "Round 1 Week Week",
+        "matchesPerEvent": 3,
+        "statsComplete": false
+    }
+]

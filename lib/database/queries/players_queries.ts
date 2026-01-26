@@ -1,6 +1,6 @@
-import { createClient } from "@/lib/database/server";
+import { createClient, createServiceRoleClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
-import { Player } from "@/lib/types";
+import { Player, PlayerInsert } from "@/lib/types";
 import { Result, failure, success } from "@/lib/types";
 
 export async function findAll(): Promise<Result<Player[]>> {
@@ -44,6 +44,23 @@ export async function findByIds(playerIds: string[]): Promise<Result<Player[]>> 
   return success(data || []);
 }
 
+export async function findByCharacterIds(characterIds: number[]): Promise<Result<Player[]>> {
+  if (characterIds.length === 0) {
+    return success([]);
+  }
+  
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from(TABLES.PLAYERS)
+    .select("*")
+    .in("character_id", characterIds);
+  
+  if (error) {
+    return failure(error.message);
+  }
+  return success(data || []);
+}
+
 /**
  * Find players by IDs with their team data joined in a single query
  * This eliminates the need for a separate teams query and JS join
@@ -67,6 +84,112 @@ export async function findByIdsWithTeams(playerIds: string[]): Promise<Result<Ar
       )
     `)
     .in("id", playerIds);
+  
+  if (error) {
+    return failure(error.message);
+  }
+  return success(data || []);
+}
+
+export async function upsert(player: PlayerInsert): Promise<Result<Player>> {
+  const supabase = await createClient();
+  
+  const { data, error } = await supabase
+    .from(TABLES.PLAYERS)
+    .upsert(player, {
+      onConflict: "id",
+    })
+    .select()
+    .single();
+
+  if (error) {
+    return failure(error.message);
+  }
+  
+  if (!data) {
+    return failure("No data returned from upsert");
+  }
+  
+  return success(data);
+}
+
+export async function upsertMany(players: PlayerInsert[]): Promise<Result<Player[]>> {
+  if (players.length === 0) {
+    return success([]);
+  }
+  
+  const supabase = await createClient();
+  
+  const { data, error } = await supabase
+    .from(TABLES.PLAYERS)
+    .upsert(players, {
+      onConflict: "id",
+    })
+    .select();
+
+  if (error) {
+    return failure(error.message);
+  }
+  
+  return success(data || []);
+}
+
+export async function upsertManyWithServiceRole(players: PlayerInsert[]): Promise<Result<Player[]>> {
+  if (players.length === 0) {
+    return success([]);
+  }
+  
+  const supabase = createServiceRoleClient();
+  
+  const { data, error } = await supabase
+    .from(TABLES.PLAYERS)
+    .upsert(players, {
+      onConflict: "id",
+    })
+    .select();
+
+  if (error) {
+    return failure(error.message);
+  }
+  
+  return success(data || []);
+}
+
+/**
+ * Service role version - bypasses RLS for ingestion operations
+ * Use this for cron jobs and automated data ingestion
+ */
+export async function findByIdsWithServiceRole(playerIds: string[]): Promise<Result<Player[]>> {
+  if (playerIds.length === 0) {
+    return success([]);
+  }
+  
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from(TABLES.PLAYERS)
+    .select("*")
+    .in("id", playerIds);
+  
+  if (error) {
+    return failure(error.message);
+  }
+  return success(data || []);
+}
+
+/**
+ * Service role version - bypasses RLS for ingestion operations
+ * Use this for cron jobs and automated data ingestion
+ */
+export async function findByCharacterIdsWithServiceRole(characterIds: number[]): Promise<Result<Player[]>> {
+  if (characterIds.length === 0) {
+    return success([]);
+  }
+  
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from(TABLES.PLAYERS)
+    .select("*")
+    .in("character_id", characterIds);
   
   if (error) {
     return failure(error.message);
