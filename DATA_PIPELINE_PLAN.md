@@ -1,19 +1,14 @@
 # API → DB → Matchups Plan
 
-## 🎯 Next Steps (Current Focus: Phase 2-3)
+## 🎯 Next Steps (Current Focus: Phase 6-7)
 
-**You're here:** Phase 2 (Discovery) → Phase 3 (Mapping)
+**You're here:** Phase 4-5 (COMPLETE) → Phase 6 (Roster Scoring)
 
 ### Immediate Tasks:
-1. **Inspect API response** - Check `/stats/characters/all` structure (characterId format, stat fields)
-2. **Map API fields to DB columns** - Create `API_FIELD_TO_DB_COLUMN` mapping constant
-3. **Build stat type splitters** - `getHittingStats()`, `getPitchingStats()`, `getFieldingStats()`
-4. **Character name mapping** - Build name-to-ID resolver for match CSV data
-
-### After Mapping:
-- Phase 4: Build ingestion functions (API fetch, CSV parser, delta calculation)
-- Phase 5: Build scoring functions
-- Phase 8: Build admin interface
+1. **Build roster scorer** - Sum player_weekly scores for active players in rosters
+2. **Lock players after scoring** - Prevent roster changes after scoring
+3. **Build matchup scorer** - Sum roster scores for matchups
+4. **Admin interface** - Create UI to trigger ingestion and view status
 
 ---
 
@@ -50,51 +45,77 @@
 
 ### ✅ Phase 1: Database Schema Updates (COMPLETE)
 - [x] Schema migrations created
+- [x] Players table with all stat columns
+- [x] Player_weekly table with all stat columns and score columns
+- [x] Unique constraint on (player_id, week_number)
+- [x] Triggers for updated_at timestamps
 
-### 🔄 Phase 2: Discovery (IN PROGRESS)
+### ✅ Phase 2: Discovery (COMPLETE)
 - [x] Inspect `/stats/characters/all` response structure
-- [ ] Verify characterId format and mapping
+- [x] Verify characterId format and mapping
 - [x] Investigate `/matches` endpoint structure
 - [x] Understand CSV game data format
 
-### 📋 Phase 3: Mapping (NEXT)
-- [ ] Finalize stat field mapping (API field → DB column)
-- [ ] Create `API_FIELD_TO_DB_COLUMN` constant
-- [ ] Create stat type splitters: `getHittingStats()`, `getPitchingStats()`, `getFieldingStats()`
-- [ ] Build character name-to-ID mapping (for match CSV)
+### ✅ Phase 3: Mapping (COMPLETE)
+- [x] Finalize stat field mapping (API field → DB column)
+- [x] Create `API_FIELD_TO_DB_COLUMN` constant (`lib/constants/api-field-mappings.ts`)
+- [x] Create stat type splitters: `HITTING_STATS`, `PITCHING_STATS`, `FIELDING_STATS`
+- [x] Build character name-to-ID mapping (handled via characterId in API)
 
-### Phase 4: Ingestion Logic
-- [ ] Build API fetch function (`/stats/characters/all`)
-- [ ] Build CSV parser (match game data)
-- [ ] Build name-to-ID resolver
-- [ ] Build week boundary calculator (from `scheduledDate`)
-- [ ] Build delta calculation: `calculateWeeklyDelta(oldStats, newStats)`
-- [ ] Build upsert logic for `players` table
-- [ ] Build weekly stats storage
+### ✅ Phase 4: Ingestion Logic (COMPLETE)
+- [x] Build API fetch function (`StatsApiClient.fetchTeamStats()`)
+- [x] Build week boundary calculator (`calculateWeekNumber()`)
+- [x] Build delta calculation: `calculateWeeklyDelta(oldStats, newStats)`
+- [x] Build upsert logic for `players` table (with service role for RLS bypass)
+- [x] Build weekly stats storage (baseline for new players, deltas for existing)
+- [x] Handle data freshness checks (compare dateUpdated timestamps)
+- [x] Handle new players vs existing players correctly
+- [x] Test data infrastructure for local testing
 
-### Phase 5: Scoring Logic
-- [ ] Build stat splitter (hitting/pitching/fielding)
-- [ ] Build scoring functions: `calculateHitterScore()`, `calculatePitchingScore()`, `calculateFielderPoints()`
-- [ ] Store scores in `player_weekly`
+### ✅ Phase 5: Scoring Logic (COMPLETE)
+- [x] Build scoring calculation (PostgreSQL trigger function)
+- [x] Calculate hitter_score, pitching_score, fielder_points automatically
+- [x] Calculate total_points as sum of all three scores
+- [x] All 23 stats from SCORING_RULES included in trigger
+- [x] Trigger fires on INSERT/UPDATE of player_weekly records
 
-### Phase 6: Roster Scoring & Locking
-- [ ] Build roster scorer: `scoreRosterSnapshot()`
-- [ ] Lock players after scoring
+### 🔄 Phase 6: Roster Scoring & Locking (NEXT)
+- [ ] Build roster scorer: `scoreRosterSnapshot()` - Sum player_weekly scores for active players
+    Probably make a schema changes for there to be a scored points column for easier access for matchups
+- [ ] Query active roster positions (hitters, pitchers) for a given week
+- [ ] Sum hitter_score for active hitters
+- [ ] Sum pitching_score for active pitchers
+- [ ] Sum fielder_points for all active players
+- [ ] Store roster total score
+- [ ] Lock players after scoring (prevent roster changes)
+- [ ] Handle roster snapshots table updates
 
 ### Phase 7: Matchup Scoring
-- [ ] Build matchup scorer
-- [ ] Schedule weekly cron job
+- [ ] Build matchup scorer: Sum roster scores for each matchup
+- [ ] Query matchups for a given week
+- [ ] Get roster scores for home and away teams
+- [ ] Determine winner (higher score)
+- [ ] Update matchup table with scores and winner
+- [ ] Schedule weekly cron job to run matchup scoring
+- [ ] Handle edge cases (ties, incomplete rosters)
 
 ### Phase 8: Admin Interface
-- [ ] Create admin page/route
-- [ ] Add permission check
-- [ ] Build manual triggers: "Fetch API", "Process Stats"
-- [ ] Add week selector
-- [ ] Show status/logs
+- [ ] Create admin page/route (`/admin/stats` or similar)
+- [ ] Add permission check (admin-only access)
+- [ ] Build manual triggers: "Fetch from API", "Process Stats"
+- [ ] Add week selector dropdown
+- [ ] Show ingestion status/logs
+- [ ] Display last ingestion time
+- [ ] Show number of players updated/inserted
+- [ ] Display any errors or warnings
 
-### Phase 9: Integration
+### Phase 9: Integration & Polish
 - [ ] Wire all components together
-- [ ] Add error handling & logging
+- [ ] Add comprehensive error handling & logging
+- [ ] Add retry logic for API failures
+- [ ] Add validation for data integrity
+- [ ] Performance optimization (batch operations)
+- [ ] Add monitoring/alerting for ingestion failures
 
 ## API Discovery Findings
 
