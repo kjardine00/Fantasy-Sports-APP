@@ -1,6 +1,14 @@
 /**
  * Scoring rules for fantasy sports statistics
  * Maps each statistic to its point value
+ * 
+ * NOTE: These values are also hardcoded in the PostgreSQL trigger
+ * `calculate_player_weekly_scores()` in migration:
+ * `supabase/migrations/20250128000002_add_player_weekly_score_calculation_trigger.sql`
+ * 
+ * If you change any values here, you MUST also update the SQL trigger function
+ * to keep them in sync. The trigger automatically calculates scores when
+ * player_weekly records are inserted or updated.
  */
 export const SCORING_RULES = {
   // Batting Stats
