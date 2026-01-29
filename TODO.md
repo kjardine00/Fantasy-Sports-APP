@@ -20,8 +20,8 @@
 ## 🎯 MVP FEATURES
 
 - [ ] Score Tracking
-- [ ] Stat Retrieval
-- [ ] Player Trading
+- [ ] Stat Retrieval **In progress, it technically all has function but needs to be connected and the endpoint needs to be verified**
+- [ ] Player Trading 
 
 ---
 

@@ -1,10 +1,12 @@
 "use client";
 
-import ButtonDefault from "../components/Default/ButtonDefault"
+import ButtonDefault from "../components/Default/ButtonDefault";
+import ProposeTradeModal from "../components/ProposeTradeModal/ProposeTradeModal";
 import { useState } from "react";
 
 const TestInvitePage = () => {
   const [loading, setLoading] = useState(false);
+  const [proposeTradeModalOpen, setProposeTradeModalOpen] = useState(false);
 
   const handleFetch = async () => {
     try {
@@ -123,8 +125,22 @@ const TestInvitePage = () => {
         <ButtonDefault onClick={handleTestIngestWeek2} disabled={loading} className="m-4">
           {loading ? "Loading..." : "Test Ingestion - Week 2 (Deltas)"}
         </ButtonDefault>
+
+        <ButtonDefault
+          variant="outline-secondary"
+          onClick={() => setProposeTradeModalOpen(true)}
+          className="m-4"
+        >
+          Propose Trade (modal)
+        </ButtonDefault>
       </div>
-    
+
+      <ProposeTradeModal
+        isOpen={proposeTradeModalOpen}
+        onClose={() => setProposeTradeModalOpen(false)}
+        otherTeamName="Rival Squad"
+        onSubmit={() => console.log("Proposal sent (placeholder)")}
+      />
     </div>
   );
 };
