@@ -1,15 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ButtonDefault from "../Default/ButtonDefault";
-import { X } from "lucide-react";
-import Image from "next/image";
-import { getPlayerIcon } from "@/lib/constants/assets";
-import {
-  mockTheirPlayers,
-  mockYourPlayers,
-  TradeRosterPlayerRow,
-} from "./mockTradePlayers";
+import { ArrowLeftRight, ChevronDown, X } from "lucide-react";
+import { mockTheirPlayers, mockYourPlayers } from "./mockTradePlayers";
+import SelectedPlayerSlot from "./SelectedPlayerSlot";
+import TradeRosterList from "./TradeRosterList";
 
 export interface ProposeTradeModalProps {
   isOpen: boolean;
@@ -44,7 +40,6 @@ const ProposeTradeModal = ({
     onClose();
   };
 
-  // Reset selection each time the modal opens (UI-only for now)
   useEffect(() => {
     if (isOpen) {
       setSelectedYourId(null);
@@ -52,7 +47,6 @@ const ProposeTradeModal = ({
     }
   }, [isOpen]);
 
-  // Only allow players that are not locked for the current week
   const tradeableYourPlayers = useMemo(
     () => mockYourPlayers.filter((p) => !p.locked_for_week),
     []
@@ -85,57 +79,6 @@ const ProposeTradeModal = ({
     setSelectedTheirId((prev) => (prev === playerId ? null : playerId));
   };
 
-  const PlayerIcon = ({ name, size }: { name: string; size: number }) => {
-    const src = getPlayerIcon(name);
-    if (!src) {
-      return (
-        <div
-          className="shrink-0 grid place-items-center opacity-50"
-          style={{ width: size, height: size }}
-        >
-          <span className="text-xs">?</span>
-        </div>
-      );
-    }
-    return (
-      <div className="shrink-0" style={{ width: size, height: size }}>
-        <Image src={src} alt={name} width={size} height={size} className="w-full h-full object-contain" />
-      </div>
-    );
-  };
-
-  const PlayerRow = ({
-    player,
-    selected,
-    onToggle,
-  }: {
-    player: TradeRosterPlayerRow;
-    selected: boolean;
-    onToggle: () => void;
-  }) => {
-    return (
-      <button
-        type="button"
-        onClick={onToggle}
-        className={[
-          "w-full text-left rounded-xl border px-3 py-2 flex items-center gap-3 transition",
-          selected
-            ? "border-primary bg-primary/10"
-            : "border-base-300 bg-base-100 hover:bg-base-200/60",
-        ].join(" ")}
-      >
-        <PlayerIcon name={player.player_name} size={36} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <div className="font-medium truncate">{player.player_name}</div>
-            <div className="text-xs opacity-70 shrink-0">R{player.round} · P{player.pick_number}</div>
-          </div>
-          <div className="text-xs opacity-70 truncate">{player.player_team}</div>
-        </div>
-      </button>
-    );
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -151,102 +94,88 @@ const ProposeTradeModal = ({
         aria-modal="true"
         aria-labelledby="propose-trade-title"
       >
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-base-300">
-          <h2 id="propose-trade-title" className="text-xl font-semibold">
+          <h2 id="propose-trade-title" className="text-2xl font-semibold">
             Propose Trade
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn btn-ghost btn-sm btn-circle"
-            aria-label="Close"
-          >
-            <X className="size-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <select
+                className="select select-bordered select-sm h-9 min-h-9 rounded-full max-w-[200px] bg-base-100 pl-4 pr-9 text-sm appearance-none"
+                aria-label="Select team"
+                defaultValue=""
+              >
+                <option value="" disabled>
+                  Select team
+                </option>
+                {/* Team options will be populated when team selector is wired up */}
+              </select>
+              <ChevronDown
+                className="absolute right-3 top-1/2 -translate-y-1/2 size-5 pointer-events-none opacity-70"
+                aria-hidden
+              />
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="btn btn-ghost btn-sm btn-circle"
+              aria-label="Close"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
         </div>
 
-        {/* Body: two-column trade layout */}
         <div className="flex-1 overflow-auto px-6 py-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Your side */}
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-2 md:gap-2">
             <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-medium opacity-80">You are offering</h3>
-
-              {/* Selected (big icons) */}
-              <div className="rounded-xl border-base-300 bg-base-200/40 p-3 h-[140px] flex items-center justify-center">
-                {selectedYourPlayer ? (
-                  <button
-                    key={selectedYourPlayer.id}
-                    type="button"
-                    onClick={() => toggleSelected("yours", selectedYourPlayer.id)}
-                    className="p-2 rounded-2xl hover:bg-base-200/60 transition"
-                    title="Click to remove"
-                  >
-                    <PlayerIcon name={selectedYourPlayer.player_name} size={96} />
-                  </button>
-                ) : null}
-              </div>
-
-              {/* Scroll list */}
-              <div className="rounded-xl border border-base-300 bg-base-100 p-2">
-                <div className="text-xs font-medium opacity-70 px-1 pb-2">
-                  Your roster ({tradeableYourPlayers.length})
-                </div>
-                <div className="max-h-72 overflow-auto flex flex-col gap-2">
-                  {tradeableYourPlayers.map((p) => (
-                    <PlayerRow
-                      key={p.id}
-                      player={p}
-                      selected={selectedYourId === p.id}
-                      onToggle={() => toggleSelected("yours", p.id)}
-                    />
-                  ))}
-                </div>
-              </div>
+              <h3 className="text-sm font-medium opacity-80">
+                You are offering
+              </h3>
+              <SelectedPlayerSlot
+                player={selectedYourPlayer}
+                onRemove={() =>
+                  selectedYourPlayer &&
+                  toggleSelected("yours", selectedYourPlayer.id)
+                }
+                showTeamJersey
+              />
+              <TradeRosterList
+                title="Your roster"
+                players={tradeableYourPlayers}
+                selectedId={selectedYourId}
+                onSelect={(id) => toggleSelected("yours", id)}
+              />
             </div>
-            {/* Their side */}
+            <div className="flex flex-col gap-2 items-center">
+              <div className="h-6 shrink-0" aria-hidden />
+              <div className="h-[140px] w-8 shrink-0 flex items-center justify-center" aria-hidden>
+                <ArrowLeftRight className="size-8 opacity-60" />
+              </div>
+              <div className="flex-1 min-h-0" aria-hidden />
+            </div>
             <div className="flex flex-col gap-2">
               <h3 className="text-sm font-medium opacity-80">
                 In exchange for ({otherTeamName})
               </h3>
-
-              {/* Selected (big icons) */}
-              <div className="rounded-xl border border-base-300 bg-base-200/40 p-3 h-[140px] flex items-center justify-center">
-                {selectedTheirPlayer ? (
-                  <button
-                    key={selectedTheirPlayer.id}
-                    type="button"
-                    onClick={() => toggleSelected("theirs", selectedTheirPlayer.id)}
-                    className="p-2 rounded-2xl hover:bg-base-200/60 transition"
-                    title="Click to remove"
-                  >
-                    <PlayerIcon name={selectedTheirPlayer.player_name} size={96} />
-                  </button>
-                ) : null}
-              </div>
-
-              {/* Scroll list */}
-              <div className="rounded-xl border border-base-300 bg-base-100 p-2">
-                <div className="text-xs font-medium opacity-70 px-1 pb-2">
-                  Their roster ({tradeableTheirPlayers.length})
-                </div>
-                <div className="max-h-72 overflow-auto flex flex-col gap-2">
-                  {tradeableTheirPlayers.map((p) => (
-                    <PlayerRow
-                      key={p.id}
-                      player={p}
-                      selected={selectedTheirId === p.id}
-                      onToggle={() => toggleSelected("theirs", p.id)}
-                    />
-                  ))}
-                </div>
-              </div>
+              <SelectedPlayerSlot
+                player={selectedTheirPlayer}
+                onRemove={() =>
+                  selectedTheirPlayer &&
+                  toggleSelected("theirs", selectedTheirPlayer.id)
+                }
+                showTeamJersey
+              />
+              <TradeRosterList
+                title="Their roster"
+                players={tradeableTheirPlayers}
+                selectedId={selectedTheirId}
+                onSelect={(id) => toggleSelected("theirs", id)}
+              />
             </div>
           </div>
         </div>
 
-        {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-base-300">
           <ButtonDefault variant="outline" size="md" onClick={onClose}>
             Cancel
