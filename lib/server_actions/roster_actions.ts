@@ -157,3 +157,28 @@ export async function updateRosterSnapshotAction(
 
   return result;
 }
+
+/**
+ * Copy roster snapshot from the previous week into the given week.
+ * Writes new roster_snapshots rows for the target week with the same lineup as (weekNumber - 1).
+ */
+export async function copyLastWeekRosterAction(
+  leagueId: string,
+  userId: string,
+  weekNumber: number
+): Promise<Result<RosterSnapshot[]>> {
+  await requireAuth();
+
+  const result = await TeamService.copyRosterFromPreviousWeek(
+    leagueId,
+    userId,
+    weekNumber
+  );
+
+  if (result.error || !result.data) {
+    console.error("Failed to copy last week roster:", result.error);
+    return result;
+  }
+
+  return result;
+}

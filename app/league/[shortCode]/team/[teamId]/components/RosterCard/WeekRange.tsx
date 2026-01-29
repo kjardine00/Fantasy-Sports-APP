@@ -4,7 +4,7 @@ const WeekRange = ({
     week,
     setWeek,
     minWeek = 1,
-    maxWeek = 18
+    maxWeek = 7
 }: {
     week: number;
     setWeek: (week: number) => void;
@@ -12,13 +12,18 @@ const WeekRange = ({
     maxWeek?: number;
 }) => {
     const weeksToShow = (() => {
-        // If we can show 3 weeks forward, show them
-        if (week + 2 <= maxWeek) {
-            return [week, week + 1, week + 2];
+        // Prefer selected week in the middle: show [week-1, week, week+1]
+        if (week > minWeek && week < maxWeek) {
+            return [week - 1, week, week + 1];
         }
-        // Otherwise, show the last 3 weeks
-        const startWeek = Math.max(minWeek, maxWeek - 2);
-        return Array.from({ length: maxWeek - startWeek + 1 }, (_, i) => startWeek + i);
+        // First week: show first three (or fewer if near maxWeek)
+        if (week === minWeek) {
+            const end = Math.min(minWeek + 2, maxWeek);
+            return Array.from({ length: end - minWeek + 1 }, (_, i) => minWeek + i);
+        }
+        // Last week: show last three
+        const start = Math.max(minWeek, maxWeek - 2);
+        return Array.from({ length: maxWeek - start + 1 }, (_, i) => start + i);
     })();
     const handlePrevious = () => {
         if (week > minWeek) {

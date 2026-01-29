@@ -5,6 +5,7 @@ export type ButtonVariant =
   | 'primary' 
   | 'secondary' 
   | 'accent' 
+  | 'success'
   | 'warning' 
   | 'error' 
   | 'outline' 

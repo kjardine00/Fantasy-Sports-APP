@@ -1,3 +1,5 @@
+import type { EnrichedRosterPlayer } from "@/lib/types/player_types";
+
 export type TradeRosterPlayerRow = {
   id: string;
   league_id: string;
@@ -17,6 +19,36 @@ export type TradeRosterPlayerRow = {
   player_season: number;
   player_character_id: number | null;
 };
+
+/**
+ * Map enriched roster (from API) to trade modal row shape.
+ * Uses roster slot id as row id for selection.
+ */
+export function enrichedRosterToTradeRows(
+  rows: EnrichedRosterPlayer[]
+): TradeRosterPlayerRow[] {
+  return rows
+    .filter((r) => r.player_id != null)
+    .map((r) => ({
+      id: r.id,
+      league_id: r.league_id,
+      user_id: r.user_id,
+      player_id: r.player_id!,
+      slot_role: r.slot_role ?? "Bench",
+      slot_number: r.slot_number,
+      locked: r.locked ?? false,
+      created_at: r.created_at ?? "",
+      updated_at: r.updated_at ?? "",
+      round: r.round ?? 0,
+      pick_number: r.pick_number ?? 0,
+      locked_for_week: r.locked ?? false,
+      locked_at: r.locked_at,
+      player_name: r.player?.name ?? "",
+      player_team: r.player?.team_name ?? "",
+      player_season: 0,
+      player_character_id: r.player?.character_class ?? null,
+    }));
+}
 
 export const mockYourPlayers: TradeRosterPlayerRow[] = [
   {

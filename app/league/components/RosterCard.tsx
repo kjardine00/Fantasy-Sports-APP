@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -13,6 +15,8 @@ interface RosterCardProps {
   currentUserId: string;
   leagueShortCode?: string; // Optional shortCode for team page links
   record?: string; // Optional record string in format "W-L-D" or "W-L"
+  /** When provided, "Propose Trade" button opens the trade modal with this team preselected */
+  onProposeTrade?: (memberId: string) => void;
 }
 
 const RosterCard: React.FC<RosterCardProps> = ({
@@ -21,6 +25,7 @@ const RosterCard: React.FC<RosterCardProps> = ({
   currentUserId,
   leagueShortCode,
   record,
+  onProposeTrade,
 }) => {
   const teamName = member.team_name || "Team Name";
   const teamIcon = member.team_icon;
@@ -69,7 +74,11 @@ const RosterCard: React.FC<RosterCardProps> = ({
             </ButtonDefault>
           </Link>
           {!isOwnTeam && (
-            <ButtonDefault variant="outline-secondary" size="md">
+            <ButtonDefault
+              variant="outline-secondary"
+              size="md"
+              onClick={() => onProposeTrade?.(member.id)}
+            >
               Propose Trade
             </ButtonDefault>
           )}

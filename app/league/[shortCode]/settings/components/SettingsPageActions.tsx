@@ -19,8 +19,13 @@ const SettingsPageActions = ({
   onSave,
   onCancel,
 }: SettingsPageActionsProps) => {
-  if (!isEditing && isCommissioner) {
-    // Don't show edit button if editing is disabled
+  // Non-commissioners never see edit/save/cancel actions
+  if (!isCommissioner) {
+    return null;
+  }
+
+  // Commissioner, not editing: show Edit (unless draft active/completed)
+  if (!isEditing) {
     if (isEditingDisabled) {
       return null;
     }
@@ -36,6 +41,7 @@ const SettingsPageActions = ({
     );
   }
 
+  // Commissioner, editing: show Cancel and Save
   return (
     <>
       <ButtonDefault

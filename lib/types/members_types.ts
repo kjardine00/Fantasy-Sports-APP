@@ -1,4 +1,5 @@
 export interface MemberRow {
+  id?: string; // leagues_members row id (for linking to team page)
   league_number: number;
   team_icon: string;
   team_name: string;

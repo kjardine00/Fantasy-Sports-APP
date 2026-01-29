@@ -69,6 +69,7 @@ export class MembersService {
       // }
       
       return {
+        id: member.id,
         league_number: index + 1, // Use array index for display purposes only
         team_icon: member.team_icon || "",
         team_name: member.team_name || `${managerName}'s Team`,

@@ -249,7 +249,7 @@ const DraftSettings = ({
               {/* Time per Pick row */}
               <SettingsTableRow
                 label="Time per Pick"
-                tooltip="Auto-picks if time expires"
+                tooltip="Time limit for each pick"
                 isEditing={isEditing && isDraftScheduled}
                 editComponent={
                   <SelectInput

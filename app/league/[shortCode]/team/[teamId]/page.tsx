@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import RosterCard from "./components/RosterCard/RosterCard";
+import TeamPageContent from "./components/TeamPageContent";
 import GlossaryCard from "./components/GlossaryCard";
 import DraftCard from "@/app/components/DraftCountdown/DraftCard";
 import EditTeamHeaderButton from "./components/EditTeamHeaderButton";
@@ -85,55 +85,66 @@ const TeamPage = async ({ params }: TeamPageProps) => {
           ) : null
         }
       />
-      <div className="flex flex-row items-start justify-between gap-2 px-6 py-6 mx-8">
-        <div className="flex flex-row items-start gap-2">
-          <img
-            src={
-              member.team_icon
-                ? member.team_icon
-                : "/icons/baseball-bat.svg"
-            }
-            alt="team-logo"
-            className="size-32"
-          />
-          <div className="team-info p-4">
-            <h1 className="text-2xl font-bold py-1">
-              {member.team_name
-                ? member.team_name
-                : "Loading Team Name..."}
-            </h1>
-            <h4 className="text-sm font-semibold">
-              {profile.data?.name
-                ? profile.data.name
-                : "Loading Team Manager..."}
-            </h4>
+      {!isDraftCompleted ? (
+        <>
+          <div className="flex flex-row items-start justify-between gap-2 px-6 py-6 mx-8">
+            <div className="flex flex-row items-start gap-2">
+              <img
+                src={
+                  member.team_icon
+                    ? member.team_icon
+                    : "/icons/baseball-bat.svg"
+                }
+                alt="team-logo"
+                className="size-32"
+              />
+              <div className="team-info p-4">
+                <h1 className="text-2xl font-bold py-1">
+                  {member.team_name
+                    ? member.team_name
+                    : "Loading Team Name..."}
+                </h1>
+                <h4 className="text-sm font-semibold">
+                  {profile.data?.name
+                    ? profile.data.name
+                    : "Loading Team Manager..."}
+                </h4>
+              </div>
+            </div>
+            <Scores wins={1} losses={2} draws={3} />
           </div>
-        </div>
-        <Scores wins={1} losses={2} draws={3} />
-      </div>
-      <div className="flex flex-col gap-4 px-6 pb-6">
-        {!isDraftCompleted ? (
-          <DraftCard
-            draftType={
-              draft.data?.draft_order_type === "snake" ? "Snake" : "Auction"
-            }
-            draftDate={
-              draft.data?.scheduled_start
-                ? new Date(draft.data.scheduled_start)
-                : undefined
-            }
-          />
-        ) : (
-          <RosterCard
-            week={weekNumber}
-            roster={rosterWithPlayers}
-            leagueId={leagueId}
-            userId={member.user_id}
-            isOwnTeam={isOwnTeam}
-          />
-        )}
-        <GlossaryCard />
-      </div>
+          <div className="flex flex-col gap-4 px-6 pb-6">
+            <DraftCard
+              draftType={
+                draft.data?.draft_order_type === "snake" ? "Snake" : "Auction"
+              }
+              draftDate={
+                draft.data?.scheduled_start
+                  ? new Date(draft.data.scheduled_start)
+                  : undefined
+              }
+            />
+            <GlossaryCard />
+          </div>
+        </>
+      ) : (
+        <TeamPageContent
+          leagueId={leagueId}
+          shortCode={league.short_code ?? ""}
+          leagueName={league.name ?? ""}
+          weekNumber={weekNumber}
+          roster={rosterWithPlayers}
+          userId={member.user_id}
+          isOwnTeam={isOwnTeam}
+          teamName={member.team_name ?? "Team"}
+          teamLogo={member.team_icon ?? ""}
+          teamManager={profile.data?.name ?? ""}
+          otherTeamName={!isOwnTeam ? (member.team_name ?? undefined) : undefined}
+          otherTeamId={!isOwnTeam ? member.id : undefined}
+        >
+          <GlossaryCard />
+        </TeamPageContent>
+      )}
     </PageContainer>
   );
 };

@@ -818,7 +818,8 @@ export type Database = {
           from_user_id: string
           id: string
           league_id: string
-          player_id: string
+          from_player_id: string
+          to_player_id: string
           status: string | null
           to_user_id: string
         }
@@ -828,7 +829,8 @@ export type Database = {
           from_user_id: string
           id?: string
           league_id: string
-          player_id: string
+          from_player_id: string
+          to_player_id: string
           status?: string | null
           to_user_id: string
         }
@@ -838,7 +840,8 @@ export type Database = {
           from_user_id?: string
           id?: string
           league_id?: string
-          player_id?: string
+          from_player_id?: string
+          to_player_id?: string
           status?: string | null
           to_user_id?: string
         }
@@ -852,7 +855,7 @@ export type Database = {
           },
           {
             foreignKeyName: "trades_player_id_fkey"
-            columns: ["player_id"]
+            columns: ["from_player_id"]
             isOneToOne: false
             referencedRelation: "players"
             referencedColumns: ["id"]

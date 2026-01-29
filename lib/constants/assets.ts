@@ -60,7 +60,7 @@ const ASSETS = {
         "Vswed Bombers": "/assets/Jerseys/bombers-jersey.webp",
         "CJYA Monkeys": "/assets/Jerseys/cjya-monkeys-jersey.webp",
         "DGR Dingers": "/assets/Jerseys/dgr-dingers-jersey.webp",
-        "FIR Golf Rules": "/assets/Jerseys/golf-rules-jersey.webp",
+        "Golf Rules": "/assets/Jerseys/golf-rules-jersey.webp",
         "Lightorious Swingers": "/assets/Jerseys/lightorias-swingers-jersey.webp",
         "Moarf23 Lobsters": "/assets/Jerseys/moarf23-lobsters-jersey.webp",
         "Oogy Gooners": "/assets/Jerseys/oogy-gooners-jersey.webp",

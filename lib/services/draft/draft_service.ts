@@ -295,8 +295,6 @@ export class DraftService {
     });
 
     const playerIds = draftablePlayers.map((p) => p.id!).filter(Boolean);
-    const enrichedPlayers = await PlayerService.getEnrichedPlayers(playerIds);
-
     return PlayerService.getEnrichedPlayers(playerIds);
   }
 

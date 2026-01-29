@@ -1,5 +1,6 @@
 import React from "react";
 import { useDraft } from "../../context/DraftContext";
+import { getRealTeamIcon } from "@/lib/constants/real-team-assets";
 
 const Roster = () => {
   const { myRoster } = useDraft();
@@ -24,7 +25,8 @@ const Roster = () => {
       ) : (
         myRoster.map((pick, index) => {
           const player = pick.player; // Already enriched!
-          
+          const teamIconUrl = player.team_name ? getRealTeamIcon(player.team_name) : null;
+
           return (
             <div key={pick.id || index} className="m-0 p-0">
               <div className="flex flex-row items-center gap-2 my-2 mx-0">
@@ -35,11 +37,11 @@ const Roster = () => {
                   className="w-10 h-10" 
                 />
                 <div className="text-lg">{player.name}</div>
-                {player.team_jersey_icon && (
+                {teamIconUrl && (
                   <img
-                    src={player.team_jersey_icon}
+                    src={teamIconUrl}
                     alt={player.team_name || ""}
-                    className="w-10 h-10 ml-auto"
+                    className="w-10 h-10 ml-auto mr-2"
                   />
                 )}
               </div>

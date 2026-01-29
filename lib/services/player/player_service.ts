@@ -32,7 +32,9 @@ export class PlayerService {
   }
 
   /**
-   * Helper: Enrich a single player with character data and team info
+   * Helper: Enrich a single player with character data and team info.
+   * team_name comes from real_teams.name (Supabase real_teams table).
+   * Names must match lib/constants/real-team-assets.ts keys for logos/icons to resolve.
    */
   private static enrichPlayer(
     player: Player,

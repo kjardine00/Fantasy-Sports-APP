@@ -1,9 +1,14 @@
+/**
+ * Team asset paths keyed by team name.
+ * Keys must match real_teams.name in Supabase (used for player team_name and logo lookup).
+ * Source of team names in app: real_teams table → players.team_id → real_teams.name.
+ */
 const REAL_TEAM_ASSETS = {
   icons: {
     "Andy's Fandys": "/assets/RealTeams/Icon/Andy's Fandys-icon.png",
     "CJYA Monkeys": "/assets/RealTeams/Icon/CJYA monkeys-icon.png",
     "DGR Dingers": "/assets/RealTeams/Icon/DGR Dingers-icon.png",
-    "FIR Golf Rules": "/assets/RealTeams/Icon/Golf Rules-icon.png",
+    "Golf Rules": "/assets/RealTeams/Icon/Golf Rules-icon.png",
     "Lightorious Swingers": "/assets/RealTeams/Icon/Lightorious Swingers-icon.png",
     "Moarf23 Lobsters": "/assets/RealTeams/Icon/Moarf23 Lobsters-icon.png",
     "Oogy Gooners": "/assets/RealTeams/Icon/Oogy Gooners-icon.png",
@@ -17,7 +22,7 @@ const REAL_TEAM_ASSETS = {
     "Andy's Fandys": "/assets/RealTeams/Jersey/Andy's Fandys-jersey.webp",
     "CJYA Monkeys": "/assets/RealTeams/Jersey/CJYA monkeys-jersey.webp",
     "DGR Dingers": "/assets/RealTeams/Jersey/DGR Dingers-jersey.webp",
-    "FIR Golf Rules": "/assets/RealTeams/Jersey/Golf Rules-jersey.webp",
+    "Golf Rules": "/assets/RealTeams/Jersey/Golf Rules-jersey.webp",
     "Lightorious Swingers": "/assets/RealTeams/Jersey/Lightorious Swingers-jersey.webp",
     "Moarf23 Lobsters": "/assets/RealTeams/Jersey/Moarf23 Lobsters-jersey.webp",
     "Oogy Gooners": "/assets/RealTeams/Jersey/Oogy Gooners-jersey.webp",
@@ -31,7 +36,7 @@ const REAL_TEAM_ASSETS = {
     "Andy's Fandys": "/assets/RealTeams/Logo/Andy's Fandys-logo.png",
     "CJYA Monkeys": "/assets/RealTeams/Logo/CJYA monkeys-logo.png",
     "DGR Dingers": "/assets/RealTeams/Logo/DGR Dingers-logo.png",
-    "FIR Golf Rules": "/assets/RealTeams/Logo/Golf Rules-logo.png",
+    "Golf Rules": "/assets/RealTeams/Logo/Golf Rules-logo.png",
     "Lightorious Swingers": "/assets/RealTeams/Logo/Lightorious Swingers-logo.png",
     "Moarf23 Lobsters": "/assets/RealTeams/Logo/Moarf23 Lobsters-logo.png",
     "Oogy Gooners": "/assets/RealTeams/Logo/Oogy Gooners-logo.png",
@@ -44,7 +49,7 @@ const REAL_TEAM_ASSETS = {
   texts: {
     "CJYA Monkeys": "/assets/RealTeams/Text/CJYA monkeys-text.png",
     "DGR Dingers": "/assets/RealTeams/Text/DGR Dingers-text.png",
-    "FIR Golf Rules": "/assets/RealTeams/Text/Golf Rules-text.png",
+    "Golf Rules": "/assets/RealTeams/Text/Golf Rules-text.png",
     "Lightorious Swingers": "/assets/RealTeams/Text/Lightorious Swingers-text.png",
     "Moarf23 Lobsters": "/assets/RealTeams/Text/Moarf23 Lobsters-text.png",
     "Oogy Gooners": "/assets/RealTeams/Text/Oogy Gooners-text.png",

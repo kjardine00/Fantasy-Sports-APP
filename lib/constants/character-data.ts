@@ -703,6 +703,20 @@ const CHARACTER_DATA = {
     }
 } as const;
 
+/**
+ * Display labels for character_class (0–3) from game data.
+ * Used for type filter and player badges; derived from CHARACTER_DATA[].character_class.
+ */
+export const CHARACTER_CLASS_LABELS: Record<number, string> = {
+    0: "Balance",
+    1: "Power",
+    2: "Speed",
+    3: "Technique",
+};
+
+export function getCharacterClassLabel(characterClass: number): string {
+    return CHARACTER_CLASS_LABELS[characterClass] ?? "Unknown";
+}
 
 export function getCharacterData(name: string) {
     return CHARACTER_DATA[name as keyof typeof CHARACTER_DATA];

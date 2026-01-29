@@ -16,7 +16,6 @@ interface UpcomingPick {
   teamName: string;
   teamIcon: string;
   round: number;
-  autoPick: boolean;
 }
 
 interface UseDraftOrderReturn {
@@ -144,7 +143,6 @@ export function useDraftOrder(
           teamName: member.team_name ?? "Team Name",
           teamIcon: member.team_icon || "",
           round: Math.ceil(pickNumber / teamCount),
-          autoPick: false,
         });
       }
     }

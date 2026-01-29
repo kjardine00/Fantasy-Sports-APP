@@ -15,10 +15,6 @@ const DraftablePlayers = () => {
   const { draft, currentUserId, leagueId } = useDraft();
   const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
   
-  // Filter state
-  const [teamFilter, setTeamFilter] = useState<string>("");
-  const [typeFilter, setTypeFilter] = useState<string>("");
-
   const isOnTheClock = draft?.current_user_id === currentUserId;
 
   // Refresh draftable players when draft state changes (e.g., when picks are made)
@@ -62,62 +58,7 @@ const DraftablePlayers = () => {
     return <div>Loading players...</div>;
   }
 
-  // Get unique teams and types for filter dropdowns
-  const uniqueTeams = Array.from(
-    new Set(
-      draftablePlayers
-        .map((p) => p.team_name)
-        .filter((name): name is string => Boolean(name))
-    )
-  ).sort();
-
-  const uniqueTypes = Array.from(
-    new Set(
-      draftablePlayers
-        .map((p) => {
-          const characterData = getCharacterData(p.name);
-          return characterData?.character_class;
-        })
-        .filter((type): type is 0 | 1 | 2 | 3 => type !== undefined)
-        .map((type) => {
-          const typeMap: Record<number, string> = {
-            0: "Balance",
-            1: "Technique",
-            2: "Speed",
-            3: "Power",
-          };
-          return typeMap[type] || "Unknown";
-        })
-    )
-  ).sort();
-
-  // Filter and map players
   const playerRows = draftablePlayers
-    .filter((player) => {
-      // Team filter
-      if (teamFilter && player.team_name !== teamFilter) {
-        return false;
-      }
-      
-      // Type filter
-      if (typeFilter) {
-        const characterData = getCharacterData(player.name);
-        const typeMap: Record<number, string> = {
-          0: "Balance",
-          1: "Technique",
-          2: "Speed",
-          3: "Power",
-        };
-        const playerType = characterData?.character_class !== undefined
-          ? typeMap[characterData.character_class] || "Unknown"
-          : "Unknown";
-        if (playerType !== typeFilter) {
-          return false;
-        }
-      }
-      
-      return true;
-    })
     .map((player) => {
       const characterData = getCharacterData(player.name);
       if (!characterData || !player.id) {
@@ -150,15 +91,7 @@ const DraftablePlayers = () => {
   return (
     <div>
       <div>
-        <PlayerTable 
-          playerRows={playerRows}
-          uniqueTeams={uniqueTeams}
-          uniqueTypes={uniqueTypes}
-          teamFilter={teamFilter}
-          typeFilter={typeFilter}
-          onTeamFilterChange={setTeamFilter}
-          onTypeFilterChange={setTypeFilter}
-        />
+        <PlayerTable playerRows={playerRows} />
       </div>
     </div>
   );

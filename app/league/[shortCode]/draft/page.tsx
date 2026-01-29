@@ -9,7 +9,7 @@ import PickQueue from "./components/Roster&Queue/PickQueue";
 import Roster from "./components/Roster&Queue/Roster";
 import DraftablePlayers from "./components/MainSection/DraftablePlayers";
 import PickHistory from "./components/PickHistory/PickHistory";
-import DraftSoundNotification from "./components/DraftSoundNotification";
+import DraftSoundNotification from "@/app/league/[shortCode]/draft/components/DraftSoundNotification";
 import { useDraftChannel } from "./hooks/useDraftChannel";
 import { useDraftNavigation } from "./hooks/useDraftNavigation";
 import { useDraftModals } from "./hooks/useDraftModals";
@@ -53,14 +53,15 @@ const DraftPage = () => {
   useDraftChannel(handlePickMade);
 
   // React to draft end detection from DraftProvider
-  useEffect(() => {
-    if (isDraftEnded) {
-      showCompletionModalHandler();
-    }
-  }, [isDraftEnded, showCompletionModalHandler]);
+  // Temporarily disabled for debug — re-enable to show draft complete modal
+  // useEffect(() => {
+  //   if (isDraftEnded) {
+  //     showCompletionModalHandler();
+  //   }
+  // }, [isDraftEnded, showCompletionModalHandler]);
 
   return (
-    <div>
+    <div className="league-page min-h-screen bg-base-200">
       <DraftSoundNotification soundOn={soundOn} />
       <div className="sticky top-20 z-40">
         <Banner 
@@ -70,7 +71,7 @@ const DraftPage = () => {
         <DraftOrder debugTimerOff={debugTimerOff} />
       </div>
 
-      <div className="league-page bg-base-200">
+      <div>
         <div className="w-full max-w-[1800px] mx-auto px-4 py-8 h-[calc(100vh-250px)]">
           <div className="flex flex-col lg:flex-row gap-6 items-start h-full">
             {/* Left Sidebar Column */}
@@ -108,7 +109,8 @@ const DraftPage = () => {
         </div>
       </div>
 
-      {showCompletionModal && (
+      {/* Temporarily disabled for debug — re-enable for draft complete modal + confetti */}
+      {/* {showCompletionModal && (
         <Realistic 
           autorun={{ speed: 0.3 }}
           decorateOptions={(options) => ({
@@ -129,7 +131,7 @@ const DraftPage = () => {
         variant="primary"
         showIcon={true}
         isDismissible={false}
-      />
+      /> */}
 
       <ConfirmationModal
         isOpen={showNavigationModal}

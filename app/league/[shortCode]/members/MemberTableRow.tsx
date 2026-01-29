@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { MemberRow } from "@/lib/types/members_types";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
@@ -14,9 +15,10 @@ interface MemberRowProps {
   userId: string;
   isCommissioner: boolean;
   leagueId: string;
+  shortCode: string;
 }
 
-const MemberTableRow = ({ member, userId, isCommissioner, leagueId }: MemberRowProps) => {
+const MemberTableRow = ({ member, userId, isCommissioner, leagueId, shortCode }: MemberRowProps) => {
   const { addAlert } = useAlert();
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -24,6 +26,7 @@ const MemberTableRow = ({ member, userId, isCommissioner, leagueId }: MemberRowP
   const isCurrentUser = member.user_id === userId;
   const isEmptySlot = member.status === "empty";
   const memberIsCommissioner = member.role === "commissioner";
+  const teamHref = member.id && !isEmptySlot ? `/league/${shortCode}/team/${member.id}` : null;
   
   const handleDeleteClick = () => {
     if (!member.user_id) {
@@ -83,9 +86,29 @@ const MemberTableRow = ({ member, userId, isCommissioner, leagueId }: MemberRowP
           : ""
     }>
       <td>{member.league_number}</td>
-      <td>{member.manager_name}</td>
       <td>
-        {member.team_icon ? (
+        {teamHref ? (
+          <Link href={teamHref} className="link link-hover font-medium">
+            {member.manager_name}
+          </Link>
+        ) : (
+          member.manager_name
+        )}
+      </td>
+      <td>
+        {teamHref ? (
+          <Link href={teamHref} className="inline-block">
+            {member.team_icon ? (
+              <img 
+                src={member.team_icon} 
+                alt={`${member.team_name} icon`}
+                className="w-8 h-8 object-contain hover:opacity-80 transition-opacity"
+              />
+            ) : (
+              <span className="w-8 h-8 block"></span>
+            )}
+          </Link>
+        ) : member.team_icon ? (
           <img 
             src={member.team_icon} 
             alt={`${member.team_name} icon`}
@@ -95,7 +118,15 @@ const MemberTableRow = ({ member, userId, isCommissioner, leagueId }: MemberRowP
           <span className="w-8 h-8 block"></span>
         )}
       </td>
-      <td>{member.team_name}</td>
+      <td>
+        {teamHref ? (
+          <Link href={teamHref} className="link link-hover font-medium">
+            {member.team_name}
+          </Link>
+        ) : (
+          member.team_name
+        )}
+      </td>
       {isCommissioner && (
         <td>
           {isEmptySlot ? (

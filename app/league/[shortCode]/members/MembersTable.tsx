@@ -69,11 +69,12 @@ const MembersTable = () => {
           {membersTableData.map((member: MemberRow, index: number) => {
             return (
               <MemberTableRow 
-                key={index} 
+                key={member.id ?? index} 
                 member={member} 
                 userId={userId} 
                 isCommissioner={isCommissioner}
                 leagueId={league.id!}
+                shortCode={league.short_code ?? ""}
               />
             );
           })}

@@ -128,6 +128,18 @@ static async getEnrichedRosterForWeek(
   const weekSnapshots = snapshotsResult.data ?? [];
 
   if (weekSnapshots.length > 0) {
+    // Base roster has round/pick_number; snapshots do not. Fetch once and look up by player_id.
+    const baseRosterResult = await findTeamByLeagueIdAndUserId(leagueId, userId);
+    const rosterByPlayerId = new Map<string, { round: number | null; pick_number: number | null }>();
+    if (baseRosterResult.data) {
+      baseRosterResult.data.forEach((r) => {
+        rosterByPlayerId.set(r.player_id ?? "", {
+          round: r.round ?? null,
+          pick_number: r.pick_number ?? null,
+        });
+      });
+    }
+
     // We have snapshots - transform to EnrichedRosterPlayer format
     const enrichedRoster: EnrichedRosterPlayer[] = weekSnapshots.map((snapshot: any) => {
       const player = snapshot.players;
@@ -136,7 +148,9 @@ static async getEnrichedRosterForWeek(
         ? (Array.isArray(player.real_teams) ? player.real_teams[0] : player.real_teams)
         : null;
 
-      // Convert snapshot to Roster format
+      const draftInfo = rosterByPlayerId.get(snapshot.player_id) ?? { round: null, pick_number: null };
+
+      // Convert snapshot to Roster format (round/pick_number from base roster)
       const roster: Roster = {
         id: snapshot.id,
         league_id: snapshot.league_id,
@@ -144,8 +158,8 @@ static async getEnrichedRosterForWeek(
         player_id: snapshot.player_id,
         slot_role: snapshot.slot_role,
         slot_number: snapshot.slot_number,
-        pick_number: null,
-        round: null,
+        pick_number: draftInfo.pick_number,
+        round: draftInfo.round,
         locked: snapshot.locked ?? false,
         locked_at: snapshot.locked_at,
         locked_for_week: snapshot.week_number,
@@ -341,6 +355,48 @@ static async saveRosterSnapshot(
   if (result.error || !result.data) {
     console.error("❌ Failed to save roster snapshot: " + result.error);
     return failure(result.error || "Failed to save roster snapshot");
+  }
+  return success(result.data);
+}
+
+/**
+ * Copy roster snapshot from the previous week into the target week.
+ * Fetches (weekNumber - 1) snapshots and upserts them with week_number = weekNumber.
+ */
+static async copyRosterFromPreviousWeek(
+  leagueId: string,
+  userId: string,
+  weekNumber: number
+): Promise<Result<RosterSnapshot[]>> {
+  if (weekNumber <= 1) {
+    return failure("No previous week to copy from");
+  }
+
+  const prevResult = await findRosterSnapshotByWeek(leagueId, userId, weekNumber - 1);
+  if (prevResult.error) {
+    return failure(prevResult.error);
+  }
+
+  const prevSnapshots = (prevResult.data ?? []).filter(
+    (s) => s.player_id != null
+  );
+  if (prevSnapshots.length === 0) {
+    return failure("Previous week has no lineup to copy");
+  }
+
+  const snapshots = prevSnapshots.map((s) => ({
+    league_id: leagueId,
+    user_id: userId,
+    week_number: weekNumber,
+    player_id: s.player_id!,
+    slot_role: s.slot_role ?? "Bench",
+    slot_number: s.slot_number,
+  }));
+
+  const result = await upsertRosterSnapshots(snapshots);
+  if (result.error || !result.data) {
+    console.error("❌ Failed to copy roster snapshot: " + result.error);
+    return failure(result.error || "Failed to copy roster snapshot");
   }
   return success(result.data);
 }

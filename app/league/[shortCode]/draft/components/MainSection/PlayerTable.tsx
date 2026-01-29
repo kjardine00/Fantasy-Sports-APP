@@ -1,4 +1,5 @@
 import React from "react";
+import { getRealTeamLogo } from "@/lib/constants/real-team-assets";
 import PlayerRow from "./PlayerRow";
 
 type PlayerRowProps = {
@@ -18,72 +19,78 @@ type PlayerRowProps = {
 
 type PlayerTableProps = {
   playerRows: PlayerRowProps[];
-  uniqueTeams: string[];
-  uniqueTypes: string[];
-  teamFilter: string;
-  typeFilter: string;
-  onTeamFilterChange: (value: string) => void;
-  onTypeFilterChange: (value: string) => void;
 };
 
-const PlayerTable = ({ 
-  playerRows,
-  uniqueTeams,
-  uniqueTypes,
-  teamFilter,
-  typeFilter,
-  onTeamFilterChange,
-  onTypeFilterChange,
-}: PlayerTableProps) => {
+const PlayerTable = ({ playerRows }: PlayerTableProps) => {
+  // Group players by team (use "Other" for empty team name)
+  const playersByTeam = playerRows.reduce(
+    (acc, row) => {
+      const teamKey = row.team?.trim() || "Other";
+      if (!acc[teamKey]) acc[teamKey] = [];
+      acc[teamKey].push(row);
+      return acc;
+    },
+    {} as Record<string, PlayerRowProps[]>
+  );
+  const teamNames = Object.keys(playersByTeam).sort();
+
   return (
-    <div>
-      <div className="sort-options flex flex-row gap-2 mb-4">
-        <select 
-          value={teamFilter} 
-          onChange={(e) => onTeamFilterChange(e.target.value)}
-          className="select select-bordered"
-        >
-          <option value="">All Teams</option>
-          {uniqueTeams.map((team) => (
-            <option key={team} value={team}>
-              {team}
-            </option>
-          ))}
-        </select>
-
-        <select 
-          value={typeFilter} 
-          onChange={(e) => onTypeFilterChange(e.target.value)}
-          className="select select-bordered"
-        >
-          <option value="">All Types</option>
-          {uniqueTypes.map((type) => (
-            <option key={type} value={type}>
-              {type}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Player</th>
-            <th>Type</th>
-            <th>Bat</th>
-            <th>Pitch</th>
-            <th>Field</th>
-            <th>Run</th>
-            <th>Chem</th>
-            <th>Queue/Draft</th>
-          </tr>
-        </thead>
-        <tbody>
-          {playerRows.map((player) => (
-            <PlayerRow key={player.id} {...player} />
-          ))}
-        </tbody>
-      </table>
+    <div className="flex flex-col gap-2">
+        {teamNames.map((teamName) => {
+          const teamLogoUrl = getRealTeamLogo(teamName);
+          return (
+            <div
+              key={teamName}
+              tabIndex={0}
+              className={[
+                "collapse collapse-arrow border border-base-300 rounded-lg overflow-hidden",
+                !teamLogoUrl && "bg-base-100",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              <div
+                className={[
+                  "collapse-title font-semibold relative min-h-12 py-3 px-4 overflow-hidden",
+                  !teamLogoUrl && "bg-base-100",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                {teamLogoUrl && (
+                  <div
+                    className="absolute inset-0 pointer-events-none bg-no-repeat"
+                    style={{
+                      backgroundImage: `url("${encodeURI(teamLogoUrl)}")`,
+                      backgroundSize: "55%",
+                      backgroundPosition: "35% center",
+                      opacity: 0.5,
+                      maskImage:
+                        "linear-gradient(to right, black 0%, black 45%, transparent 100%)",
+                      WebkitMaskImage:
+                        "linear-gradient(to right, black 0%, black 45%, transparent 100%)",
+                    }}
+                    aria-hidden
+                  />
+                )}
+                {teamLogoUrl && (
+                  <div
+                    className="absolute inset-0 pointer-events-none bg-base-100/55"
+                    aria-hidden
+                  />
+                )}
+                <span className="relative z-10">{teamName}</span>
+              </div>
+              <div className="collapse-content bg-base-100">
+                <div className="flex flex-wrap gap-3 pt-2 pb-1">
+                  {playersByTeam[teamName].map((player) => (
+                    <PlayerRow key={player.id} {...player} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
     </div>
   );
 };

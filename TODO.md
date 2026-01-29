@@ -6,7 +6,6 @@
 
 ## 🔴 CRITICAL / HIGH PRIORITY
 
-- [ ] **VERY IMPORTANT**: Do the postgres database update
 - [ ] Setup a Daily and Weekly cron job to update the app
   - **Weekly:**
     - Advance the Week in `public.weeks`
@@ -19,9 +18,9 @@
 
 ## 🎯 MVP FEATURES
 
-- [ ] Score Tracking
+- [ ] Score Tracking **This just needs edge functions to be created to make calls to in the db**
 - [ ] Stat Retrieval **In progress, it technically all has function but needs to be connected and the endpoint needs to be verified**
-- [ ] Player Trading 
+- [ ] Player Trading **Almost done just need to hookup the confirm, deny, retract buttons**
 
 ---
 
@@ -39,15 +38,8 @@
 
 ---
 
-## 🎨 UX / UI IMPROVEMENTS
-
-- [ ] Do a pass on all team icons and convert them to links to the correct places for UX
-
----
-
 ## 🎮 DRAFT FEATURES
 
-- [ ] Draft Help Modal
 - [?] Setup Realtime for Draft countdown Cards maybe
 
 ---
@@ -60,18 +52,11 @@
 
 ## ✨ NICE TO HAVES
 
-- [ ] Draftable players pagination
 - [ ] Players page pagination
 - [ ] Admin page
   - IRL League Trades
   - Manually Pull From API stats
   - Team Select Pull Stats
-
----
-
-## 🧪 QA TESTING (1/16)
-
-- [ ] Tooltips for settings
 
 ==================
 
@@ -85,14 +70,23 @@ jersey 800 * 800
 TODO: Randomize the draft order on draft start
 
 QA: PickQueue component seems delicate and breaks when giving it too many actions
-Draft page bg should be sticky 
-Autopick
 Draft Order component showing incorrectly
 something with the local machine being behind in time giving a player extra time? 
 
-Roster Page moving to week doesn't save in edit mode, 
-week selector to have the week selected in the middle so I can click backwards
-bench players want to see what their stats are
+bench players want to see what their stats are **This isn't happening rn because the players pitching and batting stats are seperate**
 add a button on the roster page to copy previous week as well as add an afk roster thing to tranfer previous week to next week when the next week is over, 
 
 TODO: Add a validation to not allow a draft of players to happen until I have set the teams for the IRL teams
+TODO: Hook up the trade buttons
+TODO: Setup Recent Activity
+  League Created,
+  Member Joined
+  Member Removed
+  Draft Scheduled
+  Draft Completed
+  Week Completion
+    + Winners From Week
+  Trade Completed
+TODO: Fix individual Schedule
+
+  

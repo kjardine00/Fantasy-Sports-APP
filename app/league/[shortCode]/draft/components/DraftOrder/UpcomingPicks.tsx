@@ -7,7 +7,6 @@ interface UpcomingPickProps {
     teamName: string;
     teamIcon: string;
     round: number;
-    autoPick: boolean | false;
   }[];
 }
 
@@ -50,13 +49,8 @@ const UpcomingPicks: React.FC<UpcomingPickProps> = ({ upcomingTeams }) => {
             <img
               src={team.teamIcon}
               alt={team.teamName}
-              className={`w-8 h-8 object-contain ${team.autoPick ? "opacity-40" : ""}`}
+              className="w-8 h-8 object-contain"
             />
-            {team.autoPick && (
-              <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-warning">
-                AUTO
-              </span>
-            )}
           </div>
           <div
             className="text-xs text-center leading-tight truncate w-full"

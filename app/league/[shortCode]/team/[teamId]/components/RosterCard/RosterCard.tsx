@@ -7,9 +7,18 @@ import { LineupState } from "./types";
 import WeekRange from "./WeekRange";
 import SetLineUp from "./SetLineUp";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
-import { Save, X, SquarePen } from "lucide-react";
+import ProposeTradeModal from "@/app/components/ProposeTradeModal/ProposeTradeModal";
+import TradesModal, { type PendingTradeRow } from "@/app/components/TradesModal";
+import { ArrowLeftRight, Save, X, SquarePen, FileText, Copy } from "lucide-react";
 import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
-import { getAllEnrichedRostersByWeekAction } from "@/lib/server_actions/roster_actions";
+import {
+  getAllEnrichedRostersByWeekAction,
+  copyLastWeekRosterAction,
+  getEnrichedRosterForWeekAction,
+} from "@/lib/server_actions/roster_actions";
+import { getPendingTradesEnrichedForUserAction } from "@/lib/server_actions/trade_actions";
+import { useLeague } from "@/app/league/[shortCode]/LeagueContext";
+import { enrichedRosterToTradeRows } from "@/app/components/ProposeTradeModal/mockTradePlayers";
 
 interface RosterCardProps {
   week: number;
@@ -17,10 +26,69 @@ interface RosterCardProps {
   leagueId: string;
   userId: string;
   isOwnTeam?: boolean;
+  /** When viewing another team's page, pass their team name for the trade modal */
+  otherTeamName?: string;
+  /** When viewing another team's page, pass their member id to preselect in the trade modal */
+  otherTeamId?: string;
+  /** When provided, trade modals are controlled by parent (e.g. TeamPageContent); trade buttons are not rendered here */
+  tradesModalOpen?: boolean;
+  setTradesModalOpen?: (open: boolean) => void;
+  proposeTradeOpen?: boolean;
+  setProposeTradeOpen?: (open: boolean) => void;
+  pendingTradesList?: PendingTradeRow[];
+  setPendingTradesList?: (list: PendingTradeRow[]) => void;
+  onCloseTradesModal?: () => void;
 }
 
-const RosterCard = ({ week, roster, leagueId, userId, isOwnTeam = true }: RosterCardProps) => {
+const RosterCard = ({
+  week,
+  roster,
+  leagueId,
+  userId,
+  isOwnTeam = true,
+  otherTeamName,
+  otherTeamId,
+  tradesModalOpen: controlledTradesModalOpen,
+  setTradesModalOpen: controlledSetTradesModalOpen,
+  proposeTradeOpen: controlledProposeTradeOpen,
+  setProposeTradeOpen: controlledSetProposeTradeOpen,
+  pendingTradesList: controlledPendingTradesList,
+  setPendingTradesList: controlledSetPendingTradesList,
+  onCloseTradesModal,
+}: RosterCardProps) => {
+  const { allMembers, leagueMember } = useLeague();
+  const otherTeams = useMemo(() => {
+    return allMembers
+      .filter((m) => m.id !== leagueMember.id && m.status !== "Deleted")
+      .map((m) => ({
+        id: m.id,
+        teamName: m.team_name ?? "Team",
+        userId: m.user_id,
+        teamIcon: m.team_icon ?? null,
+      }));
+  }, [allMembers, leagueMember.id]);
+
+  const [internalProposeTradeOpen, setInternalProposeTradeOpen] = useState(false);
+  const [internalTradesModalOpen, setInternalTradesModalOpen] = useState(false);
+  const [internalPendingTradesList, setInternalPendingTradesList] = useState<PendingTradeRow[]>([]);
+
+  const isTradeStateControlled =
+    controlledTradesModalOpen !== undefined &&
+    controlledSetTradesModalOpen !== undefined &&
+    controlledProposeTradeOpen !== undefined &&
+    controlledSetProposeTradeOpen !== undefined &&
+    controlledPendingTradesList !== undefined &&
+    controlledSetPendingTradesList !== undefined;
+
+  const tradesModalOpen = isTradeStateControlled ? controlledTradesModalOpen! : internalTradesModalOpen;
+  const setTradesModalOpen = isTradeStateControlled ? controlledSetTradesModalOpen! : setInternalTradesModalOpen;
+  const proposeTradeOpen = isTradeStateControlled ? controlledProposeTradeOpen! : internalProposeTradeOpen;
+  const setProposeTradeOpen = isTradeStateControlled ? controlledSetProposeTradeOpen! : setInternalProposeTradeOpen;
+  const pendingTradesList = isTradeStateControlled ? controlledPendingTradesList! : internalPendingTradesList;
+  const setPendingTradesList = isTradeStateControlled ? controlledSetPendingTradesList! : setInternalPendingTradesList;
+
   const [weekNumber, setWeekNumber] = useState(week);
+  const [copyLastWeekLoading, setCopyLastWeekLoading] = useState(false);
   // Cache all rosters by week number (index = week number) - use ref to avoid dependency issues
   const rostersByWeekRef = useRef<Map<number, EnrichedRosterPlayer[]>>(new Map());
   const [cacheVersion, setCacheVersion] = useState(0); // Used to trigger re-renders when cache updates
@@ -75,6 +143,16 @@ const RosterCard = ({ week, roster, leagueId, userId, isOwnTeam = true }: Roster
       });
   }, [leagueId, userId]); // Only run once on mount
 
+  // Fetch pending trades (enriched) for indicator and modal when state is not controlled (own team only)
+  useEffect(() => {
+    if (isTradeStateControlled || !isOwnTeam || !leagueId) return;
+    getPendingTradesEnrichedForUserAction(leagueId)
+      .then((result) => {
+        if (result.data) setPendingTradesList(result.data);
+      })
+      .catch(() => {});
+  }, [leagueId, isOwnTeam, isTradeStateControlled]);
+
   // Get current week's roster from cache
   const localRoster = useMemo(() => {
     const cached = rostersByWeekRef.current.get(weekNumber);
@@ -84,6 +162,17 @@ const RosterCard = ({ week, roster, leagueId, userId, isOwnTeam = true }: Roster
     // Fallback to prop roster if cache doesn't have this week yet
     return weekNumber === week ? roster : [];
   }, [weekNumber, roster, week, cacheVersion]); // cacheVersion triggers update when cache changes
+
+  const yourRosterForTrade = useMemo(
+    () => enrichedRosterToTradeRows(localRoster),
+    [localRoster]
+  );
+
+  /** Count of pending trades where we are the recipient (to_user_id) — used for indicator. */
+  const incomingPendingCount = useMemo(
+    () => pendingTradesList.filter((t) => !t.proposedByMe).length,
+    [pendingTradesList]
+  );
 
   // Update cache when roster prop changes (from server refresh) - only for initial week
   useEffect(() => {
@@ -120,6 +209,26 @@ const RosterCard = ({ week, roster, leagueId, userId, isOwnTeam = true }: Roster
       updateWeekCache(weekNumber, savedRoster);
     },
   });
+
+  const handleCopyLastWeek = useCallback(async () => {
+    if (weekNumber <= 1) return;
+    setCopyLastWeekLoading(true);
+    try {
+      const result = await copyLastWeekRosterAction(leagueId, userId, weekNumber);
+      if (result.error || !result.data) {
+        console.error("Failed to copy last week roster:", result.error);
+        return;
+      }
+      const refreshed = await getEnrichedRosterForWeekAction(leagueId, userId, weekNumber);
+      if (refreshed.data) {
+        updateWeekCache(weekNumber, refreshed.data);
+      }
+    } catch (err) {
+      console.error("Copy last week failed:", err);
+    } finally {
+      setCopyLastWeekLoading(false);
+    }
+  }, [leagueId, userId, weekNumber, updateWeekCache]);
 
   // Derive display lineupState when not in edit mode - use localRoster instead of roster prop
   const displayLineupState = useMemo((): LineupState | null => {
@@ -172,22 +281,66 @@ const RosterCard = ({ week, roster, leagueId, userId, isOwnTeam = true }: Roster
       <div className="p-6 bg-base-200/50 rounded-xl">
         <div className="flex items-center justify-between">
           <WeekRange week={weekNumber} setWeek={setWeekNumber} />
-          {isOwnTeam && (
-            <div className="flex items-center gap-2">
-              <ButtonDefault
-                onClick={handleSave}
-                variant="secondary"
-                className={!editMode ? "hidden" : ""}
-              >
-                <Save className="h-5 w-5" />
-                Save
-              </ButtonDefault>
-              <ButtonDefault onClick={editMode ? exitEditMode : enterEditMode}>
-                {editMode ? <X className="h-5 w-5" /> : <SquarePen className="h-5 w-5" />}
-                {editMode ? "Cancel" : "Edit"}
-              </ButtonDefault>
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            {!isTradeStateControlled && (
+              <>
+                <ButtonDefault
+                  variant="accent"
+                  size="md"
+                  onClick={() => setTradesModalOpen(true)}
+                  className="relative"
+                >
+                  <FileText className="h-5 w-5" />
+                  Pending Trades
+                  {incomingPendingCount > 0 && (
+                    <span
+                      className="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full bg-success border-2 border-base-200"
+                      aria-label={`${incomingPendingCount} pending trade offer${incomingPendingCount !== 1 ? "s" : ""}`}
+                    />
+                  )}
+                </ButtonDefault>
+                <ButtonDefault
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setProposeTradeOpen(true)}
+                >
+                  <ArrowLeftRight className="h-5 w-5" />
+                  Propose Trade
+                </ButtonDefault>
+              </>
+            )}
+            {isOwnTeam && (
+              <>
+                {weekNumber > 1 && (
+                  <ButtonDefault
+                    variant="secondary"
+                    size="md"
+                    onClick={handleCopyLastWeek}
+                    disabled={copyLastWeekLoading}
+                  >
+                    {copyLastWeekLoading ? (
+                      <span className="loading loading-spinner loading-sm" />
+                    ) : (
+                      <Copy className="h-5 w-5" />
+                    )}
+                    Copy last week
+                  </ButtonDefault>
+                )}
+                <ButtonDefault
+                  onClick={handleSave}
+                  variant="secondary"
+                  className={!editMode ? "hidden" : ""}
+                >
+                  <Save className="h-5 w-5" />
+                  Save
+                </ButtonDefault>
+                <ButtonDefault onClick={editMode ? exitEditMode : enterEditMode}>
+                  {editMode ? <X className="h-5 w-5" /> : <SquarePen className="h-5 w-5" />}
+                  {editMode ? "Cancel" : "Edit Lineup"}
+                </ButtonDefault>
+              </>
+            )}
+          </div>
         </div>
 
         <div className="divider w-full my-2 mx-0"></div>
@@ -217,6 +370,35 @@ const RosterCard = ({ week, roster, leagueId, userId, isOwnTeam = true }: Roster
         cancelText="Cancel"
         variant="primary"
         isDismissible={true}
+      />
+
+      <ProposeTradeModal
+        isOpen={proposeTradeOpen}
+        onClose={() => setProposeTradeOpen(false)}
+        leagueId={leagueId}
+        weekNumber={weekNumber}
+        yourRoster={yourRosterForTrade}
+        otherTeams={otherTeams}
+        yourTeamIcon={leagueMember.team_icon ?? null}
+        initialSelectedTeamId={otherTeamId}
+        otherTeamName={otherTeamName}
+      />
+
+      <TradesModal
+        isOpen={tradesModalOpen}
+        onClose={
+          isTradeStateControlled && onCloseTradesModal
+            ? onCloseTradesModal
+            : () => {
+                setTradesModalOpen(false);
+                if (isOwnTeam && leagueId) {
+                  getPendingTradesEnrichedForUserAction(leagueId).then((result) => {
+                    if (result.data) setPendingTradesList(result.data);
+                  });
+                }
+              }
+        }
+        pendingTrades={pendingTradesList}
       />
     </>
   );

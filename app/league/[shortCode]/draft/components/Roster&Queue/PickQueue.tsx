@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { useDraft } from "../../context/DraftContext";
-import { reorderQueueItemsAction, autoDraftPickAction, makeDraftPickAction, removeFromQueueAction } from "@/lib/server_actions/draft_actions";
-import { usePickQueue } from "../../hooks/usePickQueue";
+import { reorderQueueItemsAction, makeDraftPickAction, removeFromQueueAction } from "@/lib/server_actions/draft_actions";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import { SortableList } from "@/app/components/Sortable/SortableList";
 import { SortableItem } from "@/app/components/Sortable/SortableItem";
@@ -40,9 +39,7 @@ const DragHandle = ({ attributes, listeners }: { attributes: any; listeners: any
 
 const PickQueue = () => {
   const { myQueue, draft, refreshMyQueue, currentUserId } = useDraft();
-  const { autoPick, setAutoPick } = usePickQueue();
   const [items, setItems] = useState<QueueItemWithRequiredId[]>([]);
-  const lastAutopickPickRef = useRef<number | null>(null);
   const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
   const [deletingPlayerId, setDeletingPlayerId] = useState<string | null>(null);
 
@@ -56,43 +53,6 @@ const PickQueue = () => {
       setItems(itemsWithIds);
     }
   }, [myQueue]);
-
-  // Trigger autopick when user is on the clock and autopick is enabled
-  useEffect(() => {
-    if (!draft?.id || !currentUserId) {
-      return;
-    }
-
-    const isOnTheClock = draft.current_user_id === currentUserId;
-    const currentPick = draft.current_pick;
-
-    // Only trigger autopick if:
-    // 1. Autopick is enabled
-    // 2. User is on the clock
-    // 3. We haven't already triggered autopick for this pick number
-    if (autoPick && isOnTheClock && currentPick !== lastAutopickPickRef.current) {
-      lastAutopickPickRef.current = currentPick;
-      
-      console.log("🤖 Autopick triggered", {
-        draftId: draft.id,
-        currentUserId,
-        currentPick,
-      });
-
-      autoDraftPickAction(draft.id, currentUserId).catch((error) => {
-        console.error("❌ Error triggering autopick:", error);
-        // Reset the ref so we can retry if needed
-        lastAutopickPickRef.current = null;
-      });
-    }
-  }, [autoPick, draft?.current_user_id, draft?.current_pick, draft?.id, currentUserId]);
-
-  // Disable autopick and set it to false when queue is empty
-  useEffect(() => {
-    if (items.length === 0 && autoPick) {
-      setAutoPick(false);
-    }
-  }, [items.length, autoPick, setAutoPick]);
 
   const handleReorder = async (newItems: QueueItemWithRequiredId[]) => {
     // Optimistically update UI
@@ -127,7 +87,6 @@ const PickQueue = () => {
     }
   };
 
-  const isQueueEmpty = items.length === 0;
   const isOnTheClock = draft?.current_user_id === currentUserId;
 
   const handlePickPlayer = async (playerId: string) => {
@@ -172,19 +131,7 @@ const PickQueue = () => {
 
   return (
     <div>
-      <div className="flex justify-between items-center text-lg font-bold mb-4">
-        <div>Pick Queue</div>
-        <div className="flex items-center gap-2">
-          <div className="text-sm font-semibold">Autopick</div>
-          <input
-            type="checkbox"
-            className="toggle toggle-secondary"
-            checked={autoPick}
-            onChange={(e) => setAutoPick(e.target.checked)}
-            disabled={isQueueEmpty}
-          />
-        </div>
-      </div>
+      <div className="text-lg font-bold mb-4">Pick Queue</div>
       <div className="divider w-full my-2 mx-0"></div>
 
       <SortableList

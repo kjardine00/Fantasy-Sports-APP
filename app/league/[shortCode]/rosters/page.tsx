@@ -1,12 +1,13 @@
 import React from "react";
 import { redirect } from "next/navigation";
-import RosterCard from "../../components/RosterCard";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { MembersService } from "@/lib/services/league/members_service";
 import { PageContainer, PageHeader } from "@/app/components/Layout";
 import { TeamService } from "@/lib/services/team/team_service";
 import { RosterDisplayPlayer } from "@/lib/types/roster_display_types";
 import { requireAuth } from "@/lib/contexts/UserContext";
+import { enrichedRosterToTradeRows } from "@/app/components/ProposeTradeModal/mockTradePlayers";
+import RostersPageContent from "./RostersPageContent";
 
 interface RostersPageProps {
   params: Promise<{
@@ -62,15 +63,37 @@ const RostersPage = async ({ params }: RostersPageProps) => {
     )
   );
 
-  // Map rosters to their respective members
-  const rostersByUserId = new Map<string, RosterDisplayPlayer[]>();
-  
+  // Map rosters to their respective members (plain object for server→client serialization)
+  const rostersByUserId: Record<string, RosterDisplayPlayer[]> = {};
   rosterResults.forEach((rosterResult, index) => {
     if (rosterResult.data) {
       const userId = sortedMembers[index].user_id!;
-      rostersByUserId.set(userId, rosterResult.data);
+      rostersByUserId[userId] = rosterResult.data;
     }
   });
+
+  // Current user's enriched roster for the trade modal
+  const yourEnrichedRosterResult = await TeamService.getEnrichedRosterForWeek(
+    league.id!,
+    currentUserId,
+    weekNumber
+  );
+  const yourRosterForTrade = yourEnrichedRosterResult.data
+    ? enrichedRosterToTradeRows(yourEnrichedRosterResult.data)
+    : [];
+
+  // Other teams for the trade modal dropdown (exclude current user)
+  const otherTeams = members
+    .filter((m) => m.user_id !== currentUserId && m.status !== "Deleted")
+    .map((m) => ({
+      id: m.id,
+      teamName: m.team_name ?? "Team",
+      userId: m.user_id,
+      teamIcon: m.team_icon ?? null,
+    }));
+
+  const currentUserMember = members.find((m) => m.user_id === currentUserId);
+  const yourTeamIcon = currentUserMember?.team_icon ?? null;
 
   return (
     <PageContainer>
@@ -83,24 +106,17 @@ const RostersPage = async ({ params }: RostersPageProps) => {
         actions={null}
       />
 
-      <div className="flex flex-wrap gap-4 px-6 pb-6 mt-4">
-        {sortedMembers.map((member) => {
-          const roster = rostersByUserId.get(member.user_id!) || [];
-          return (
-            <div
-              key={member.user_id}
-              className="w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)]"
-            >
-              <RosterCard
-                member={member}
-                roster={roster}
-                currentUserId={currentUserId}
-                leagueShortCode={shortCode}
-              />
-            </div>
-          );
-        })}
-      </div>
+      <RostersPageContent
+        leagueId={league.id!}
+        weekNumber={weekNumber}
+        currentUserId={currentUserId}
+        leagueShortCode={shortCode}
+        yourRosterForTrade={yourRosterForTrade}
+        otherTeams={otherTeams}
+        yourTeamIcon={yourTeamIcon}
+        sortedMembers={sortedMembers}
+        rostersByUserId={rostersByUserId}
+      />
     </PageContainer>
   );
 };
