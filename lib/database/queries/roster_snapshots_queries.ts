@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/database/server'
+import { createClient, createServiceRoleClient } from '@/lib/database/server'
 import { TABLES } from '@/lib/database/tables'
 import { RosterSnapshot, Player, RealTeam } from '@/lib/types'
 import { Result, failure, success } from '@/lib/types'
@@ -22,6 +22,28 @@ export async function findByTeam(
         return failure(error.message);
     }
     return success(data ?? []);
+}
+
+/**
+ * Find all roster snapshots for a team using service role (bypasses RLS).
+ * Used by accept-trade to read both proposer and recipient snapshots.
+ */
+export async function findByTeamServiceRole(
+  leagueId: string,
+  userId: string
+): Promise<Result<RosterSnapshot[]>> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from(TABLES.ROSTER_SNAPSHOTS)
+    .select('*')
+    .eq('league_id', leagueId)
+    .eq('user_id', userId)
+    .order('week_number', { ascending: true });
+
+  if (error) {
+    return failure(error.message);
+  }
+  return success(data ?? []);
 }
 
 /**
@@ -209,6 +231,108 @@ export async function upsertRosterSnapshots(
         return failure(error.message);
     }
     return success(data ?? []);
+}
+
+/**
+ * Returns true if any roster_snapshot for this league + week has locked = true.
+ */
+export async function isWeekLocked(
+  leagueId: string,
+  weekNumber: number
+): Promise<Result<boolean>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from(TABLES.ROSTER_SNAPSHOTS)
+    .select("id")
+    .eq("league_id", leagueId)
+    .eq("week_number", weekNumber)
+    .eq("locked", true)
+    .limit(1);
+
+  if (error) {
+    return failure(error.message);
+  }
+  return success((data?.length ?? 0) > 0);
+}
+
+/**
+ * Delete a single roster snapshot by (league_id, user_id, week_number, player_id).
+ */
+export async function deleteOne(
+  leagueId: string,
+  userId: string,
+  weekNumber: number,
+  playerId: string
+): Promise<Result<void>> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from(TABLES.ROSTER_SNAPSHOTS)
+    .delete()
+    .eq("league_id", leagueId)
+    .eq("user_id", userId)
+    .eq("week_number", weekNumber)
+    .eq("player_id", playerId);
+
+  if (error) {
+    return failure(error.message);
+  }
+  return success(undefined);
+}
+
+/**
+ * Delete a single roster snapshot using service role (bypasses RLS).
+ */
+export async function deleteOneServiceRole(
+  leagueId: string,
+  userId: string,
+  weekNumber: number,
+  playerId: string
+): Promise<Result<void>> {
+  const supabase = createServiceRoleClient();
+  const { error } = await supabase
+    .from(TABLES.ROSTER_SNAPSHOTS)
+    .delete()
+    .eq("league_id", leagueId)
+    .eq("user_id", userId)
+    .eq("week_number", weekNumber)
+    .eq("player_id", playerId);
+
+  if (error) {
+    return failure(error.message);
+  }
+  return success(undefined);
+}
+
+/**
+ * Upsert multiple roster snapshots using service role (bypasses RLS).
+ */
+export async function upsertRosterSnapshotsServiceRole(
+  snapshots: Array<{
+    league_id: string;
+    user_id: string;
+    week_number: number;
+    player_id: string;
+    slot_role: string;
+    slot_number: number | null;
+  }>
+): Promise<Result<RosterSnapshot[]>> {
+  const supabase = createServiceRoleClient();
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from(TABLES.ROSTER_SNAPSHOTS)
+    .upsert(
+      snapshots.map((s) => ({ ...s, created_at: now })),
+      {
+        onConflict: 'league_id,user_id,week_number,player_id',
+        ignoreDuplicates: false,
+      }
+    )
+    .select();
+
+  if (error) {
+    return failure(error.message);
+  }
+  return success(data ?? []);
 }
 
 /**

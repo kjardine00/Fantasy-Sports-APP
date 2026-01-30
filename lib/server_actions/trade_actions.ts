@@ -76,3 +76,12 @@ export async function retractTradeAction(tradeId: string): Promise<Result<Trade>
   return TradeService.retractTrade({ tradeId, userId: user.id });
 }
 
+/**
+ * Accept a pending trade. Only the recipient can accept.
+ * Swaps players in rosters and roster_snapshots (for weeks >= effective_week), then marks trade accepted.
+ */
+export async function acceptTradeAction(tradeId: string): Promise<Result<Trade>> {
+  const { user } = await requireAuth();
+  return TradeService.acceptTrade({ tradeId, userId: user.id });
+}
+

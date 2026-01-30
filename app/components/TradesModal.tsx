@@ -7,6 +7,7 @@ import { ArrowLeftRight, X } from "lucide-react";
 import { getRealTeamIcon } from "@/lib/constants/real-team-assets";
 import PlayerIcon from "./ProposeTradeModal/PlayerIcon";
 import {
+  acceptTradeAction,
   denyTradeAction,
   retractTradeAction,
 } from "@/lib/server_actions/trade_actions";
@@ -38,6 +39,8 @@ export interface TradesModalProps {
   onTradeDenied?: () => void;
   /** Called after a trade is successfully retracted (e.g. to refetch pending trades) */
   onTradeRetracted?: () => void;
+  /** Called after a trade is successfully accepted (e.g. to refetch pending trades) */
+  onTradeAccepted?: () => void;
 }
 
 /** Read-only player slot with ProposeTradeModal-style background (league team icon) and IRL team icon in corner. */
@@ -124,10 +127,12 @@ const TradesModal = ({
   pendingTrades,
   onTradeDenied,
   onTradeRetracted,
+  onTradeAccepted,
 }: TradesModalProps) => {
   const [confirmingTradeId, setConfirmingTradeId] = useState<string | null>(null);
   const [denyingTradeId, setDenyingTradeId] = useState<string | null>(null);
   const [retractingTradeId, setRetractingTradeId] = useState<string | null>(null);
+  const [acceptingTradeId, setAcceptingTradeId] = useState<string | null>(null);
   const trades = pendingTrades ?? MOCK_PENDING_TRADES;
 
   useEffect(() => {
@@ -168,11 +173,17 @@ const TradesModal = ({
     onTradeRetracted?.();
   };
 
-  const handleAcceptClick = (tradeId: string) => {
+  const handleAcceptClick = async (tradeId: string) => {
     if (confirmingTradeId === tradeId) {
       setConfirmingTradeId(null);
-      // Placeholder: implement accept trade
-      console.log("Accept trade:", tradeId);
+      setAcceptingTradeId(tradeId);
+      const result = await acceptTradeAction(tradeId);
+      setAcceptingTradeId(null);
+      if (result.error) {
+        console.error("Failed to accept trade:", result.error);
+        return;
+      }
+      onTradeAccepted?.();
       return;
     }
     setConfirmingTradeId(tradeId);
@@ -254,13 +265,18 @@ const TradesModal = ({
                             variant={isConfirming ? "success" : "primary"}
                             size="md"
                             onClick={() => handleAcceptClick(trade.tradeId)}
+                            disabled={acceptingTradeId === trade.tradeId}
                             className={
                               isConfirming
                                 ? "animate-pulse ring-2 ring-success/50"
                                 : ""
                             }
                           >
-                            {isConfirming ? "Confirm?" : "Accept"}
+                            {acceptingTradeId === trade.tradeId
+                              ? "Accepting…"
+                              : isConfirming
+                                ? "Confirm?"
+                                : "Accept"}
                           </ButtonDefault>
                         </>
                       )}

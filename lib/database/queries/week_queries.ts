@@ -11,11 +11,15 @@ export async function findWeek() : Promise<Result<Week>> {
     const { data, error } = await supabase
         .from(TABLES.WEEKS)
         .select("*")
-        .order("week_number", { ascending: true })
-        .single();
+        .order("week_number", { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-        if (error || !data) {
-            return failure(error?.message || "❌ Failed to fetch week");
-        }
-        return success(data);
+    if (error) {
+        return failure(error.message || "❌ Failed to fetch week");
+    }
+    if (!data) {
+        return failure("No week found");
+    }
+    return success(data);
 }
