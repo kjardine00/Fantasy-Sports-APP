@@ -58,3 +58,21 @@ export async function getPendingTradesEnrichedForUserAction(
   });
 }
 
+/**
+ * Deny a pending trade. Only the recipient can deny.
+ * Updates trades.status = 'denied' and trades.completed_at = now().
+ */
+export async function denyTradeAction(tradeId: string): Promise<Result<Trade>> {
+  const { user } = await requireAuth();
+  return TradeService.denyTrade({ tradeId, userId: user.id });
+}
+
+/**
+ * Retract a pending trade (cancel proposal). Only the proposer can retract.
+ * Updates trades.status = 'retracted' and trades.completed_at = now().
+ */
+export async function retractTradeAction(tradeId: string): Promise<Result<Trade>> {
+  const { user } = await requireAuth();
+  return TradeService.retractTrade({ tradeId, userId: user.id });
+}
+

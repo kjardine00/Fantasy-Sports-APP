@@ -399,6 +399,24 @@ const RosterCard = ({
               }
         }
         pendingTrades={pendingTradesList}
+        onTradeDenied={
+          isOwnTeam && leagueId
+            ? () => {
+                getPendingTradesEnrichedForUserAction(leagueId).then((result) => {
+                  if (result.data) setPendingTradesList(result.data);
+                });
+              }
+            : undefined
+        }
+        onTradeRetracted={
+          isOwnTeam && leagueId
+            ? () => {
+                getPendingTradesEnrichedForUserAction(leagueId).then((result) => {
+                  if (result.data) setPendingTradesList(result.data);
+                });
+              }
+            : undefined
+        }
       />
     </>
   );

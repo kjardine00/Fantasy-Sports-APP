@@ -4,6 +4,7 @@ import {
   findById,
   findByLeagueId,
   findByUserId,
+  update,
 } from "@/lib/database/queries/trades_queries";
 import { findByIds } from "@/lib/database/queries/players_queries";
 import { findAll as findAllLeagueMembers } from "@/lib/database/queries/leagues_members_queries";
@@ -139,6 +140,68 @@ export class TradeService {
     });
 
     return success(enriched);
+  }
+
+  /**
+   * Deny a pending trade. Only the recipient (to_user_id) can deny.
+   * Sets status = 'denied' and completed_at = now().
+   */
+  static async denyTrade(params: {
+    tradeId: string;
+    userId: string;
+  }): Promise<Result<Trade>> {
+    const { tradeId, userId } = params;
+
+    const found = await findById(tradeId);
+    if (found.error || !found.data) {
+      return failure(found.error || "Trade not found");
+    }
+
+    const trade = found.data;
+    if (trade.status !== "pending") {
+      return failure("Trade is not pending");
+    }
+    if (trade.to_user_id !== userId) {
+      return failure("Only the recipient can deny this trade");
+    }
+
+    const updated: Trade = {
+      ...trade,
+      status: "denied",
+      completed_at: new Date().toISOString(),
+    };
+    return update(updated);
+  }
+
+  /**
+   * Retract a pending trade (cancel proposal). Only the proposer (from_user_id) can retract.
+   * Sets status = 'retracted' and completed_at = now().
+   */
+  static async retractTrade(params: {
+    tradeId: string;
+    userId: string;
+  }): Promise<Result<Trade>> {
+    const { tradeId, userId } = params;
+
+    const found = await findById(tradeId);
+    if (found.error || !found.data) {
+      return failure(found.error || "Trade not found");
+    }
+
+    const trade = found.data;
+    if (trade.status !== "pending") {
+      return failure("Trade is not pending");
+    }
+    if (trade.from_user_id !== userId) {
+      return failure("Only the proposer can retract this trade");
+    }
+
+    const updated: Trade = {
+      ...trade,
+      status: "retracted",
+      completed_at: new Date().toISOString(),
+    };
+    return update(updated);
   }
 }
 

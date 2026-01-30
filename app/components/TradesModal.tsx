@@ -6,6 +6,10 @@ import ButtonDefault from "./Default/ButtonDefault";
 import { ArrowLeftRight, X } from "lucide-react";
 import { getRealTeamIcon } from "@/lib/constants/real-team-assets";
 import PlayerIcon from "./ProposeTradeModal/PlayerIcon";
+import {
+  denyTradeAction,
+  retractTradeAction,
+} from "@/lib/server_actions/trade_actions";
 
 export interface PendingTradePlayer {
   player_name: string;
@@ -30,6 +34,10 @@ export interface TradesModalProps {
   onClose: () => void;
   /** Pending trades to show; when omitted, mock data is used */
   pendingTrades?: PendingTradeRow[];
+  /** Called after a trade is successfully denied (e.g. to refetch pending trades) */
+  onTradeDenied?: () => void;
+  /** Called after a trade is successfully retracted (e.g. to refetch pending trades) */
+  onTradeRetracted?: () => void;
 }
 
 /** Read-only player slot with ProposeTradeModal-style background (league team icon) and IRL team icon in corner. */
@@ -110,8 +118,16 @@ const MOCK_PENDING_TRADES: PendingTradeRow[] = [
   },
 ];
 
-const TradesModal = ({ isOpen, onClose, pendingTrades }: TradesModalProps) => {
+const TradesModal = ({
+  isOpen,
+  onClose,
+  pendingTrades,
+  onTradeDenied,
+  onTradeRetracted,
+}: TradesModalProps) => {
   const [confirmingTradeId, setConfirmingTradeId] = useState<string | null>(null);
+  const [denyingTradeId, setDenyingTradeId] = useState<string | null>(null);
+  const [retractingTradeId, setRetractingTradeId] = useState<string | null>(null);
   const trades = pendingTrades ?? MOCK_PENDING_TRADES;
 
   useEffect(() => {
@@ -128,16 +144,28 @@ const TradesModal = ({ isOpen, onClose, pendingTrades }: TradesModalProps) => {
     }
   }, [isOpen, onClose]);
 
-  const handleDeny = (tradeId: string) => {
+  const handleDeny = async (tradeId: string) => {
     setConfirmingTradeId(null);
-    // Placeholder: implement deny trade
-    console.log("Deny trade:", tradeId);
+    setDenyingTradeId(tradeId);
+    const result = await denyTradeAction(tradeId);
+    setDenyingTradeId(null);
+    if (result.error) {
+      console.error("Failed to deny trade:", result.error);
+      return;
+    }
+    onTradeDenied?.();
   };
 
-  const handleRetract = (tradeId: string) => {
+  const handleRetract = async (tradeId: string) => {
     setConfirmingTradeId(null);
-    // Placeholder: implement retract trade (cancel proposal)
-    console.log("Retract trade:", tradeId);
+    setRetractingTradeId(tradeId);
+    const result = await retractTradeAction(tradeId);
+    setRetractingTradeId(null);
+    if (result.error) {
+      console.error("Failed to retract trade:", result.error);
+      return;
+    }
+    onTradeRetracted?.();
   };
 
   const handleAcceptClick = (tradeId: string) => {
@@ -206,8 +234,11 @@ const TradesModal = ({ isOpen, onClose, pendingTrades }: TradesModalProps) => {
                           variant="outline-secondary"
                           size="md"
                           onClick={() => handleRetract(trade.tradeId)}
+                          disabled={retractingTradeId === trade.tradeId}
                         >
-                          Retract offer
+                          {retractingTradeId === trade.tradeId
+                            ? "Retracting…"
+                            : "Retract offer"}
                         </ButtonDefault>
                       ) : (
                         <>
@@ -215,8 +246,9 @@ const TradesModal = ({ isOpen, onClose, pendingTrades }: TradesModalProps) => {
                             variant="outline-secondary"
                             size="md"
                             onClick={() => handleDeny(trade.tradeId)}
+                            disabled={denyingTradeId === trade.tradeId}
                           >
-                            Deny
+                            {denyingTradeId === trade.tradeId ? "Denying…" : "Deny"}
                           </ButtonDefault>
                           <ButtonDefault
                             variant={isConfirming ? "success" : "primary"}
