@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, ReactNode } from "react";
-import { Draft, DraftPick } from "@/lib/types";
+import { Draft, DraftPick, LeagueMember } from "@/lib/types";
 import { getActiveDraftAction, getDraftByLeagueIDAction, getUserQueueAction, getDraftPicksAction } from "@/lib/server_actions/draft_actions";
+import { getAllLeagueMembersAction } from "@/lib/server_actions/member_actions";
 import { createClient } from "@/lib/database/client";
 import { useLeague } from "../../LeagueContext";
 import { DraftContext, DraftContextType, QueueItemWithPlayer, RosterItemWithPlayer } from "./DraftContext";
@@ -19,6 +20,8 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
     const [draft, setDraft] = useState<Draft | null>(null)
     const [myQueue, setMyQueue] = useState<QueueItemWithPlayer[]>([])
     const [myRoster, setMyRoster] = useState<RosterItemWithPlayer[]>([])
+    /** Members with up-to-date draft_pick_order when draft is in_progress; prevents draft order desync. */
+    const [membersForDraft, setMembersForDraft] = useState<LeagueMember[] | null>(null)
 
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -134,6 +137,26 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
         setIsDraftEnded(ended);
     }, [draft?.status])
 
+    // When draft is in_progress, fetch members so draft order uses up-to-date draft_pick_order.
+    // Layout-only allMembers can be stale if the user had the page open before draft start.
+    useEffect(() => {
+        if (!leagueId || draft?.status !== "in_progress") {
+            setMembersForDraft(null);
+            return;
+        }
+        let cancelled = false;
+        getAllLeagueMembersAction(leagueId)
+            .then((members) => {
+                if (!cancelled) setMembersForDraft(members);
+            })
+            .catch(() => {
+                if (!cancelled) setMembersForDraft(null);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [leagueId, draft?.status]);
+
     // Subscribe to database changes for draft updates
     useEffect(() => {
         if (!leagueId || !draft?.id) {
@@ -176,6 +199,7 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
         draft,
         myQueue,
         myRoster,
+        membersForDraft,
         isLoading,
         error,
         isDraftEnded,

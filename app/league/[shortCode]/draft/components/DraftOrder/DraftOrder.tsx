@@ -15,8 +15,12 @@ interface DraftOrderProps {
 }
 
 const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
-  const { draft, isLoading, error, currentUserId } = useDraft();
+  const { draft, isLoading, error, currentUserId, membersForDraft } = useDraft();
   const { allMembers } = useLeague();
+
+  // Use members with up-to-date draft_pick_order when draft is in_progress to avoid desync
+  // (layout-only allMembers can be stale if the user had the page open before draft start)
+  const membersForOrder = membersForDraft ?? allMembers;
 
   const {
     sortedMembers,
@@ -24,7 +28,7 @@ const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
     upcomingPicks,
     currentRound,
     totalRounds,
-  } = useDraftOrder(draft, allMembers);
+  } = useDraftOrder(draft, membersForOrder);
 
   const { refreshDraft, updateDeadlineOptimistically } = useDraft();
 

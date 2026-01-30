@@ -79,7 +79,8 @@ export function useDraftOrder(
     return members[pickIndex]?.user_id || null;
   }, []);
 
-  // Sort league members by their draft pick order
+  // Sort league members by their draft pick order (set when draft starts).
+  // If all draft_pick_order are null (e.g. stale layout data), sort is unstable and order can be wrong.
   const sortedMembers = useMemo(() => {
     if (!allMembers || allMembers.length === 0) return [];
     return [...allMembers].sort((a, b) => {

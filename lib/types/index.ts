@@ -11,3 +11,4 @@ export * from "./player_types";
 export * from "./error_types";
 export * from "./settings_types";
 export * from "./members_types";
+export * from "./recent_activity_types";

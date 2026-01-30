@@ -12,6 +12,7 @@ import {
 import { useLeague } from "./LeagueContext";
 import MyTeamCard from "../components/MyTeamCard";
 import MainLeagueContentCard from "../components/MainLeagueContentCard";
+import RecentActivity from "../components/RecentActivity";
 import EditTeamModal from "./team/[teamId]/components/EditTeamModal";
 
 const QUICK_LINKS = [
@@ -79,19 +80,7 @@ const LeaguePage = () => {
             <div className="flex flex-col gap-4 flex-1">
               <MainLeagueContentCard />
 
-              {/* <LeagueLog /> */}
-              <div className="card w-full bg-base-100 shadow-lg">
-                <div className="card-body">
-                  <div className="flex items-center gap-3 mb-1">
-                    <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
-                    <h2 className="card-title text-lg font-semibold">Recent Activity</h2>
-                  </div>
-                  <div className="divider my-1"></div>
-                  <p className="text-base-content/70">
-                    Log of recent actions taken in the league
-                  </p>
-                </div>
-              </div>
+              <RecentActivity />
             </div>
 
             {/* Right Sidebar Column */}

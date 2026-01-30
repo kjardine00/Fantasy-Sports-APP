@@ -10,6 +10,8 @@ import { LeagueService } from "../services/league/leagues_service";
 import { InviteService } from "../services/invite/invite_service";
 import { SettingsService } from "../services/league/settings_service";
 import { MembersService } from "../services/league/members_service";
+import { getRecentActivityForLeague } from "../services/league/recent_activity_service";
+import type { RecentActivityItem } from "@/lib/types/recent_activity_types";
 
 export async function fetchLeagueSettingsAction(leagueId: string): Promise<SettingsFormState> {
   const settings: Result<SettingsFormState> = await SettingsService.getLeagueSettings(leagueId);
@@ -102,6 +104,15 @@ export async function scheduleDraftAction(leagueId: string, settings: SettingsFo
   }
 
   return;
+}
+
+export async function fetchRecentActivityAction(leagueId: string): Promise<RecentActivityItem[]> {
+  const result = await getRecentActivityForLeague(leagueId);
+  if (result.error || !result.data) {
+    console.error(result.error ?? "Failed to fetch recent activity");
+    return [];
+  }
+  return result.data;
 }
 
 export async function getPublicLeaguesAction(): Promise<League[]> {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
-import { Draft, DraftPick, DraftQueue } from "@/lib/types";
+import { Draft, DraftPick, DraftQueue, LeagueMember } from "@/lib/types";
 import { EnrichedPlayer } from "@/lib/types/player_types";
 
 // Type for queue items with enriched player data
@@ -18,6 +18,9 @@ export interface DraftContextType {
     draft: Draft | null;
     myQueue: QueueItemWithPlayer[];
     myRoster: RosterItemWithPlayer[];
+
+    /** Members with up-to-date draft_pick_order when draft is in_progress; avoids stale layout data. */
+    membersForDraft: LeagueMember[] | null;
 
     isLoading: boolean;
     error: string | null;
