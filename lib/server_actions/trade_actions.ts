@@ -84,4 +84,3 @@ export async function acceptTradeAction(tradeId: string): Promise<Result<Trade>>
   const { user } = await requireAuth();
   return TradeService.acceptTrade({ tradeId, userId: user.id });
 }
-

@@ -74,6 +74,51 @@ export async function upsertManyWithServiceRole(playerWeeklies: PlayerWeeklyInse
 }
 
 /**
+ * Insert many player_weekly rows (no conflict target). Use when unique constraint
+ * on (player_id, week_number) is dropped. Service role for ingestion.
+ */
+export async function insertManyWithServiceRole(
+  playerWeeklies: PlayerWeeklyInsert[]
+): Promise<Result<any[]>> {
+  if (playerWeeklies.length === 0) {
+    return success([]);
+  }
+
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from(TABLES.PLAYER_WEEKLY)
+    .insert(playerWeeklies)
+    .select();
+
+  if (error) {
+    return failure(error.message);
+  }
+
+  return success(data || []);
+}
+
+/**
+ * Get the latest created_at from player_weekly (for match ingest cutoff).
+ * Service role - used by cron to only process matches scheduled after this date.
+ */
+export async function getLatestCreatedAtWithServiceRole(): Promise<
+  Result<string | null>
+> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from(TABLES.PLAYER_WEEKLY)
+    .select("created_at")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    return failure(error.message);
+  }
+  return success(data?.created_at ?? null);
+}
+
+/**
  * Check if a player_weekly record exists for a specific player and week
  * Service role version - bypasses RLS
  */

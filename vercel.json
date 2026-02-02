@@ -1,3 +1,8 @@
 {
-  "crons": []
+  "crons": [
+    {
+      "path": "/api/cron/ingest-matches",
+      "schedule": "0 0 * * *"
+    }
+  ]
 }

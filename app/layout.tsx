@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Fantasy Sports League",
+  title: "Twitch Fantasy League",
   description: "Build your ultimate fantasy baseball team and compete with friends!",
 };
 

@@ -196,3 +196,34 @@ export async function findByCharacterIdsWithServiceRole(characterIds: number[]):
   }
   return success(data || []);
 }
+
+export type NameAndTeam = { name: string; team: string };
+
+/**
+ * Find players by (name, team) pairs. Used for match-game ingestion where API provides
+ * Character Name + Team. Service role for cron/ingestion.
+ */
+export async function findByNamesAndTeamsWithServiceRole(
+  pairs: NameAndTeam[]
+): Promise<Result<Player[]>> {
+  if (pairs.length === 0) {
+    return success([]);
+  }
+
+  const teams = [...new Set(pairs.map((p) => p.team))];
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from(TABLES.PLAYERS)
+    .select("*")
+    .in("team", teams);
+
+  if (error) {
+    return failure(error.message);
+  }
+
+  const set = new Set(pairs.map((p) => `${p.name}|${p.team}`));
+  const matched = (data || []).filter(
+    (row) => set.has(`${row.name}|${row.team ?? ""}`)
+  );
+  return success(matched);
+}
