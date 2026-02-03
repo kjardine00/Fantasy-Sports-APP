@@ -45,8 +45,8 @@ jersey 800 * 800
 
 bench players want to see what their stats are **This isn't happening rn because the players pitching and batting stats are seperate**
 
-TEST: Draft, Whole page from league creation to weekly scores
-
 TODO: Cleanup for production version, i.e. remove the test-page and any unused pages/components/test-data/assets
 
 TODO: Fix tables on the roster page to show all the complete data, Figure out a better
+
+TEST: Draft, Whole page from league creation to weekly scores
