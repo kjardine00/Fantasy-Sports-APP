@@ -3,8 +3,12 @@
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/database/client';
+import { getDraftByLeagueIDAction } from '@/lib/server_actions/draft_actions';
 import { getMembersTableData } from '@/lib/server_actions/member_actions';
 import { MemberRow } from '@/lib/types/members_types';
+
+/** Poll interval (ms) to check if draft has started – fallback when broadcast is missed */
+const DRAFT_START_POLL_INTERVAL_MS = 2000;
 
 interface PresenceState {
   userId: string;
@@ -256,6 +260,30 @@ export function useWaitingRoomChannel({
       }
     };
   }, [leagueId, currentUserId, managerName, teamName, leagueShortCode, router]);
+
+  // ==========================================
+  // POLL DRAFT STATUS (fallback when broadcast is missed)
+  // ==========================================
+  useEffect(() => {
+    let cancelled = false;
+
+    const pollDraftStatus = async () => {
+      if (cancelled) return;
+      const result = await getDraftByLeagueIDAction(leagueId);
+      if (cancelled) return;
+      if (result.data?.status === "in_progress") {
+        router.push(`/league/${leagueShortCode}/draft`);
+      }
+    };
+
+    const intervalId = setInterval(pollDraftStatus, DRAFT_START_POLL_INTERVAL_MS);
+    pollDraftStatus(); // run once immediately
+
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+    };
+  }, [leagueId, leagueShortCode, router]);
 
   // ==========================================
   // LOAD MEMBERS DATA

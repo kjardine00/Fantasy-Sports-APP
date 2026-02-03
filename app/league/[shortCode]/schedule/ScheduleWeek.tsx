@@ -22,10 +22,9 @@ interface ScheduleWeekProps {
   week_num: number;
   matchups: Matchup[];
   shortCode: string;
-  leagueNumberToMemberIdMap?: Record<string, string>;
 }
 
-const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCode, leagueNumberToMemberIdMap }) => {
+const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCode }) => {
   return (
     <div className="card bg-base-100 shadow-lg border border-base-300">
       <div className="card-body">
@@ -66,23 +65,16 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
                           <span className="text-base-content/50 text-xs font-bold">T</span>
                         </div>
                       )}
-                      {(() => {
-                        const teamRoute = matchup.away_team_route;
-                        const memberId = teamRoute && leagueNumberToMemberIdMap ? leagueNumberToMemberIdMap[teamRoute] : null;
-                        const href = memberId 
-                          ? `/league/${shortCode}/schedule/${memberId}`
-                          : teamRoute 
-                            ? `/league/${shortCode}/schedule/${teamRoute}`
-                            : '#';
-                        return (
-                          <Link
-                            href={href}
-                            className="link link-primary font-medium"
-                          >
-                            {matchup.away_team}
-                          </Link>
-                        );
-                      })()}
+                      {matchup.away_team_route ? (
+                        <Link
+                          href={`/league/${shortCode}/schedule/${matchup.away_team_route}`}
+                          className="link link-primary font-medium"
+                        >
+                          {matchup.away_team}
+                        </Link>
+                      ) : (
+                        <span className="font-medium">{matchup.away_team}</span>
+                      )}
                       <span className="text-base-content/70">({matchup.away_record})</span>
                     </div>
                   </td>
@@ -143,23 +135,16 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
                   <td className="text-right">
                     <div className="flex items-center gap-2 justify-end">
                       <span className="text-base-content/70">({matchup.home_record})</span>
-                      {(() => {
-                        const teamRoute = matchup.home_team_route;
-                        const memberId = teamRoute && leagueNumberToMemberIdMap ? leagueNumberToMemberIdMap[teamRoute] : null;
-                        const href = memberId 
-                          ? `/league/${shortCode}/schedule/${memberId}`
-                          : teamRoute 
-                            ? `/league/${shortCode}/schedule/${teamRoute}`
-                            : '#';
-                        return (
-                          <Link
-                            href={href}
-                            className="link link-primary font-medium"
-                          >
-                            {matchup.home_team}
-                          </Link>
-                        );
-                      })()}
+                      {matchup.home_team_route ? (
+                        <Link
+                          href={`/league/${shortCode}/schedule/${matchup.home_team_route}`}
+                          className="link link-primary font-medium"
+                        >
+                          {matchup.home_team}
+                        </Link>
+                      ) : (
+                        <span className="font-medium">{matchup.home_team}</span>
+                      )}
                       {matchup.home_team_icon ? (
                         <img
                           src={matchup.home_team_icon}

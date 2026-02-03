@@ -8,6 +8,16 @@ import { LeagueMember } from "@/lib/database/type-aliases";
 import { RosterDisplayPlayer } from "@/lib/types/roster_display_types";
 import Image from "next/image";
 import RosterTable from "@/app/league/[shortCode]/rosters/RosterTable";
+import WinsLossesDraws from "@/app/league/components/WinsLossesDraws";
+
+/** Parse "W-L-D" or "W-L" record string to { wins, losses, draws }. */
+function parseRecord(record: string): { wins: number; losses: number; draws: number } {
+  const parts = record.trim().split("-").map((p) => parseInt(p, 10));
+  const wins = Number.isNaN(parts[0]) ? 0 : parts[0];
+  const losses = Number.isNaN(parts[1]) ? 0 : parts[1];
+  const draws = Number.isNaN(parts[2]) ? 0 : parts[2] ?? 0;
+  return { wins, losses, draws };
+}
 
 interface RosterCardProps {
   member: LeagueMember;
@@ -30,16 +40,16 @@ const RosterCard: React.FC<RosterCardProps> = ({
   const teamName = member.team_name || "Team Name";
   const teamIcon = member.team_icon;
   const isOwnTeam = member.user_id === currentUserId;
-  const displayRecord = record || "0-0-0";
+  const { wins, losses, draws } = record ? parseRecord(record) : { wins: 0, losses: 0, draws: 0 };
 
   return (
     <div className="card bg-base-200 card-xl shadow-lg h-full flex flex-col flex-1">
       <div className="card-body p-6 flex flex-col flex-1">
         {/* Header Section */}
         <div className="pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-10 bg-linear-to-b from-primary to-secondary rounded-full"></div>
-            <div className="w-12 h-12 bg-base-200 flex items-center justify-center">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="w-1 h-10 bg-linear-to-b from-primary to-secondary rounded-full shrink-0"></div>
+            <div className="w-12 h-12 bg-base-200 flex items-center justify-center shrink-0">
               {teamIcon ? (
                 <Image
                   src={teamIcon}
@@ -52,10 +62,8 @@ const RosterCard: React.FC<RosterCardProps> = ({
                 <Plus className="h-5 w-5" />
               )}
             </div>
-            <div className="flex items-center gap-2">
-              <h2 className="card-title text-lg">{teamName}</h2>
-              <span className="text-base font-normal">({displayRecord})</span>
-            </div>
+            <h2 className="card-title text-lg min-w-0">{teamName}</h2>
+            <WinsLossesDraws wins={wins} losses={losses} draws={draws} compact />
           </div>
           {/* Blue separator line */}
           <div className="h-0.5 bg-primary mt-4 rounded-full"></div>

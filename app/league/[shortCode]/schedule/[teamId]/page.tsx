@@ -1,10 +1,11 @@
 import { PageContainer, PageHeader } from '@/app/components/Layout'
 import Link from 'next/link'
-import React from 'react'
 import { LeagueService } from '@/lib/services/league/leagues_service'
 import { MatchupService } from '@/lib/services/matchup/matchups_service'
 import { MembersService } from '@/lib/services/league/members_service'
 import { redirect } from 'next/navigation'
+import WinsLossesDraws from '@/app/league/components/WinsLossesDraws'
+import TeamInfoCard from '@/app/league/[shortCode]/team/[teamId]/components/TeamInfoCard'
 import { getDefaultTeamIcon } from '@/lib/constants/assets'
 
 interface TeamSchedulePageProps {
@@ -69,18 +70,8 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
   }
 
   const userId = member.user_id;
+  const teamMemberId = member.id;
 
-  // Fetch all members to create a lookup object from league_number to member id
-  const allMembersResult = await MembersService.getAllLeagueMembers(leagueId);
-  const allMembers = allMembersResult.data || [];
-  const leagueNumberToMemberIdMap: Record<string, string> = {};
-  allMembers.forEach(m => {
-    if (m.league_number !== null) {
-      leagueNumberToMemberIdMap[m.league_number.toString()] = (m as any).id || "";
-    }
-  });
-
-  // Fetch team schedule data
   const scheduleResult = await MatchupService.getTeamScheduleData(leagueId, userId);
   if (scheduleResult.error) {
     console.error("Failed to fetch team schedule data:", scheduleResult.error);
@@ -89,13 +80,12 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
 
   // Transform schedule data to team's perspective
   const teamSchedule: WeekData[] = [];
-  const teamLeagueNumber = member.league_number?.toString() ?? null;
-  
+
   scheduleWeeks.forEach(week => {
     week.matchups.forEach(matchup => {
-      // Determine if this team is home or away by comparing league_number
-      const isHome = matchup.home_team_route === teamLeagueNumber;
-      const isAway = matchup.away_team_route === teamLeagueNumber;
+      // Determine if this team is home or away by comparing member id
+      const isHome = matchup.home_team_route === teamMemberId;
+      const isAway = matchup.away_team_route === teamMemberId;
       
       if (isHome || isAway) {
         const opponent = isHome ? matchup.away_team : matchup.home_team;
@@ -129,7 +119,26 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
   // Sort by week number
   teamSchedule.sort((a, b) => a.week_num - b.week_num);
 
+  // Compute wins, losses, draws from completed games (score present)
+  let wins = 0;
+  let losses = 0;
+  let draws = 0;
+  teamSchedule.forEach((week) => {
+    if (!week.score) return;
+    const parts = week.score.split('-');
+    if (parts.length !== 2) return;
+    const teamScore = parseFloat(parts[0]);
+    const oppScore = parseFloat(parts[1]);
+    if (Number.isNaN(teamScore) || Number.isNaN(oppScore)) return;
+    if (teamScore > oppScore) wins += 1;
+    else if (teamScore < oppScore) losses += 1;
+    else draws += 1;
+  });
+
   const teamName = member.team_name || `Team ${member.league_number || ''}`;
+  const teamIcon =
+    member.team_icon ??
+    (member.league_number ? getDefaultTeamIcon(member.league_number) : null);
 
   return (
     <PageContainer>
@@ -141,16 +150,29 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
         }}
       />
 
-      {teamSchedule.length === 0 ? (
-        <div className="card bg-base-100 shadow-lg border border-base-300 mt-6 mx-4">
-          <div className="card-body">
-            <p className="text-center text-base-content/70">No schedule data available yet.</p>
+      <div className="px-4 md:px-6 pb-6">
+        {teamSchedule.length === 0 ? (
+          <div className="card bg-base-100 shadow-lg border border-base-300 mt-6">
+            <div className="card-body">
+              <p className="text-center text-base-content/70">No schedule data available yet.</p>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="card bg-base-100 shadow-lg border border-base-300 mt-6 mx-4">
-          <div className="card-body">
-            <div className="overflow-x-auto">
+        ) : (
+          <>
+            <div className="mt-6">
+              <TeamInfoCard
+                teamName={teamName}
+                teamLogo={teamIcon ?? ''}
+                teamManager={member.manager_name ?? 'Unknown'}
+                leagueShortCode={shortCode}
+                leagueName={league.data.name ?? 'League'}
+                rightSlot={<WinsLossesDraws wins={wins} losses={losses} draws={draws} />}
+              />
+            </div>
+
+            <div className="card bg-base-100 shadow-lg border border-base-300 mt-6">
+              <div className="card-body">
+                <div className="overflow-x-auto">
               <table className="table table-zebra w-full table-fixed">
                 <thead>
                   <tr>
@@ -211,19 +233,12 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
                           {/* Team name and record */}
                           <div className="flex items-center gap-2">
                             {week.opponent_team_route ? (
-                              (() => {
-                                const opponentMemberId = leagueNumberToMemberIdMap[week.opponent_team_route];
-                                return opponentMemberId ? (
-                                  <Link
-                                    href={`/league/${shortCode}/schedule/${opponentMemberId}`}
-                                    className="link link-primary font-medium"
-                                  >
-                                    {week.opponent}
-                                  </Link>
-                                ) : (
-                                  <span className="font-medium">{week.opponent}</span>
-                                );
-                              })()
+                              <Link
+                                href={`/league/${shortCode}/schedule/${week.opponent_team_route}`}
+                                className="link link-primary font-medium"
+                              >
+                                {week.opponent}
+                              </Link>
                             ) : (
                               <span className="font-medium">{week.opponent}</span>
                             )}
@@ -247,7 +262,9 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
             </div>
           </div>
         </div>
-      )}
+          </>
+        )}
+      </div>
     </PageContainer>
   )
 }

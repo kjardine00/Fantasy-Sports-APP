@@ -31,6 +31,7 @@ export function SortableList<T extends { id: string | number }>({
   emptyMessage = "No items",
   strategy = "vertical",
   className = "",
+  reorderDisabled = false,
 }: SortableListProps<T>) {
   const dndContextId = useId();
   
@@ -42,6 +43,8 @@ export function SortableList<T extends { id: string | number }>({
   );
 
   const handleDragEnd = async (event: DragEndEvent) => {
+    if (reorderDisabled) return;
+
     const { active, over } = event;
 
     if (over && active.id !== over.id) {

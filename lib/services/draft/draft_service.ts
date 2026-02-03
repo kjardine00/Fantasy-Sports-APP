@@ -169,15 +169,28 @@ export class DraftService {
     return { data, error: null };
   }
 
+  /**
+   * Fisher-Yates shuffle for a uniform random permutation.
+   */
+  private static shuffle<T>(array: T[]): T[] {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  /**
+   * Assign a random draft pick order to all league members. Called when the draft starts.
+   * Always overwrites any existing order so each draft start gets a fresh random order.
+   */
   private static async assignPickOrder(leagueId: string) {
     const { data: members } = await findPickOrderByUser(leagueId);
 
     if (!members || members.length === 0) return;
 
-    const hasOrder = members.some((m: any) => m.draft_pick_order !== null);
-    if (hasOrder) return;
-
-    const shuffled = [...members].sort(() => Math.random() - 0.5);
+    const shuffled = this.shuffle(members);
 
     const supabase = await createClient();
     for (let i = 0; i < shuffled.length; i++) {

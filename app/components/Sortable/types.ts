@@ -12,4 +12,6 @@ export interface SortableListProps<T extends { id: string | number }> {
   emptyMessage?: string;
   strategy?: 'vertical' | 'horizontal'; // Made optional and removed 'grid' for now
   className?: string;
+  /** When true, drag-end is ignored so only one reorder runs at a time. */
+  reorderDisabled?: boolean;
 }

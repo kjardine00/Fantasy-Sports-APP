@@ -40,6 +40,7 @@ const DragHandle = ({ attributes, listeners }: { attributes: any; listeners: any
 const PickQueue = () => {
   const { myQueue, draft, refreshMyQueue, currentUserId } = useDraft();
   const [items, setItems] = useState<QueueItemWithRequiredId[]>([]);
+  const [isReordering, setIsReordering] = useState(false);
   const [pickingPlayerId, setPickingPlayerId] = useState<string | null>(null);
   const [deletingPlayerId, setDeletingPlayerId] = useState<string | null>(null);
 
@@ -55,15 +56,16 @@ const PickQueue = () => {
   }, [myQueue]);
 
   const handleReorder = async (newItems: QueueItemWithRequiredId[]) => {
-    // Optimistically update UI
-    setItems(newItems);
-
     if (!draft?.id) {
       console.error("No draft ID available");
       return;
     }
 
-    // Create rank updates for all items to avoid unique constraint violations
+    // Capture current order for correct revert on error (avoids stale closure)
+    const previousItems = items;
+    setIsReordering(true);
+    setItems(newItems);
+
     const rankUpdates = newItems.map((item, index) => ({
       queueId: item.id,
       newRank: index + 1, // rank is 1-indexed
@@ -74,16 +76,15 @@ const PickQueue = () => {
 
       if (result.error) {
         console.error("Failed to reorder queue:", result.error);
-        // Revert on error
-        setItems(items);
+        setItems(previousItems);
       } else {
-        // Refresh queue to get updated data from server
         await refreshMyQueue();
       }
     } catch (error) {
       console.error("Error reordering queue:", error);
-      // Revert on error
-      setItems(items);
+      setItems(previousItems);
+    } finally {
+      setIsReordering(false);
     }
   };
 
@@ -137,6 +138,7 @@ const PickQueue = () => {
       <SortableList
         items={items}
         onReorder={handleReorder}
+        reorderDisabled={isReordering}
         emptyMessage="Your queue is empty. Add players from the draftable players list."
         renderItem={(queueItem, index) => {
           const player = queueItem.player;

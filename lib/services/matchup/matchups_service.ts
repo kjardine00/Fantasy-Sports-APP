@@ -16,13 +16,13 @@ export interface ScheduleMatchup {
   away_manager: string;
   away_score: number;
   away_team_icon: string | null;
-  away_team_route: string | null; // league_number for URL routing
+  away_team_route: string | null; // leagues_members.id (member UUID) for URL routing
   home_team: string;
   home_record: string;
   home_manager: string;
   home_score: number;
   home_team_icon: string | null;
-  home_team_route: string | null; // league_number for URL routing
+  home_team_route: string | null; // leagues_members.id (member UUID) for URL routing
   winner: string | null;
 }
 
@@ -341,13 +341,13 @@ export class MatchupService {
             away_manager: awayManager,
             away_score: awayScore,
             away_team_icon: awayTeamIcon,
-            away_team_route: user1Member?.league_number?.toString() ?? null,
+            away_team_route: user1Member?.id ?? null,
             home_team: homeTeam,
             home_record: homeRecord,
             home_manager: homeManager,
             home_score: homeScore,
             home_team_icon: homeTeamIcon,
-            home_team_route: user2Member?.league_number?.toString() ?? null,
+            home_team_route: user2Member?.id ?? null,
             winner: matchup.winner_id,
         };
     }
