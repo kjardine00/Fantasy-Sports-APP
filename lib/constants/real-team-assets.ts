@@ -1,8 +1,3 @@
-/**
- * Team asset paths keyed by team name.
- * Keys must match real_teams.name in Supabase (used for player team_name and logo lookup).
- * Source of team names in app: real_teams table → players.team_id → real_teams.name.
- */
 const REAL_TEAM_ASSETS = {
   icons: {
     "Andy's Fandys": "/assets/RealTeams/Icon/Andy's Fandys-icon.png",
@@ -61,18 +56,37 @@ const REAL_TEAM_ASSETS = {
   },
 };
 
+/** Normalize for lookup: trim and collapse multiple spaces to one. */
+function normalizeKey(name: string): string {
+  return name.trim().replace(/\s+/g, " ");
+}
+
+/** Find key in a name-keyed object: exact match, then normalized (trim + collapse spaces) + case-insensitive. */
+function findAssetKey<T extends Record<string, string>>(obj: T, name: string): keyof T | null {
+  if (!name) return null;
+  if (obj[name as keyof T] !== undefined) return name as keyof T;
+  const normalized = normalizeKey(name).toLowerCase();
+  const keys = Object.keys(obj) as (keyof T)[];
+  const match = keys.find((k) => normalizeKey(String(k)).toLowerCase() === normalized);
+  return match ?? null;
+}
+
 export function getRealTeamIcon(name: string): string | null {
-  return REAL_TEAM_ASSETS.icons[name as keyof typeof REAL_TEAM_ASSETS.icons] ?? null;
+  const key = findAssetKey(REAL_TEAM_ASSETS.icons, name);
+  return key ? REAL_TEAM_ASSETS.icons[key] : null;
 }
 
 export function getRealTeamJersey(name: string): string | null {
-  return REAL_TEAM_ASSETS.jerseys[name as keyof typeof REAL_TEAM_ASSETS.jerseys] ?? null;
+  const key = findAssetKey(REAL_TEAM_ASSETS.jerseys, name);
+  return key ? REAL_TEAM_ASSETS.jerseys[key] : null;
 }
 
 export function getRealTeamLogo(name: string): string | null {
-  return REAL_TEAM_ASSETS.logos[name as keyof typeof REAL_TEAM_ASSETS.logos] ?? null;
+  const key = findAssetKey(REAL_TEAM_ASSETS.logos, name);
+  return key ? REAL_TEAM_ASSETS.logos[key] : null;
 }
 
 export function getRealTeamText(name: string): string | null {
-  return REAL_TEAM_ASSETS.texts[name as keyof typeof REAL_TEAM_ASSETS.texts] ?? null;
+  const key = findAssetKey(REAL_TEAM_ASSETS.texts, name);
+  return key ? REAL_TEAM_ASSETS.texts[key] : null;
 }

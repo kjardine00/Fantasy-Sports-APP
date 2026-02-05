@@ -71,6 +71,7 @@ export async function findByIdsWithTeams(playerIds: string[]): Promise<Result<Ar
   }
   
   const supabase = await createClient();
+  // Select only real_teams columns that exist in the DB (no logo/jersey - use real-team-assets by name)
   const { data, error } = await supabase
     .from(TABLES.PLAYERS)
     .select(`
@@ -78,8 +79,6 @@ export async function findByIdsWithTeams(playerIds: string[]): Promise<Result<Ar
       real_teams!players_team_id_fkey (
         id,
         name,
-        logo,
-        jersey,
         manager
       )
     `)

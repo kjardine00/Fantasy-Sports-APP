@@ -1,33 +1,47 @@
 "use client";
 
-import React from 'react';
-import { useDroppable } from '@dnd-kit/core';
-import { OverTarget } from '../types';
-import { EnrichedRosterPlayer } from '@/lib/types/player_types';
-import PlayerCard from './PlayerCard';
+import React from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { PlayerWeekly } from "@/lib/types";
+import { OverTarget } from "../types";
+import { EnrichedRosterPlayer } from "@/lib/types/player_types";
+import { getRealTeamLogo } from "@/lib/constants/real-team-assets";
+import { BENCH_TABLE_STAT_COLUMNS } from "../lineup_columns";
+import PlayerRow from "./PlayerRow";
 
 interface BenchZoneProps {
   players: EnrichedRosterPlayer[];
   overTarget?: OverTarget | null;
   editMode: boolean;
+  /** player_weekly for the selected week, keyed by player_id */
+  playerWeeklyByPlayerId?: Record<string, PlayerWeekly>;
+  playerWeeklyLoading?: boolean;
 }
 
-const BenchZone = ({ players, overTarget, editMode }: BenchZoneProps) => {
+const BenchZone = ({
+  players,
+  overTarget,
+  editMode,
+  playerWeeklyByPlayerId = {},
+  playerWeeklyLoading = false,
+}: BenchZoneProps) => {
   const { setNodeRef, isOver } = useDroppable({
-    id: 'zone-bench',
+    id: "zone-bench",
   });
 
-  const isTarget = overTarget?.zone === 'bench';
+  const isTarget = overTarget?.zone === "bench";
 
   return (
     <div className="w-full">
-      <h3 className="text-base font-semibold mb-2">Bench</h3>
+      <h3 className="text-base font-semibold mb-2">
+        Bench ({players.length})
+      </h3>
       <div
         ref={setNodeRef}
         className={`
-          min-h-[150px] p-2 rounded-lg border-2
+          p-2 rounded-lg border-2
           transition-colors duration-200
-          ${isOver || isTarget ? 'border-primary bg-primary/10' : 'border-base-300 bg-base-200'}
+          ${isOver || isTarget ? "border-primary bg-primary/10" : "border-base-300 bg-base-200"}
         `}
       >
         {players.length === 0 ? (
@@ -35,21 +49,64 @@ const BenchZone = ({ players, overTarget, editMode }: BenchZoneProps) => {
             {isTarget ? (
               <span className="text-primary font-semibold">Drop here to move to bench</span>
             ) : (
-              'No players on bench'
+              "No players on bench"
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
-            {players.map((rosterPlayer) => (
-              rosterPlayer.player && (
-                <PlayerCard
-                  key={rosterPlayer.player.id}
-                  player={rosterPlayer.player}
-                  isLocked={rosterPlayer.locked === true}
-                  editMode={editMode}
-                />
-              )
-            ))}
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b-2 border-base-300">
+                  <th scope="col" className="p-1 text-center text-xs" aria-label="Player avatar" />
+                  <th scope="col" className="p-1 text-center text-xs">Name</th>
+                  {BENCH_TABLE_STAT_COLUMNS.map((col) => (
+                    <th key={String(col.key)} scope="col" className="p-1 text-center text-xs">
+                      {col.tooltip ? (
+                        <span className="tooltip tooltip-top before:max-w-xs" data-tip={col.tooltip}>
+                          {col.label}
+                        </span>
+                      ) : (
+                        col.label
+                      )}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {players.map(
+                  (rosterPlayer) =>
+                    rosterPlayer.player && (() => {
+                      const teamName = rosterPlayer.player.team_name ?? null;
+                      const teamLogoUrl = teamName ? getRealTeamLogo(teamName) : null;
+                      const hasRowTeamBg = !!teamLogoUrl;
+                      return (
+                        <tr
+                          key={rosterPlayer.player.id}
+                          className={`
+                            border-b border-base-300
+                            ${!hasRowTeamBg ? "bg-base-200 hover:bg-base-300" : ""}
+                            ${hasRowTeamBg ? "[&>td]:bg-transparent hover:opacity-95" : ""}
+                          `}
+                        >
+                          <PlayerRow
+                            player={rosterPlayer.player}
+                            isLocked={rosterPlayer.locked === true}
+                            editMode={editMode}
+                            statColumns={BENCH_TABLE_STAT_COLUMNS}
+                            playerWeekly={
+                              rosterPlayer.player.id
+                                ? playerWeeklyByPlayerId[rosterPlayer.player.id] ?? null
+                                : null
+                            }
+                            playerWeeklyLoading={playerWeeklyLoading}
+                            teamLogoUrl={teamLogoUrl ?? undefined}
+                          />
+                        </tr>
+                      );
+                    })()
+                )}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

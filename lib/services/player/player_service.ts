@@ -1,6 +1,7 @@
 import { getCharacterData } from "@/lib/constants/character-data";
 import { EnrichedPlayer, EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { getJerseyIcon, getPlayerIcon } from "@/lib/constants/assets";
+import { getRealTeamLogo } from "@/lib/constants/real-team-assets";
 import { Player, Roster, RealTeam } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
 import { find, findAll, findByIds, findByIdsWithTeams } from "../../database/queries/players_queries";
@@ -52,7 +53,7 @@ export class PlayerService {
         ? getJerseyIcon(team.name) || undefined
         : undefined,
       team_abbrev: undefined, // Add if you have this in RealTeam
-      team_logo: team?.logo || undefined,
+      team_logo: team?.name ? getRealTeamLogo(team.name) ?? undefined : undefined,
       ...characterData, // Spreads batting_stat_bar, pitching_stat_bar, etc.
       name: player.name,
     };

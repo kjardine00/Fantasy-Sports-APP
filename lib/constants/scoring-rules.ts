@@ -36,8 +36,8 @@ export const SCORING_RULES = {
   Wins: 3,
 
   // Defense/Misc Stats
-  "Big Plays": 2,
-  Bobbles: 3,
+  "Big Plays": 3,
+  Bobbles: -1, // NEED TO UPDATE THE DB TRIGGER TO USE THIS
   "Wall Jumps": 5,
 } as const;
 

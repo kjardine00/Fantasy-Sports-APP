@@ -15,6 +15,7 @@ import {
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { EnrichedRosterPlayer } from '@/lib/types/player_types';
+import { PlayerWeekly } from '@/lib/types';
 import { LineupState, ZoneLimits, Slot, PlayerPosition, ZoneType, OverTarget } from './types';
 import BenchZone from './Drag&DropLineUp/BenchZone';
 import BattingZone from './Drag&DropLineUp/BattingZone';
@@ -26,9 +27,15 @@ interface SetLineUpProps {
   lineupState: LineupState | null;
   editMode: boolean;
   onLineupChange: (lineupState: LineupState) => void;
+  /** Selected week (from week selector); used to show player_weekly stats */
+  weekNumber?: number;
+  /** player_weekly rows keyed by player_id for the selected week */
+  playerWeeklyByPlayerId?: Record<string, PlayerWeekly>;
+  /** True while player_weekly for the current week is loading */
+  playerWeeklyLoading?: boolean;
 }
 
-const SetLineUp = ({ lineupState, editMode, onLineupChange }: SetLineUpProps) => {
+const SetLineUp = ({ lineupState, editMode, onLineupChange, weekNumber, playerWeeklyByPlayerId = {}, playerWeeklyLoading = false }: SetLineUpProps) => {
   if (!lineupState) return null;
 
   const dndContextId = useId();
@@ -354,11 +361,28 @@ const SetLineUp = ({ lineupState, editMode, onLineupChange }: SetLineUpProps) =>
       onDragEnd={handleDragEnd}
     >
       <div className="space-y-4">
+        {(weekNumber !== undefined || playerWeeklyLoading) && (
+          <div className="flex items-center gap-2 text-sm text-base-content/70">
+            {weekNumber !== undefined && (
+              <span aria-label={`Stats displayed are for week ${weekNumber}`}>
+                Stats for Week {weekNumber}
+              </span>
+            )}
+            {playerWeeklyLoading && (
+              <span className="flex items-center gap-1" aria-live="polite">
+                <span className="loading loading-spinner loading-xs" aria-hidden />
+                Loading week stats…
+              </span>
+            )}
+          </div>
+        )}
         <PitchingZone 
           slots={lineupState.pitching} 
           maxSlots={lineupState.limits.pitching}
           overTarget={overTarget}
           editMode={editMode}
+          playerWeeklyByPlayerId={playerWeeklyByPlayerId}
+          playerWeeklyLoading={playerWeeklyLoading}
         />
         
         <BattingZone 
@@ -366,12 +390,16 @@ const SetLineUp = ({ lineupState, editMode, onLineupChange }: SetLineUpProps) =>
           maxSlots={lineupState.limits.batting}
           overTarget={overTarget}
           editMode={editMode}
+          playerWeeklyByPlayerId={playerWeeklyByPlayerId}
+          playerWeeklyLoading={playerWeeklyLoading}
         />
 
         <BenchZone 
           players={lineupState.bench}
           overTarget={overTarget}
           editMode={editMode}
+          playerWeeklyByPlayerId={playerWeeklyByPlayerId}
+          playerWeeklyLoading={playerWeeklyLoading}
         />
       
         <Instructions />

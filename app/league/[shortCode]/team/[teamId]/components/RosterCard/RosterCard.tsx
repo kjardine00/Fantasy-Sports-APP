@@ -16,7 +16,9 @@ import {
   copyLastWeekRosterAction,
   getEnrichedRosterForWeekAction,
 } from "@/lib/server_actions/roster_actions";
+import { getPlayerWeeklyByPlayerIdsAndWeekAction } from "@/lib/server_actions/player_weekly_actions";
 import { getPendingTradesEnrichedForUserAction } from "@/lib/server_actions/trade_actions";
+import { PlayerWeekly } from "@/lib/types";
 import { useLeague } from "@/app/league/[shortCode]/LeagueContext";
 import { enrichedRosterToTradeRows } from "@/app/components/ProposeTradeModal/mockTradePlayers";
 
@@ -104,21 +106,25 @@ const RosterCard = ({
     initialRosterRef.current = roster;
   }, [week, roster]);
 
+  const MAX_WEEKS = 7;
+
   // Load all rosters upfront on mount
   useEffect(() => {
     setIsLoading(true);
     const currentWeek = initialWeekRef.current;
     const currentRoster = initialRosterRef.current;
-    
-    getAllEnrichedRostersByWeekAction(leagueId, userId, 20)
+
+    getAllEnrichedRostersByWeekAction(leagueId, userId, MAX_WEEKS)
       .then((result) => {
         if (result.data) {
           const weekMap = new Map<number, EnrichedRosterPlayer[]>();
-          result.data.forEach((weekRoster, index) => {
-            if (weekRoster) {
-              weekMap.set(index, weekRoster);
+          // Build cache by explicit week index (1..maxWeeks); result.data may be sparse/object after serialization
+          for (let w = 1; w <= MAX_WEEKS; w++) {
+            const weekRoster = result.data[w];
+            if (weekRoster && Array.isArray(weekRoster)) {
+              weekMap.set(w, weekRoster);
             }
-          });
+          }
           // If no data for current week, use the prop roster
           if (!weekMap.has(currentWeek)) {
             weekMap.set(currentWeek, currentRoster);
@@ -162,6 +168,68 @@ const RosterCard = ({
     // Fallback to prop roster if cache doesn't have this week yet
     return weekNumber === week ? roster : [];
   }, [weekNumber, roster, week, cacheVersion]); // cacheVersion triggers update when cache changes
+
+  // When selected week is missing from cache or has empty roster, fetch that week on demand
+  // (base roster with everyone benched when no roster_snapshots, or snapshot data when saved).
+  const [weekFetching, setWeekFetching] = useState<number | null>(null);
+  useEffect(() => {
+    if (!cacheInitializedRef.current) return;
+    const cached = rostersByWeekRef.current.get(weekNumber);
+    const hasValidRoster = cached && Array.isArray(cached) && cached.length > 0;
+    if (hasValidRoster || weekFetching === weekNumber) return;
+    setWeekFetching(weekNumber);
+    getEnrichedRosterForWeekAction(leagueId, userId, weekNumber)
+      .then((result) => {
+        if (result.data && Array.isArray(result.data)) {
+          rostersByWeekRef.current.set(weekNumber, result.data);
+          setCacheVersion((prev) => prev + 1);
+        }
+      })
+      .catch((err) => {
+        console.error("Failed to fetch roster for week", weekNumber, err);
+      })
+      .finally(() => {
+        setWeekFetching(null);
+      });
+  }, [weekNumber, leagueId, userId, weekFetching]);
+
+  // Player IDs from current roster (for player_weekly fetch)
+  const rosterPlayerIds = useMemo(
+    () => localRoster.map((r) => r.player?.id).filter(Boolean) as string[],
+    [localRoster]
+  );
+
+  const [playerWeeklyByPlayerId, setPlayerWeeklyByPlayerId] = useState<
+    Record<string, PlayerWeekly>
+  >({});
+  const [playerWeeklyLoading, setPlayerWeeklyLoading] = useState(false);
+
+  // Fetch player_weekly for current week and roster when week or roster changes
+  useEffect(() => {
+    if (rosterPlayerIds.length === 0) {
+      setPlayerWeeklyByPlayerId({});
+      setPlayerWeeklyLoading(false);
+      return;
+    }
+    setPlayerWeeklyLoading(true);
+    getPlayerWeeklyByPlayerIdsAndWeekAction(rosterPlayerIds, weekNumber)
+      .then((result) => {
+        if (result.data) {
+          const map = Object.fromEntries(
+            result.data.map((pw) => [pw.player_id, pw])
+          );
+          setPlayerWeeklyByPlayerId(map);
+        } else {
+          setPlayerWeeklyByPlayerId({});
+        }
+      })
+      .catch(() => {
+        setPlayerWeeklyByPlayerId({});
+      })
+      .finally(() => {
+        setPlayerWeeklyLoading(false);
+      });
+  }, [weekNumber, rosterPlayerIds]);
 
   const yourRosterForTrade = useMemo(
     () => enrichedRosterToTradeRows(localRoster),
@@ -355,6 +423,9 @@ const RosterCard = ({
               lineupState={displayLineupState}
               editMode={editMode && isOwnTeam}
               onLineupChange={updateLineupState}
+              weekNumber={weekNumber}
+              playerWeeklyByPlayerId={playerWeeklyByPlayerId}
+              playerWeeklyLoading={playerWeeklyLoading}
             />
           ) : null}
         </div>

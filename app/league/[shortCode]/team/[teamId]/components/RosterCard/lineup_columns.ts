@@ -1,0 +1,86 @@
+/**
+ * Column definitions for Set Lineup tables (Batting, Pitching, Bench).
+ * Keys match player_weekly table field names; labels are used for table headers.
+ * Used by Phase 4 (headers) and Phase 5 (row content).
+ */
+
+import type { PlayerWeekly } from "@/lib/types";
+
+/** Keys on PlayerWeekly that are stat values (number | null) used in lineup tables */
+export type PlayerWeeklyStatKey = keyof {
+  [K in keyof PlayerWeekly]: PlayerWeekly[K] extends number | null ? K : never;
+}[keyof PlayerWeekly];
+
+export interface LineupStatColumn {
+  /** Field name on player_weekly row (should be a PlayerWeeklyStatKey) */
+  key: string;
+  /** Header label (abbreviation from Abbreviations.md) */
+  label: string;
+  /** Full name for daisyUI tooltip on header hover */
+  tooltip?: string;
+}
+
+/** Batting raw stats only (per Abbreviations.md); used to build batting zone and bench. */
+const BATTING_RAW_STAT_COLUMNS: LineupStatColumn[] = [
+  { key: "singles", label: "1B", tooltip: "Singles" },
+  { key: "doubles", label: "2B", tooltip: "Doubles" },
+  { key: "triples", label: "3B", tooltip: "Triples" },
+  { key: "homeruns", label: "HR", tooltip: "Homeruns" },
+  { key: "runsbattedin", label: "RBI", tooltip: "RBI" },
+  { key: "runs", label: "R", tooltip: "Runs" },
+  { key: "steals", label: "SB", tooltip: "Bases Stolen" },
+  { key: "walks", label: "BB", tooltip: "Walks (4 Balls)" },
+  { key: "strikeouts", label: "SO", tooltip: "Strikeouts" },
+];
+
+/** Pitching raw stats only (per Abbreviations.md); used to build pitching zone and bench. */
+const PITCHING_RAW_STAT_COLUMNS: LineupStatColumn[] = [
+  { key: "outspitched", label: "OP", tooltip: "Outs Pitched" },
+  { key: "strikeoutspitching", label: "K", tooltip: "Strikeouts Pitched" },
+  { key: "wins", label: "W", tooltip: "Wins" },
+  { key: "earnedruns", label: "ER", tooltip: "Earned Runs" },
+  { key: "walksallowed", label: "BW", tooltip: "Batters Walked" },
+  { key: "hitsallowed", label: "H", tooltip: "Hits Allowed" },
+];
+
+/**
+ * Batting zone: stats + B-Pts, F-Pts, Total.
+ */
+export const BATTING_STAT_COLUMNS: LineupStatColumn[] = [
+  ...BATTING_RAW_STAT_COLUMNS,
+  { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
+  { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
+  { key: "total_points", label: "Total", tooltip: "Total" },
+];
+
+/**
+ * Pitching zone: stats + P-Pts, F-Pts, Total.
+ */
+export const PITCHING_STAT_COLUMNS: LineupStatColumn[] = [
+  ...PITCHING_RAW_STAT_COLUMNS,
+  { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
+  { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
+  { key: "total_points", label: "Total", tooltip: "Total" },
+];
+
+/**
+ * Bench: pts totals only (B-Pts, P-Pts, F-Pts, Total). Used for compact views.
+ */
+export const BENCH_STAT_COLUMNS: LineupStatColumn[] = [
+  { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
+  { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
+  { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
+  { key: "total_points", label: "Total", tooltip: "Total" },
+];
+
+/**
+ * Bench table: batting stats + pitching stats + B-Pts, P-Pts, F-Pts, Total.
+ */
+export const BENCH_TABLE_STAT_COLUMNS: LineupStatColumn[] = [
+  ...BATTING_RAW_STAT_COLUMNS,
+  ...PITCHING_RAW_STAT_COLUMNS,
+  { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
+  { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
+  { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
+  { key: "total_points", label: "Total", tooltip: "Total" },
+];

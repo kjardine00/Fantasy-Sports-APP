@@ -2,7 +2,10 @@
 
 import React from 'react';
 import { useDroppable } from '@dnd-kit/core';
+import { PlayerWeekly } from '@/lib/types';
 import { EnrichedRosterPlayer } from '@/lib/types/player_types';
+import { getRealTeamLogo } from '@/lib/constants/real-team-assets';
+import type { LineupStatColumn } from '../lineup_columns';
 import { OverTarget } from '../types';
 import PlayerRow from './PlayerRow';
 import PlayerCard from './PlayerCard';
@@ -14,9 +17,17 @@ interface DroppableSlotProps {
   isOnBench: boolean;
   overTarget?: OverTarget | null;
   editMode: boolean;
+  /** Stat columns for batting/pitching table (determines header/row column count) */
+  statColumns?: LineupStatColumn[];
+  /** Total columns (2 for icon/name + statColumns.length); used for empty slot colspan */
+  totalColumnCount?: number;
+  /** player_weekly for this slot's player (selected week) */
+  playerWeekly?: PlayerWeekly | null;
+  /** When true and no playerWeekly yet, stat cells show "..." */
+  playerWeeklyLoading?: boolean;
 }
 
-const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode }: DroppableSlotProps) => {
+const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode, statColumns, totalColumnCount = 6, playerWeekly = null, playerWeeklyLoading = false }: DroppableSlotProps) => {
   const { setNodeRef, isOver } = useDroppable({
     id,
   });
@@ -62,26 +73,41 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode 
       overTarget.zone === zoneType &&
       overTarget.slotIndex === slotIndex;
 
-    // Combine droppable ref with a wrapper to ensure both refs work
+    const teamName = player?.player?.team_name ?? null;
+    const teamLogoUrl = teamName ? getRealTeamLogo(teamName) : null;
+    const hasRowTeamBg = !!teamLogoUrl;
+
+    if (typeof window !== 'undefined' && teamName && !teamLogoUrl) {
+      console.warn('[DroppableSlot] No logo for team_name:', JSON.stringify(teamName), '- check it matches a key in lib/constants/real-team-assets.ts');
+    }
+
     return (
       <tr
         ref={setNodeRef}
+        data-team-name={teamName ?? undefined}
+        data-team-logo-url={teamLogoUrl ?? undefined}
         className={`
           border-b border-base-300
           transition-all duration-200
-          ${isOver || isTarget ? 'bg-primary/10' : ''}
-          ${player ? 'bg-base-200 hover:bg-base-300' : 'border-dashed'}
+          ${isOver || isTarget ? (hasRowTeamBg ? 'ring-2 ring-primary/40' : 'bg-primary/10') : ''}
+          ${player && !hasRowTeamBg ? 'bg-base-200 hover:bg-base-300' : ''}
+          ${player && hasRowTeamBg ? '[&>td]:bg-transparent hover:opacity-95' : ''}
+          ${!player ? 'border-dashed' : ''}
           ${willSwap ? 'ring-2 ring-warning ring-inset' : ''}
         `}
       >
         {player && player.player ? (
-          <PlayerRow 
+          <PlayerRow
             player={player.player}
             isLocked={isLocked}
             editMode={editMode}
+            statColumns={statColumns}
+            playerWeekly={playerWeekly}
+            playerWeeklyLoading={playerWeeklyLoading}
+            teamLogoUrl={hasRowTeamBg ? teamLogoUrl ?? undefined : undefined}
           />
         ) : (
-          <td colSpan={6} className="p-2 text-center text-base-content/40 text-sm">
+          <td colSpan={totalColumnCount} className="p-2 text-center text-base-content/40 text-sm">
             {isTarget && willSwap ? (
               <span className="text-warning font-semibold">Will swap</span>
             ) : isTarget ? (

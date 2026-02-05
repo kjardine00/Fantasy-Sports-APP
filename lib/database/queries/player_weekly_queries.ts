@@ -1,6 +1,6 @@
 import { createClient, createServiceRoleClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
-import { PlayerWeeklyInsert } from "@/lib/types";
+import { PlayerWeekly, PlayerWeeklyInsert } from "@/lib/types";
 import { Result, failure, success } from "@/lib/types";
 
 export async function upsert(playerWeekly: PlayerWeeklyInsert): Promise<Result<any>> {
@@ -138,4 +138,32 @@ export async function existsWithServiceRole(playerId: string, weekNumber: number
   }
 
   return success(!!data);
+}
+
+/**
+ * Get player_weekly rows for the given player IDs and week number.
+ * Used by roster/set-lineup to show weekly stats for the selected week.
+ * Returns array; client can key by player_id when building props.
+ */
+export async function getByPlayerIdsAndWeek(
+  playerIds: string[],
+  weekNumber: number
+): Promise<Result<PlayerWeekly[]>> {
+  if (playerIds.length === 0) {
+    return success([]);
+  }
+
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from(TABLES.PLAYER_WEEKLY)
+    .select("*")
+    .in("player_id", playerIds)
+    .eq("week_number", weekNumber);
+
+  if (error) {
+    return failure(error.message);
+  }
+
+  return success((data ?? []) as PlayerWeekly[]);
 }

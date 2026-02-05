@@ -50,3 +50,7 @@ TODO: Cleanup for production version, i.e. remove the test-page and any unused p
 TODO: Fix tables on the roster page to show all the complete data, Figure out a better
 
 TEST: Draft, Whole page from league creation to weekly scores
+TODO: Matchup components = real score
+TODO: Matchup Edge functions
+TODO: UPDATE THE Scoring db trigger // NEED TO UPDATE THE DB TRIGGER TO USE THIS look at @scoring-rules.ts
+TODO: Copy last week button has issues after a trade is completed

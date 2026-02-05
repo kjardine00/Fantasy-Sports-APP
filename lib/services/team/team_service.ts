@@ -17,6 +17,7 @@ import { RosterDisplayPlayer } from "@/lib/types/roster_display_types";
 import { PlayerService } from "@/lib/services/player/player_service";
 import { getCharacterData } from "@/lib/constants/character-data";
 import { getJerseyIcon, getPlayerIcon } from "@/lib/constants/assets";
+import { getRealTeamLogo } from "@/lib/constants/real-team-assets";
 
 // Emojis for logging : ❌ ✅ ⚠️ 💾s
 
@@ -181,7 +182,7 @@ static async getEnrichedRosterForWeek(
             ? getJerseyIcon(team.name) || undefined
             : undefined,
           team_abbrev: undefined,
-          team_logo: team?.logo || undefined,
+          team_logo: team?.name ? getRealTeamLogo(team.name) ?? undefined : undefined,
           ...characterData,
           name: player.name,
         };
@@ -195,7 +196,8 @@ static async getEnrichedRosterForWeek(
 
     return success(enrichedRoster);
   } else {
-    // No snapshot - fetch base roster and enrich it
+    // No roster_snapshots for this week: show base roster (from rosters table) with everyone on bench.
+    // User sees all their drafted players on bench until they save a lineup (which creates roster_snapshots).
     const baseRosterResult = await findTeamByLeagueIdAndUserId(leagueId, userId);
     if (baseRosterResult.error || !baseRosterResult.data) {
       return failure(baseRosterResult.error || "Failed to fetch base roster");
@@ -254,7 +256,7 @@ static async updateRoster(
 static async getAllRostersByWeek(
   leagueId: string,
   userId: string,
-  maxWeeks: number = 20
+  maxWeeks: number = 7
 ): Promise<Result<Roster[][]>> {
   // Fetch base roster (all players on the team)
   const baseRosterResult = await findTeamByLeagueIdAndUserId(leagueId, userId);
@@ -313,7 +315,7 @@ static async getAllRostersByWeek(
       
       weeklyRosters[week] = rosterForWeek;
     } else {
-      // No snapshot for this week - use base roster as bench
+      // No roster_snapshots for this week: use base roster (rosters table) with everyone benched
       weeklyRosters[week] = baseBenchRoster.map((r) => ({ ...r }));
     }
   }

@@ -80,7 +80,7 @@ export async function getEnrichedRosterForWeekAction(
 export async function getAllEnrichedRostersByWeekAction(
   leagueId: string,
   userId: string,
-  maxWeeks: number = 20
+  maxWeeks: number = 7
 ): Promise<Result<EnrichedRosterPlayer[][]>> {
   await requireAuth();
 
@@ -113,16 +113,19 @@ export async function getAllEnrichedRostersByWeekAction(
   // Create a map for O(1) lookup
   const playerMap = new Map(enrichedPlayersResult.data.map((p) => [p.id, p]));
 
-  // Enrich all rosters using the pre-fetched player data
+  // Enrich all rosters using the pre-fetched player data.
+  // Build a dense array (index 0 unused, indices 1..maxWeeks = week data) so serialization
+  // to the client preserves all weeks; sparse arrays can serialize as objects and break the client.
   const enrichedRosters: EnrichedRosterPlayer[][] = [];
+  enrichedRosters[0] = []; // placeholder so array is dense from index 0
   for (let week = 1; week <= maxWeeks; week++) {
     const weekRoster = rostersResult.data[week];
-    if (weekRoster) {
-      enrichedRosters[week] = weekRoster.map((roster) => ({
-        ...roster,
-        player: roster.player_id ? playerMap.get(roster.player_id) || null : null,
-      }));
-    }
+    enrichedRosters[week] = weekRoster
+      ? weekRoster.map((roster) => ({
+          ...roster,
+          player: roster.player_id ? playerMap.get(roster.player_id) || null : null,
+        }))
+      : [];
   }
 
   return { error: null, data: enrichedRosters };
