@@ -25,5 +25,3 @@ jersey 800 * 800
 TEST: Draft, Whole page from league creation to weekly scores
 
 
-TRADES DONT WORK PAST WEEK 2
-

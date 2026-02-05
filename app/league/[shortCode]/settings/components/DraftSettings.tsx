@@ -8,6 +8,7 @@ import { SelectInput, DisplayText, SELECT_CLASSES, INPUT_CLASSES } from './Setti
 import { 
   formatTimeDisplay, 
   getTodayDate, 
+  getMinDraftDate,
   getAvailableTimeOptions,
   getCurrentTime,
   isToday,
@@ -193,13 +194,19 @@ const DraftSettings = ({
                 label="Draft Date"
                 isEditing={isEditing && isDraftScheduled}
                 editComponent={
-                  <input
-                    type="date"
-                    value={draftDateLocal}
-                    onChange={(e) => setDraftDateLocal(e.target.value)}
-                    min={getTodayDate()}
-                    className={INPUT_CLASSES}
-                  />
+                  <div className="form-control">
+                    <input
+                      type="date"
+                      value={draftDateLocal}
+                      onChange={(e) => setDraftDateLocal(e.target.value)}
+                      min={getMinDraftDate()}
+                      className={INPUT_CLASSES}
+                      aria-describedby="settings-draft-date-hint"
+                    />
+                    <p id="settings-draft-date-hint" className="text-base-content/60 text-xs mt-1">
+                      Dates before February 7 are not available (IRL Draft day).
+                    </p>
+                  </div>
                 }
                 displayComponent={
                   draftDateLocal ? (

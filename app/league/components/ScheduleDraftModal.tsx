@@ -40,6 +40,13 @@ const ScheduleDraftModal = ({
     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   }, []);
 
+  // Minimum draft date: after Feb 6 (Feb 7 or later, or today if later)
+  const minDraftDate = useMemo(() => {
+    const year = new Date().getFullYear();
+    const feb7 = `${year}-02-07`;
+    return todayDate > feb7 ? todayDate : feb7;
+  }, [todayDate]);
+
   // Get current time in HH:MM format
   const currentTime = useMemo(() => {
     const now = new Date();
@@ -84,7 +91,10 @@ const ScheduleDraftModal = ({
   // Reset form when modal opens/closes or initial values change
   useEffect(() => {
     if (isOpen) {
-      setDraftDate(initialDraftDate);
+      const date = initialDraftDate && initialDraftDate >= minDraftDate
+        ? initialDraftDate
+        : minDraftDate;
+      setDraftDate(date);
       setDraftTime(initialDraftTime);
       setTimePerPick(initialTimePerPick);
     }
@@ -93,6 +103,7 @@ const ScheduleDraftModal = ({
     initialDraftDate,
     initialDraftTime,
     initialTimePerPick,
+    minDraftDate,
   ]);
 
   useEffect(() => {
@@ -108,8 +119,11 @@ const ScheduleDraftModal = ({
     }
   }, [isOpen, onClose, isProcessing]);
 
+  const isDateValid = draftDate && draftDate >= minDraftDate;
+
   const handleSave = async () => {
     if (isProcessing) return;
+    if (!isDateValid || !draftDate || !draftTime) return;
 
     setIsProcessing(true);
     try {
@@ -149,10 +163,14 @@ const ScheduleDraftModal = ({
                 type="date"
                 value={draftDate}
                 onChange={(e) => setDraftDate(e.target.value)}
-                min={todayDate}
+                min={minDraftDate}
                 className="input input-bordered w-full focus:input-primary transition-all"
                 disabled={isProcessing}
+                aria-describedby="draft-date-hint"
               />
+              <p id="draft-date-hint" className="label text-base-content/60 text-xs mt-0.5">
+                Dates before February 7 are not available.
+              </p>
             </div>
 
             <div className="form-control">
@@ -197,7 +215,7 @@ const ScheduleDraftModal = ({
             <ButtonDefault
               variant="primary"
               onClick={handleSave}
-              disabled={isProcessing}
+              disabled={isProcessing || !isDateValid || !draftDate || !draftTime}
               isLoading={isProcessing}
               loadingText="Saving..."
               className="min-w-24 max-w-64"

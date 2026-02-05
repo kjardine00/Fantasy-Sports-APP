@@ -17,7 +17,7 @@ import { calculateWeekNumber } from "@/lib/services/stats/week-calculator";
  * 6. Parse CSV for each game
  * 7. Insert parsed data into player_weekly
  *
- * Disabled unless CRON_MATCHES_INGEST_ENABLED is "true".
+ * Schedule: "0 0 * * *" (daily at midnight UTC) via vercel.json.
  */
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
@@ -33,16 +33,6 @@ export async function GET(request: NextRequest) {
 
   if (authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const enabled = process.env.CRON_MATCHES_INGEST_ENABLED === "true";
-  if (!enabled) {
-    return NextResponse.json({
-      success: true,
-      enabled: false,
-      message: "Match ingest cron is disabled. Set CRON_MATCHES_INGEST_ENABLED=true to enable.",
-      timestamp: new Date().toISOString(),
-    });
   }
 
   try {
@@ -101,7 +91,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      enabled: true,
       cutoff,
       matchesAfterCutoff: matches.length,
       processed,

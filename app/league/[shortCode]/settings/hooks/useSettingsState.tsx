@@ -8,7 +8,7 @@ import {
   scheduleDraftAction,
 } from "@/lib/server_actions/leagues_actions";
 import { SettingsFormState } from "@/lib/types/settings_types";
-import { convertLocalToUTC } from "../utils/dateTimeUtils";
+import { convertLocalToUTC, convertUTCToLocal, getMinDraftDate } from "../utils/dateTimeUtils";
 
 interface UseSettingsStateProps {
   leagueId: string | undefined;
@@ -92,6 +92,20 @@ export const useSettingsState = ({
       return;
     }
 
+    // Validate draft date is after Feb 6 if scheduled
+    if (settings.scheduledStart) {
+      const local = convertUTCToLocal(settings.scheduledStart);
+      const minDraftDate = getMinDraftDate();
+      if (local && local.date < minDraftDate) {
+        addAlert({
+          message: `Draft date must be after Feb 6 (earliest: ${minDraftDate})`,
+          type: AlertType.ERROR,
+          duration: 5000,
+        });
+        return;
+      }
+    }
+
     // Check if there are any changes before saving
     const hasChanges = JSON.stringify(settings) !== JSON.stringify(originalSettings);
     if (!hasChanges) {
@@ -148,6 +162,16 @@ export const useSettingsState = ({
 
   const saveDraftSettings = async (draftSettings: DraftSettingsInput) => {
     if (!leagueId) return;
+
+    const minDraftDate = getMinDraftDate();
+    if (draftSettings.draftDate < minDraftDate) {
+      addAlert({
+        message: `Draft date must be after Feb 6 (earliest: ${minDraftDate})`,
+        type: AlertType.ERROR,
+        duration: 5000,
+      });
+      throw new Error("Draft date must be after Feb 6");
+    }
 
     try {
       // Convert local date/time to UTC for database storage

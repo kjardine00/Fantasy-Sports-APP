@@ -14,6 +14,20 @@ export interface TimeOption {
     const day = String(today.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   };
+
+  /** Earliest date for scheduling a draft: after Feb 6 (i.e. Feb 7 or later in current year, or today if later) */
+  const DRAFT_EARLIEST_DATE = "02-07";
+
+  /**
+   * Get the minimum allowed draft date in YYYY-MM-DD format.
+   * Draft must be after Feb 6, so the minimum is the later of: Feb 7 (current year) or today.
+   */
+  export const getMinDraftDate = (): string => {
+    const today = getTodayDate();
+    const year = new Date().getFullYear();
+    const feb7 = `${year}-${DRAFT_EARLIEST_DATE}`;
+    return today > feb7 ? today : feb7;
+  };
   
   /**
    * Get current time in HH:MM format (24-hour)
