@@ -7,6 +7,7 @@ import { EnrichedRosterPlayer } from '@/lib/types/player_types';
 import { getRealTeamLogo } from '@/lib/constants/real-team-assets';
 import type { LineupStatColumn } from '../lineup_columns';
 import { OverTarget } from '../types';
+import { isLockedForWeek } from './BenchZone';
 import PlayerRow from './PlayerRow';
 import PlayerCard from './PlayerCard';
 
@@ -17,6 +18,8 @@ interface DroppableSlotProps {
   isOnBench: boolean;
   overTarget?: OverTarget | null;
   editMode: boolean;
+  /** Selected week; used to decide if player is locked (only when locked_for_week === weekNumber). */
+  weekNumber?: number;
   /** Stat columns for batting/pitching table (determines header/row column count) */
   statColumns?: LineupStatColumn[];
   /** Total columns (2 for icon/name + statColumns.length); used for empty slot colspan */
@@ -27,7 +30,7 @@ interface DroppableSlotProps {
   playerWeeklyLoading?: boolean;
 }
 
-const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode, statColumns, totalColumnCount = 6, playerWeekly = null, playerWeeklyLoading = false }: DroppableSlotProps) => {
+const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode, weekNumber, statColumns, totalColumnCount = 6, playerWeekly = null, playerWeeklyLoading = false }: DroppableSlotProps) => {
   const { setNodeRef, isOver } = useDroppable({
     id,
   });
@@ -38,7 +41,7 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode,
     overTarget.slotIndex === slotIndex;
 
   const willSwap = isTarget && overTarget.willSwap;
-  const isLocked = player?.locked === true;
+  const isLocked = player ? isLockedForWeek(player, weekNumber) : false;
 
   if (isOnBench) {
     // For bench, use card layout

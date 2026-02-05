@@ -6,6 +6,7 @@ import { EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { LineupState } from "./types";
 import WeekRange from "./WeekRange";
 import SetLineUp from "./SetLineUp";
+import { isLockedForWeek } from "./Drag&DropLineUp/BenchZone";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import ProposeTradeModal from "@/app/components/ProposeTradeModal/ProposeTradeModal";
 import TradesModal, { type PendingTradeRow } from "@/app/components/TradesModal";
@@ -344,11 +345,46 @@ const RosterCard = ({
     };
   }, [editMode, lineupState, localRoster]);
 
+  /** Sum of player_weekly points for players who are locked and in batting/pitching (not bench). */
+  const weekTotalScore = useMemo(() => {
+    if (!displayLineupState || weekNumber === undefined) return null;
+    let total = 0;
+    const slots = [
+      ...displayLineupState.batting.map((s) => s?.EnrichedPlayer).filter(Boolean),
+      ...displayLineupState.pitching.map((s) => s?.EnrichedPlayer).filter(Boolean),
+    ] as EnrichedRosterPlayer[];
+    for (const rp of slots) {
+      if (!rp?.player?.id || !isLockedForWeek(rp, weekNumber)) continue;
+      const pw = playerWeeklyByPlayerId[rp.player.id];
+      if (!pw) continue;
+      const pts =
+        (pw.hitter_score ?? 0) + (pw.pitching_score ?? 0) + (pw.fielder_points ?? 0);
+      total += pts;
+    }
+    return Math.round(total);
+  }, [displayLineupState, weekNumber, playerWeeklyByPlayerId]);
+
   return (
     <>
       <div className="p-6 bg-base-200/50 rounded-xl">
         <div className="flex items-center justify-between">
-          <WeekRange week={weekNumber} setWeek={setWeekNumber} />
+          <div className="flex items-center gap-3">
+            <WeekRange week={weekNumber} setWeek={setWeekNumber} />
+            {weekNumber !== undefined && (
+              <div className="pl-4 flex items-center gap-2" aria-label={`Week ${weekNumber} total score: ${weekTotalScore ?? "—"} points`}>
+                <span className="text-sm text-base-content/80 whitespace-nowrap">Week&apos;s Total Score:</span>
+                <span className="badge badge-lg badge-primary gap-1">
+                  {playerWeeklyLoading ? (
+                    <span className="loading loading-dots loading-xs" aria-hidden />
+                  ) : (
+                    <span className="font-semibold tabular-nums">
+                      {weekTotalScore != null ? `${weekTotalScore} pts` : "—"}
+                    </span>
+                  )}
+                </span>
+              </div>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             {!isTradeStateControlled && (
               <>

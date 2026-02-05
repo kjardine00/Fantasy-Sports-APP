@@ -106,11 +106,24 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // Unlock all roster rows for the new week (managers can edit lineups again)
+    const { error: unlockError } = await supabase
+      .from(TABLES.ROSTERS)
+      .update({
+        locked: false,
+      })
+      .neq("id", "00000000-0000-0000-0000-000000000000"); // match all rows
+
+    if (unlockError) {
+      console.error("rosters unlock error:", unlockError);
+    }
+
     return NextResponse.json({
       success: true,
       week_number: weekNumber,
       rows_updated: data.rows_updated ?? data,
       weeks_advanced_to: weeksUpdated ?? undefined,
+      rosters_unlocked: !unlockError,
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

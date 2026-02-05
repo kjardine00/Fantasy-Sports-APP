@@ -11,12 +11,14 @@ interface BattingZoneProps {
   maxSlots: number;
   overTarget?: OverTarget | null;
   editMode: boolean;
+  /** Selected week; used to decide if player is locked (only when locked_for_week === weekNumber). */
+  weekNumber?: number;
   /** player_weekly for the selected week, keyed by player_id */
   playerWeeklyByPlayerId?: Record<string, PlayerWeekly>;
   playerWeeklyLoading?: boolean;
 }
 
-const BattingZone = ({ slots, maxSlots, overTarget, editMode, playerWeeklyByPlayerId = {}, playerWeeklyLoading = false }: BattingZoneProps) => {
+const BattingZone = ({ slots, maxSlots, overTarget, editMode, weekNumber, playerWeeklyByPlayerId = {}, playerWeeklyLoading = false }: BattingZoneProps) => {
   return (
     <div className="w-full">
       <h3 className="text-base font-semibold mb-2">
@@ -53,6 +55,7 @@ const BattingZone = ({ slots, maxSlots, overTarget, editMode, playerWeeklyByPlay
                 isOnBench={false}
                 overTarget={overTarget}
                 editMode={editMode}
+                weekNumber={weekNumber}
                 statColumns={BATTING_STAT_COLUMNS}
                 totalColumnCount={2 + BATTING_STAT_COLUMNS.length}
                 playerWeekly={

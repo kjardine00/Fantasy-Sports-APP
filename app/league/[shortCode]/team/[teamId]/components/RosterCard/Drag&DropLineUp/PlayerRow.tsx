@@ -3,6 +3,7 @@
 import React from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
+import { Lock } from "lucide-react";
 import { getPlayerIcon } from "@/lib/constants/assets";
 import { PlayerWeekly } from "@/lib/types";
 import { EnrichedPlayer } from "@/lib/types/player_types";
@@ -63,7 +64,7 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
     opacity: 0.5,
     zIndex: 1000,
   } : {
-    opacity: isLocked ? 0.7 : !editMode ? 0.85 : 1,
+    opacity: !editMode ? 0.85 : 1,
   };
 
   // Make the entire row draggable by applying listeners to all cells
@@ -74,24 +75,20 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
 
   const cellClassName = canDrag
     ? "p-1 text-center cursor-grab active:cursor-grabbing"
-    : "p-1 text-center";
+    : editMode && isLocked
+      ? "p-1 text-center cursor-not-allowed"
+      : "p-1 text-center";
 
   // Table layout: icon + name + stat columns; row team bg (ProposeTradeModal-style) in first cell when teamLogoUrl set
   if (statColumns && statColumns.length > 0) {
     const avatarContent = (
-      <div className="flex items-center justify-center relative">
-        {isLocked && (
-          <div className="absolute top-0 right-0 bg-warning rounded-full p-0.5">
-            <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-            </svg>
-          </div>
-        )}
+      <div className="flex items-center justify-center gap-1">
         <img
           src={player.character_icon || getPlayerIcon(player.name) || ""}
           alt={player.name}
           className="w-12 h-12"
         />
+        {isLocked && <Lock className="w-9 h-9 shrink-0" aria-hidden />}
       </div>
     );
 
@@ -101,7 +98,7 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
           ref={setNodeRef}
           style={style}
           {...dragHandlers}
-          className={`${cellClassName} ${isLocked ? "ring-2 ring-warning ring-inset" : ""} relative overflow-visible`}
+          className={`${cellClassName} relative overflow-visible`}
         >
           {teamLogoUrl && (
             <>
@@ -165,21 +162,15 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
         ref={setNodeRef}
         style={style}
         {...dragHandlers}
-        className={`${cellClassName} ${isLocked ? "ring-2 ring-warning ring-inset" : ""}`}
+        className={cellClassName}
       >
-        <div className="flex items-center justify-center relative">
-          {isLocked && (
-            <div className="absolute top-0 right-0 bg-warning rounded-full p-0.5">
-              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-              </svg>
-            </div>
-          )}
+        <div className="flex items-center justify-center gap-1">
           <img
             src={player.character_icon || getPlayerIcon(player.name) || ""}
             alt={player.name}
             className="w-12 h-12"
           />
+          {isLocked && <Lock className="w-9 h-9 shrink-0" aria-hidden />}
         </div>
       </td>
       <td {...dragHandlers} className={cellClassName}>

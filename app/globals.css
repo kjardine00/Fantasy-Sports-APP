@@ -48,15 +48,15 @@
   --color-base-200: oklch(27% 0.033 256.848);
   --color-base-300: oklch(37% 0.034 259.733);
   --color-base-content: oklch(97% 0.001 106.424);
-  --color-primary: #00944a;
+  --color-primary: oklch(54% 0.245 262.881);
   --color-primary-content: oklch(98% 0 0);
-  --color-secondary: #dead18;
+  --color-secondary: #ce1821;
   --color-secondary-content: oklch(98% 0.026 102.212);
-  --color-accent: #ce1821;
+  --color-accent: #dead18;
   --color-accent-content: oklch(97% 0.014 308.299);
   --color-neutral: oklch(44% 0.011 73.639);
   --color-neutral-content: oklch(98% 0.001 106.423);
-  --color-info: oklch(54% 0.245 262.881);
+  --color-info: #00944a;
   --color-info-content: oklch(97% 0.014 254.604);
   --color-success: oklch(59% 0.145 163.225);
   --color-success-content: oklch(97% 0.013 17.38);
@@ -65,7 +65,7 @@
   --color-error: oklch(63% 0.237 25.331);
   --color-error-content: oklch(97% 0.013 17.38);
   --radius-selector: 1rem;
-  --radius-field: 1rem;
+  --radius-field: 0.5rem;
   --radius-box: 1rem;
   --size-selector: 0.25rem;
   --size-field: 0.25rem;

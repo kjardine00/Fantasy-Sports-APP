@@ -17,10 +17,10 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import { EnrichedRosterPlayer } from '@/lib/types/player_types';
 import { PlayerWeekly } from '@/lib/types';
 import { LineupState, ZoneLimits, Slot, PlayerPosition, ZoneType, OverTarget } from './types';
-import BenchZone from './Drag&DropLineUp/BenchZone';
 import BattingZone from './Drag&DropLineUp/BattingZone';
 import PitchingZone from './Drag&DropLineUp/PitchingZone';
 import { getPlayerIcon } from '@/lib/constants/assets';
+import BenchZone, { isLockedForWeek } from './Drag&DropLineUp/BenchZone';
 import Instructions from './Drag&DropLineUp/Instructions';
 
 interface SetLineUpProps {
@@ -242,8 +242,9 @@ const SetLineUp = ({ lineupState, editMode, onLineupChange, weekNumber, playerWe
     
     if (parsed.type === 'player' && parsed.playerId) {
       const rosterPlayer = getPlayer(parsed.playerId);
+      const locked = rosterPlayer && isLockedForWeek(rosterPlayer, weekNumber);
 
-      if (!editMode || (rosterPlayer && rosterPlayer.locked)) {
+      if (!editMode || locked) {
         return;
       }
       setActivePlayer(rosterPlayer);
@@ -381,6 +382,7 @@ const SetLineUp = ({ lineupState, editMode, onLineupChange, weekNumber, playerWe
           maxSlots={lineupState.limits.pitching}
           overTarget={overTarget}
           editMode={editMode}
+          weekNumber={weekNumber}
           playerWeeklyByPlayerId={playerWeeklyByPlayerId}
           playerWeeklyLoading={playerWeeklyLoading}
         />
@@ -390,6 +392,7 @@ const SetLineUp = ({ lineupState, editMode, onLineupChange, weekNumber, playerWe
           maxSlots={lineupState.limits.batting}
           overTarget={overTarget}
           editMode={editMode}
+          weekNumber={weekNumber}
           playerWeeklyByPlayerId={playerWeeklyByPlayerId}
           playerWeeklyLoading={playerWeeklyLoading}
         />
@@ -398,6 +401,7 @@ const SetLineUp = ({ lineupState, editMode, onLineupChange, weekNumber, playerWe
           players={lineupState.bench}
           overTarget={overTarget}
           editMode={editMode}
+          weekNumber={weekNumber}
           playerWeeklyByPlayerId={playerWeeklyByPlayerId}
           playerWeeklyLoading={playerWeeklyLoading}
         />

@@ -13,15 +13,29 @@ interface BenchZoneProps {
   players: EnrichedRosterPlayer[];
   overTarget?: OverTarget | null;
   editMode: boolean;
+  /** Selected week; used to decide if a player is locked (only when locked_for_week === weekNumber). */
+  weekNumber?: number;
   /** player_weekly for the selected week, keyed by player_id */
   playerWeeklyByPlayerId?: Record<string, PlayerWeekly>;
   playerWeeklyLoading?: boolean;
+}
+
+/** Player is locked (for drag/UI) only when roster is locked for the selected week: locked_for_week === weekNumber. */
+export function isLockedForWeek(
+  rp: EnrichedRosterPlayer,
+  weekNumber: number | undefined
+): boolean {
+  if (rp.locked !== true) return false;
+  if (weekNumber === undefined) return false;
+  if (rp.locked_for_week == null) return false;
+  return rp.locked_for_week === weekNumber;
 }
 
 const BenchZone = ({
   players,
   overTarget,
   editMode,
+  weekNumber,
   playerWeeklyByPlayerId = {},
   playerWeeklyLoading = false,
 }: BenchZoneProps) => {
@@ -89,7 +103,7 @@ const BenchZone = ({
                         >
                           <PlayerRow
                             player={rosterPlayer.player}
-                            isLocked={rosterPlayer.locked === true}
+                            isLocked={isLockedForWeek(rosterPlayer, weekNumber)}
                             editMode={editMode}
                             statColumns={BENCH_TABLE_STAT_COLUMNS}
                             playerWeekly={

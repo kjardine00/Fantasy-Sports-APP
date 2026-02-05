@@ -52,13 +52,11 @@ const DraftPage = () => {
 
   useDraftChannel(handlePickMade);
 
-  // React to draft end detection from DraftProvider
-  // Temporarily disabled for debug — re-enable to show draft complete modal
-  // useEffect(() => {
-  //   if (isDraftEnded) {
-  //     showCompletionModalHandler();
-  //   }
-  // }, [isDraftEnded, showCompletionModalHandler]);
+  useEffect(() => {
+    if (isDraftEnded) {
+      showCompletionModalHandler();
+    }
+  }, [isDraftEnded, showCompletionModalHandler]);
 
   return (
     <div className="league-page min-h-screen bg-base-200">
@@ -109,8 +107,7 @@ const DraftPage = () => {
         </div>
       </div>
 
-      {/* Temporarily disabled for debug — re-enable for draft complete modal + confetti */}
-      {/* {showCompletionModal && (
+       {showCompletionModal && (
         <Realistic 
           autorun={{ speed: 0.3 }}
           decorateOptions={(options) => ({
@@ -131,7 +128,7 @@ const DraftPage = () => {
         variant="primary"
         showIcon={true}
         isDismissible={false}
-      /> */}
+      />
 
       <ConfirmationModal
         isOpen={showNavigationModal}

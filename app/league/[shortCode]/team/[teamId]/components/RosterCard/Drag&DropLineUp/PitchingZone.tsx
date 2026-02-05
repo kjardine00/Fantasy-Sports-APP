@@ -11,12 +11,14 @@ interface PitchingZoneProps {
   maxSlots: number;
   overTarget?: OverTarget | null;
   editMode: boolean;
+  /** Selected week; used to decide if player is locked (only when locked_for_week === weekNumber). */
+  weekNumber?: number;
   /** player_weekly for the selected week, keyed by player_id */
   playerWeeklyByPlayerId?: Record<string, PlayerWeekly>;
   playerWeeklyLoading?: boolean;
 }
 
-const PitchingZone = ({ slots, maxSlots, overTarget, editMode, playerWeeklyByPlayerId = {}, playerWeeklyLoading = false }: PitchingZoneProps) => {
+const PitchingZone = ({ slots, maxSlots, overTarget, editMode, weekNumber, playerWeeklyByPlayerId = {}, playerWeeklyLoading = false }: PitchingZoneProps) => {
   return (
     <div className="w-full">
       <h3 className="text-base font-semibold mb-2">
@@ -53,6 +55,7 @@ const PitchingZone = ({ slots, maxSlots, overTarget, editMode, playerWeeklyByPla
                 isOnBench={false}
                 overTarget={overTarget}
                 editMode={editMode}
+                weekNumber={weekNumber}
                 statColumns={PITCHING_STAT_COLUMNS}
                 totalColumnCount={2 + PITCHING_STAT_COLUMNS.length}
                 playerWeekly={
