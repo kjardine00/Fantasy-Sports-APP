@@ -38,10 +38,11 @@
 }
 
 
+
 @plugin "daisyui/theme" {
   name: "mario2";
-  default: false;
-  prefersdark: false;
+  default: true;
+  prefersdark: true;
   color-scheme: "dark";
   --color-base-100: oklch(21% 0.034 264.665);
   --color-base-200: oklch(27% 0.033 256.848);
@@ -72,6 +73,7 @@
   --depth: 1;
   --noise: 0;
 }
+
 
 
 

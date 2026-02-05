@@ -15,7 +15,6 @@ This is a project to allow for the fantasy draft of the Mario Baseball Streamer 
 
 ### Alert System
 The alert system uses DaisyUI alert classes:
-- `alert-info` for info alerts
 - `alert-success` for success alerts  
 - `alert-warning` for warning alerts
 - `alert-error` for error alerts
