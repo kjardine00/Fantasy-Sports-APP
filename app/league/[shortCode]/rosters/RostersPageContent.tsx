@@ -23,6 +23,8 @@ interface RostersPageContentProps {
   sortedMembers: LeagueMember[];
   /** Rosters keyed by user_id (serializable for server→client) */
   rostersByUserId: Record<string, RosterDisplayPlayer[]>;
+  /** W-L-D records keyed by user_id (from matchups) */
+  recordsByUserId: Record<string, { wins: number; losses: number; draws: number }>;
 }
 
 const RostersPageContent = ({
@@ -35,6 +37,7 @@ const RostersPageContent = ({
   yourTeamIcon,
   sortedMembers,
   rostersByUserId,
+  recordsByUserId,
 }: RostersPageContentProps) => {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedMemberId, setSelectedMemberId] = useState<string | undefined>();
@@ -54,6 +57,11 @@ const RostersPageContent = ({
       <div className="flex flex-wrap gap-4 px-6 pb-6 mt-4">
         {sortedMembers.map((member) => {
           const roster = rostersByUserId[member.user_id!] || [];
+          const rec = member.user_id ? recordsByUserId[member.user_id] : undefined;
+          const record =
+            rec != null
+              ? `${rec.wins}-${rec.losses}${rec.draws > 0 ? `-${rec.draws}` : ""}`
+              : undefined;
           return (
             <div
               key={member.user_id}
@@ -64,6 +72,7 @@ const RostersPageContent = ({
                 roster={roster}
                 currentUserId={currentUserId}
                 leagueShortCode={leagueShortCode}
+                record={record}
                 onProposeTrade={handleProposeTrade}
               />
             </div>

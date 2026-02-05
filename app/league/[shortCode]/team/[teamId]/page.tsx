@@ -3,8 +3,9 @@ import TeamPageContent from "./components/TeamPageContent";
 import GlossaryCard from "./components/GlossaryCard";
 import DraftCard from "@/app/components/DraftCountdown/DraftCard";
 import EditTeamHeaderButton from "./components/EditTeamHeaderButton";
-import Scores from "./components/Scores";
+import WinsLossesDraws from "@/app/league/components/WinsLossesDraws";
 import { MembersService } from "@/lib/services/league/members_service";
+import { MatchupService } from "@/lib/services/matchup/matchups_service";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { ProfileService } from "@/lib/services/profile/profile_service";
 import { DraftService } from "@/lib/services/draft/draft_service";
@@ -48,11 +49,16 @@ const TeamPage = async ({ params }: TeamPageProps) => {
 
   // Check if this is the current user's team
   const isOwnTeam = member.user_id === user.id;
-  const [profile, draft, week] = await Promise.all([
+  const [profile, draft, week, recordsResult] = await Promise.all([
     ProfileService.getProfile(member.user_id),
     DraftService.getDraftByLeagueId(leagueId),
     TeamService.getWeek(),
+    MatchupService.getAllTeamRecords(leagueId),
   ]);
+  const recordsByUserId = recordsResult.data ?? {};
+  const { wins, losses, draws } = member.user_id
+    ? recordsByUserId[member.user_id] ?? { wins: 0, losses: 0, draws: 0 }
+    : { wins: 0, losses: 0, draws: 0 };
 
   // Get enriched roster for the current week (OPTIMIZED: single query with joins)
   // Falls back to base roster if no snapshot exists
@@ -111,7 +117,7 @@ const TeamPage = async ({ params }: TeamPageProps) => {
                 </h4>
               </div>
             </div>
-            <Scores wins={1} losses={2} draws={3} />
+            <WinsLossesDraws wins={wins} losses={losses} draws={draws} />
           </div>
           <div className="flex flex-col gap-4 px-6 pb-6">
             <DraftCard
@@ -141,6 +147,9 @@ const TeamPage = async ({ params }: TeamPageProps) => {
           teamManager={profile.data?.name ?? ""}
           otherTeamName={!isOwnTeam ? (member.team_name ?? undefined) : undefined}
           otherTeamId={!isOwnTeam ? member.id : undefined}
+          wins={wins}
+          losses={losses}
+          draws={draws}
         >
           <GlossaryCard />
         </TeamPageContent>

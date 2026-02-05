@@ -7,7 +7,7 @@
 import type { PlayerWeekly } from "@/lib/types";
 
 /** Keys on PlayerWeekly that are stat values (number | null) used in lineup tables */
-export type PlayerWeeklyStatKey = keyof {
+export type PlayerWeeklyStatKey = {
   [K in keyof PlayerWeekly]: PlayerWeekly[K] extends number | null ? K : never;
 }[keyof PlayerWeekly];
 

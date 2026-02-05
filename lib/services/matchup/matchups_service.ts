@@ -68,6 +68,89 @@ export class MatchupService {
     }
 
     /**
+     * Computes W-L-D for a user from league matchups.
+     * Uses winner_id when set; otherwise uses user1_score/user2_score for ties.
+     */
+    static async getTeamRecord(
+        leagueId: string,
+        userId: string
+    ): Promise<Result<{ wins: number; losses: number; draws: number }>> {
+        const matchupsResult = await findByLeagueId(leagueId);
+        if (matchupsResult.error || !matchupsResult.data) {
+            return failure(matchupsResult.error || "Failed to get matchups");
+        }
+        const records = this.computeTeamRecordsFromMatchups(matchupsResult.data);
+        const record = records.get(userId) ?? { wins: 0, losses: 0, draws: 0 };
+        return success(record);
+    }
+
+    /**
+     * Computes W-L-D for every user that appears in league matchups.
+     * Use for rosters page so each team can show its record.
+     */
+    static async getAllTeamRecords(
+        leagueId: string
+    ): Promise<Result<Record<string, { wins: number; losses: number; draws: number }>>> {
+        const matchupsResult = await findByLeagueId(leagueId);
+        if (matchupsResult.error || !matchupsResult.data) {
+            return failure(matchupsResult.error || "Failed to get matchups");
+        }
+        const map = this.computeTeamRecordsFromMatchups(matchupsResult.data);
+        const record: Record<string, { wins: number; losses: number; draws: number }> = {};
+        map.forEach((value, key) => {
+            record[key] = value;
+        });
+        return success(record);
+    }
+
+    /**
+     * Derives W-L-D for each user from matchups (winner_id, or user1_score/user2_score when tied).
+     */
+    private static computeTeamRecordsFromMatchups(
+        matchups: Matchup[]
+    ): Map<string, { wins: number; losses: number; draws: number }> {
+        const userIds = new Set<string>();
+        matchups.forEach((m) => {
+            userIds.add(m.user1_id);
+            if (m.user2_id) userIds.add(m.user2_id);
+        });
+        const teamRecords = new Map<string, { wins: number; losses: number; draws: number }>();
+        userIds.forEach((id) => teamRecords.set(id, { wins: 0, losses: 0, draws: 0 }));
+
+        matchups.forEach((matchup) => {
+            const user1Record = teamRecords.get(matchup.user1_id)!;
+            if (!matchup.user2_id) return;
+            const user2Record = teamRecords.get(matchup.user2_id)!;
+
+            if (matchup.winner_id) {
+                if (matchup.winner_id === matchup.user1_id) {
+                    user1Record.wins++;
+                    user2Record.losses++;
+                } else if (matchup.winner_id === matchup.user2_id) {
+                    user1Record.losses++;
+                    user2Record.wins++;
+                }
+            } else if (
+                matchup.user1_score !== null &&
+                matchup.user2_score !== null
+            ) {
+                if (matchup.user1_score > matchup.user2_score) {
+                    user1Record.wins++;
+                    user2Record.losses++;
+                } else if (matchup.user1_score < matchup.user2_score) {
+                    user1Record.losses++;
+                    user2Record.wins++;
+                } else {
+                    user1Record.draws++;
+                    user2Record.draws++;
+                }
+            }
+        });
+
+        return teamRecords;
+    }
+
+    /**
      * Gets detailed matchup information including team members, profiles, and records
      */
     static async getMatchupDetails(matchupId: string): Promise<Result<MatchupDetails>> {

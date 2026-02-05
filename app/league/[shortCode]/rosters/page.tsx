@@ -2,6 +2,7 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { MembersService } from "@/lib/services/league/members_service";
+import { MatchupService } from "@/lib/services/matchup/matchups_service";
 import { PageContainer, PageHeader } from "@/app/components/Layout";
 import { TeamService } from "@/lib/services/team/team_service";
 import { RosterDisplayPlayer } from "@/lib/types/roster_display_types";
@@ -31,9 +32,10 @@ const RostersPage = async ({ params }: RostersPageProps) => {
 
   const league = leagueResult.data;
 
-  const [membersResult, weekResult] = await Promise.all([
+  const [membersResult, weekResult, recordsResult] = await Promise.all([
     MembersService.getAllLeagueMembers(league.id!),
     TeamService.getWeek(),
+    MatchupService.getAllTeamRecords(league.id!),
   ]);
 
   if (membersResult.error || !membersResult.data) {
@@ -95,6 +97,8 @@ const RostersPage = async ({ params }: RostersPageProps) => {
   const currentUserMember = members.find((m) => m.user_id === currentUserId);
   const yourTeamIcon = currentUserMember?.team_icon ?? null;
 
+  const recordsByUserId = recordsResult.data ?? {};
+
   return (
     <PageContainer>
       <PageHeader
@@ -116,6 +120,7 @@ const RostersPage = async ({ params }: RostersPageProps) => {
         yourTeamIcon={yourTeamIcon}
         sortedMembers={sortedMembers}
         rostersByUserId={rostersByUserId}
+        recordsByUserId={recordsByUserId}
       />
     </PageContainer>
   );

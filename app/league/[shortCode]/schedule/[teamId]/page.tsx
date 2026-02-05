@@ -72,11 +72,16 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
   const userId = member.user_id;
   const teamMemberId = member.id;
 
-  const scheduleResult = await MatchupService.getTeamScheduleData(leagueId, userId);
+  const [scheduleResult, recordResult] = await Promise.all([
+    MatchupService.getTeamScheduleData(leagueId, userId),
+    MatchupService.getTeamRecord(leagueId, userId),
+  ]);
   if (scheduleResult.error) {
     console.error("Failed to fetch team schedule data:", scheduleResult.error);
   }
   const scheduleWeeks = scheduleResult.data || [];
+
+  const { wins, losses, draws } = recordResult.data ?? { wins: 0, losses: 0, draws: 0 };
 
   // Transform schedule data to team's perspective
   const teamSchedule: WeekData[] = [];
@@ -118,22 +123,6 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
 
   // Sort by week number
   teamSchedule.sort((a, b) => a.week_num - b.week_num);
-
-  // Compute wins, losses, draws from completed games (score present)
-  let wins = 0;
-  let losses = 0;
-  let draws = 0;
-  teamSchedule.forEach((week) => {
-    if (!week.score) return;
-    const parts = week.score.split('-');
-    if (parts.length !== 2) return;
-    const teamScore = parseFloat(parts[0]);
-    const oppScore = parseFloat(parts[1]);
-    if (Number.isNaN(teamScore) || Number.isNaN(oppScore)) return;
-    if (teamScore > oppScore) wins += 1;
-    else if (teamScore < oppScore) losses += 1;
-    else draws += 1;
-  });
 
   const teamName = member.team_name || `Team ${member.league_number || ''}`;
   const teamIcon =

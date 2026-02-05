@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import RosterCard from "./RosterCard/RosterCard";
 import TeamInfoCard from "./TeamInfoCard";
-import Scores from "./Scores";
+import WinsLossesDraws from "@/app/league/components/WinsLossesDraws";
 import { getPendingTradesEnrichedForUserAction } from "@/lib/server_actions/trade_actions";
 import type { PendingTradeRow } from "@/app/components/TradesModal";
 import type { EnrichedRosterPlayer } from "@/lib/types/player_types";
@@ -21,6 +21,9 @@ interface TeamPageContentProps {
   teamManager: string;
   otherTeamName?: string;
   otherTeamId?: string;
+  wins?: number;
+  losses?: number;
+  draws?: number;
   children?: React.ReactNode;
 }
 
@@ -37,6 +40,9 @@ export default function TeamPageContent({
   teamManager,
   otherTeamName,
   otherTeamId,
+  wins = 0,
+  losses = 0,
+  draws = 0,
   children,
 }: TeamPageContentProps) {
   const [tradesModalOpen, setTradesModalOpen] = useState(false);
@@ -79,7 +85,7 @@ export default function TeamPageContent({
           onPendingTradesClick={() => setTradesModalOpen(true)}
           onProposeTradeClick={() => setProposeTradeOpen(true)}
           incomingPendingCount={incomingPendingCount}
-          rightSlot={<Scores wins={1} losses={2} draws={3} />}
+          rightSlot={<WinsLossesDraws wins={wins} losses={losses} draws={draws} />}
         />
       </div>
       <div className="flex flex-col gap-4 px-6 pb-6">

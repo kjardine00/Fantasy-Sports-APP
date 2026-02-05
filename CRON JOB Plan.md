@@ -5,4 +5,5 @@ Daily
 2. make a call to an edge function in the db to update matches, roster_snapshots, 
 
 Weekly
-1.update weeks.week_number
+1. update weeks.week_number
+2. call edge function `update-matchup-winners` with `week_number` (the week that just ended) to set `winner_id` on matchups from `user1_score` / `user2_score`
