@@ -150,7 +150,7 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
               {...dragHandlers}
               className={`${cellClassName} ${teamLogoUrl ? "relative z-10" : ""}`}
             >
-              <div className={`text-xs ${isPointsColumn ? "font-bold" : ""}`}>{display}</div>
+              <div className={`text-xs text-center ${isPointsColumn ? "font-bold" : ""}`}>{display}</div>
             </td>
           );
         })}

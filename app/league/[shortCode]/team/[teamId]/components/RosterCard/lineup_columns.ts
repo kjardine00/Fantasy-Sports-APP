@@ -20,17 +20,21 @@ export interface LineupStatColumn {
   tooltip?: string;
 }
 
-/** Batting raw stats only (per Abbreviations.md); used to build batting zone and bench. */
+/** Batting raw stats only (per Abbreviations.md + scoring-rules); used to build batting zone and bench. */
 const BATTING_RAW_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "singles", label: "1B", tooltip: "Singles" },
   { key: "doubles", label: "2B", tooltip: "Doubles" },
   { key: "triples", label: "3B", tooltip: "Triples" },
   { key: "homeruns", label: "HR", tooltip: "Homeruns" },
-  { key: "runsbattedin", label: "RBI", tooltip: "RBI" },
+  { key: "runsbattedin", label: "RBI", tooltip: "Runs Batted In" },
   { key: "runs", label: "R", tooltip: "Runs" },
   { key: "steals", label: "SB", tooltip: "Bases Stolen" },
   { key: "walks", label: "BB", tooltip: "Walks (4 Balls)" },
   { key: "strikeouts", label: "SO", tooltip: "Strikeouts" },
+  { key: "successfulbunts", label: "BT", tooltip: "Successful Bunts" },
+  { key: "sacrificeflys", label: "SF", tooltip: "Sac Flys" },
+  { key: "walkshit", label: "HBP", tooltip: "Walks (Hit by Pitch)" },
+  { key: "gidp", label: "GIDP", tooltip: "GIDP" },
 ];
 
 /** Pitching raw stats only (per Abbreviations.md); used to build pitching zone and bench. */
@@ -50,7 +54,7 @@ export const BATTING_STAT_COLUMNS: LineupStatColumn[] = [
   ...BATTING_RAW_STAT_COLUMNS,
   { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
-  { key: "total_points", label: "Total", tooltip: "Total" },
+  { key: "total_points", label: "Total", tooltip: "Total Points" },
 ];
 
 /**
@@ -60,7 +64,7 @@ export const PITCHING_STAT_COLUMNS: LineupStatColumn[] = [
   ...PITCHING_RAW_STAT_COLUMNS,
   { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
-  { key: "total_points", label: "Total", tooltip: "Total" },
+  { key: "total_points", label: "Total", tooltip: "Total Points" },
 ];
 
 /**
@@ -70,7 +74,7 @@ export const BENCH_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
   { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
-  { key: "total_points", label: "Total", tooltip: "Total" },
+  { key: "total_points", label: "Total", tooltip: "Total Points" },
 ];
 
 /**
@@ -82,5 +86,5 @@ export const BENCH_TABLE_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
   { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
-  { key: "total_points", label: "Total", tooltip: "Total" },
+  { key: "total_points", label: "Total", tooltip: "Total Points" },
 ];

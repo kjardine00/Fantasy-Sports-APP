@@ -61,13 +61,12 @@ const BenchZone = ({
                   <th scope="col" className="p-1 text-center text-xs">Name</th>
                   {BENCH_TABLE_STAT_COLUMNS.map((col) => (
                     <th key={String(col.key)} scope="col" className="p-1 text-center text-xs">
-                      {col.tooltip ? (
-                        <span className="tooltip tooltip-top before:max-w-xs" data-tip={col.tooltip}>
-                          {col.label}
-                        </span>
-                      ) : (
-                        col.label
-                      )}
+                      <span
+                        className="tooltip tooltip-top before:max-w-xs"
+                        data-tip={col.tooltip ?? col.label}
+                      >
+                        {col.label}
+                      </span>
                     </th>
                   ))}
                 </tr>
