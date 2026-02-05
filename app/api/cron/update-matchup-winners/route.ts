@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceRoleClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
+import { findTeamByLeagueIdAndUserIdServiceRole } from "@/lib/database/queries/roster_queries";
+import {
+  findByTeamAndWeekServiceRole,
+  upsertRosterSnapshotsServiceRole,
+} from "@/lib/database/queries/roster_snapshots_queries";
 import { calculateWeekNumber } from "@/lib/services/stats/week-calculator";
 
 /**
@@ -118,12 +123,67 @@ export async function GET(request: NextRequest) {
       console.error("rosters unlock error:", unlockError);
     }
 
+    // Copy last week's lineup into current week for any user with no roster_snapshot for current week
+    let copyLastWeekCount = 0;
+    const currentWeekNumber = weeksUpdated;
+    if (currentWeekNumber != null && currentWeekNumber > 1) {
+      const { data: allRosters } = await supabase
+        .from(TABLES.ROSTERS)
+        .select("league_id, user_id")
+        .not("id", "eq", "00000000-0000-0000-0000-000000000000");
+      const rosterKeys = new Map<string, { leagueId: string; userId: string }>();
+      for (const r of allRosters ?? []) {
+        if (r.league_id && r.user_id) {
+          rosterKeys.set(`${r.league_id}:${r.user_id}`, {
+            leagueId: r.league_id,
+            userId: r.user_id,
+          });
+        }
+      }
+      const { data: hasSnapshot } = await supabase
+        .from(TABLES.ROSTER_SNAPSHOTS)
+        .select("league_id, user_id")
+        .eq("week_number", currentWeekNumber);
+      const hasSnapshotSet = new Set(
+        (hasSnapshot ?? []).map((s) => `${s.league_id}:${s.user_id}`)
+      );
+      for (const [, { leagueId, userId }] of rosterKeys) {
+        const key = `${leagueId}:${userId}`;
+        if (hasSnapshotSet.has(key)) continue;
+        const [baseResult, prevResult] = await Promise.all([
+          findTeamByLeagueIdAndUserIdServiceRole(leagueId, userId),
+          findByTeamAndWeekServiceRole(leagueId, userId, currentWeekNumber - 1),
+        ]);
+        if (baseResult.error || !baseResult.data || prevResult.error) continue;
+        const currentPlayerIds = new Set(
+          baseResult.data
+            .map((r) => r.player_id)
+            .filter((id): id is string => id != null)
+        );
+        const prevSnapshots = (prevResult.data ?? []).filter(
+          (s) => s.player_id != null && currentPlayerIds.has(s.player_id)
+        );
+        if (prevSnapshots.length === 0) continue;
+        const snapshots = prevSnapshots.map((s) => ({
+          league_id: leagueId,
+          user_id: userId,
+          week_number: currentWeekNumber,
+          player_id: s.player_id!,
+          slot_role: s.slot_role ?? "Bench",
+          slot_number: s.slot_number,
+        }));
+        const upsertResult = await upsertRosterSnapshotsServiceRole(snapshots);
+        if (!upsertResult.error) copyLastWeekCount += 1;
+      }
+    }
+
     return NextResponse.json({
       success: true,
       week_number: weekNumber,
       rows_updated: data.rows_updated ?? data,
       weeks_advanced_to: weeksUpdated ?? undefined,
       rosters_unlocked: !unlockError,
+      copy_last_week_count: copyLastWeekCount,
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

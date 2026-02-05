@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useState, useCallback } from "react";
 import { getRealTeamLogo } from "@/lib/constants/real-team-assets";
 import PlayerRow from "./PlayerRow";
 
@@ -22,6 +24,17 @@ type PlayerTableProps = {
 };
 
 const PlayerTable = ({ playerRows }: PlayerTableProps) => {
+  // Track which team collapsibles are open so they stay open after queue/pick (re-render)
+  const [openTeams, setOpenTeams] = useState<Set<string>>(() => new Set());
+  const toggleTeam = useCallback((teamName: string) => {
+    setOpenTeams((prev) => {
+      const next = new Set(prev);
+      if (next.has(teamName)) next.delete(teamName);
+      else next.add(teamName);
+      return next;
+    });
+  }, []);
+
   // Group players by team (use "Other" for empty team name)
   const playersByTeam = playerRows.reduce(
     (acc, row) => {
@@ -38,24 +51,41 @@ const PlayerTable = ({ playerRows }: PlayerTableProps) => {
     <div className="flex flex-col gap-2">
         {teamNames.map((teamName) => {
           const teamLogoUrl = getRealTeamLogo(teamName);
+          const isOpen = openTeams.has(teamName);
           return (
             <div
               key={teamName}
-              tabIndex={0}
               className={[
                 "collapse collapse-arrow border border-base-300 rounded-lg overflow-hidden",
                 !teamLogoUrl && "bg-base-100",
+                isOpen && "collapse-open",
               ]
                 .filter(Boolean)
                 .join(" ")}
             >
+              <input
+                type="checkbox"
+                checked={isOpen}
+                onChange={() => toggleTeam(teamName)}
+                className="peer sr-only"
+                aria-hidden
+              />
               <div
+                role="button"
+                tabIndex={0}
                 className={[
-                  "collapse-title font-semibold relative min-h-12 py-3 px-4 overflow-hidden",
+                  "collapse-title font-semibold relative min-h-12 py-3 px-4 overflow-hidden cursor-pointer",
                   !teamLogoUrl && "bg-base-100",
                 ]
                   .filter(Boolean)
                   .join(" ")}
+                onClick={() => toggleTeam(teamName)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleTeam(teamName);
+                  }
+                }}
               >
                 {teamLogoUrl && (
                   <div

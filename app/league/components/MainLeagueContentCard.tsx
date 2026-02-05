@@ -12,22 +12,13 @@ const MainLeagueContentCard = () => {
       <div className="main-container card w-full bg-base-100 shadow-2xl border border-base-300">
         <div className="card-body">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
+            <div className="w-1 h-8 bg-linear-to-b from-primary to-primary rounded-full"></div>
             <h2 className="text-2xl font-semibold text-base-content">
               {league.name || "League Name"}
             </h2>
           </div>
 
           <div className="flex gap-4">
-            <ButtonDefault
-              href={`/league/${league.short_code || ""}/settings`}
-              variant="accent"
-              size="md"
-              shape="rounded-full"
-              className={`${isCommissioner ? '' : ' hidden'}  flex-1 min-w-16 max-w-24`}
-            >
-              Settings
-            </ButtonDefault>
             <ButtonDefault
               href={`/league/${league.short_code || ""}/members`}
               variant="primary"
@@ -46,20 +37,28 @@ const MainLeagueContentCard = () => {
                   shape="rounded-full"
                   className="flex-1 min-w-16 max-w-24"
                 >
-                  Rosters 
+                  Rosters
                 </ButtonDefault>
-
                 <ButtonDefault
                   href={`/league/${league.short_code || ""}/schedule`}
-                  variant="primary" // TODO: Figure out if this should be here or under quicklinks instead.
+                  variant="accent"
                   size="md"
                   shape="rounded-full"
                   className="flex-1 min-w-16 max-w-24"
                 >
-                  Schedule 
+                  Schedule
                 </ButtonDefault>
               </>
             )}
+            <ButtonDefault
+              href={`/league/${league.short_code || ""}/settings`}
+              variant="info"
+              size="md"
+              shape="rounded-full"
+              className={`${isCommissioner ? '' : ' hidden'}  flex-1 min-w-16 max-w-24`}
+            >
+              Settings
+            </ButtonDefault>
           </div>
 
           <div className="mt-4">

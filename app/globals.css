@@ -14,9 +14,9 @@
   --color-primary: #00944a;
   --color-primary-content: oklch(98% 0 0);
   --color-secondary: #dead18;
-  --color-secondary-content: oklch(98% 0.026 102.212);
+  --color-secondary-content: oklch(97% 0.014 308.299);
   --color-accent: #ce1821;
-  --color-accent-content: oklch(97% 0.014 308.299);
+  --color-accent-content: oklch(98% 0.026 102.212);
   --color-neutral: oklch(44% 0.011 73.639);
   --color-neutral-content: oklch(98% 0.001 106.423);
   --color-info: #004a94;

@@ -111,7 +111,7 @@ const DraftOrder = ({ debugTimerOff = false }: DraftOrderProps) => {
         isCurrentUser={currentDrafter?.userId === currentUserId}
       />
 
-      <UpcomingPicks upcomingTeams={upcomingPicks} />
+      <UpcomingPicks upcomingTeams={upcomingPicks} currentUserId={currentUserId} />
     </div>
   );
 };

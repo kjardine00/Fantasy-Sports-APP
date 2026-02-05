@@ -14,11 +14,12 @@ interface MemberRowProps {
   member: MemberRow;
   userId: string;
   isCommissioner: boolean;
+  canDeleteMembers: boolean;
   leagueId: string;
   shortCode: string;
 }
 
-const MemberTableRow = ({ member, userId, isCommissioner, leagueId, shortCode }: MemberRowProps) => {
+const MemberTableRow = ({ member, userId, isCommissioner, canDeleteMembers, leagueId, shortCode }: MemberRowProps) => {
   const { addAlert } = useAlert();
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -133,6 +134,8 @@ const MemberTableRow = ({ member, userId, isCommissioner, leagueId, shortCode }:
             ""
           ) : memberIsCommissioner ? (
             <span className="badge badge-md badge-outline">Commissioner</span>
+          ) : !canDeleteMembers ? (
+            ""
           ) : (
             <>
               <ButtonDefault

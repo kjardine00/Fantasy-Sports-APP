@@ -35,43 +35,58 @@ const HeadToHead: React.FC<HeadToHeadProps> = ({
   const awayTeamIcon = user1Icon || (user1LeagueNumber ? getDefaultTeamIcon(user1LeagueNumber) : null) || "";
   const homeTeamIcon = user2Icon || (user2LeagueNumber ? getDefaultTeamIcon(user2LeagueNumber) : null) || "";
 
+  const user1Wins = user1Score > user2Score;
+  const user2Wins = user2Score > user1Score;
+
   return (
     <div className="card bg-base-200 shadow-lg border border-base-300 m-4">
-      <div className="card-body flex flex-row justify-between">
-        <div className="away-team flex flex-row items-center gap-2 p-2">
+      <div className="card-body flex flex-row items-stretch">
+        <div className="away-team flex-1 min-w-0 flex flex-row items-center gap-2 p-2">
           {awayTeamIcon && (
             <Image
               src={awayTeamIcon}
               alt={user1Team}
               width={100}
               height={100}
-              className="object-contain"
+              className="object-contain shrink-0"
             />
           )}
-          <div className="p-2">
-            <h2 className="text-2xl font-bold">{user1Team}</h2>
+          <div className="p-2 min-w-0">
+            <h2 className="text-2xl font-bold truncate">{user1Team}</h2>
             <h3 className="text-lg font-bold">{user1Record}</h3>
-            <h3 className="text-lg">{user1Manager}</h3>
+            <h3 className="text-lg truncate">{user1Manager}</h3>
           </div>
         </div>
 
-          <div className="flex flex-row items-center justify-center">
-            <div className="p-2 ml-auto self-center">
+        <div className="flex flex-row items-center shrink-0 min-w-[380px]">
+          <div className="flex-1 flex justify-end items-center pr-2 min-w-0">
+            {user1Wins ? (
+              <span className="rounded-full bg-secondary text-secondary-content text-3xl font-bold px-8 py-[1.375rem]">
+                {user1Score.toFixed(1)}
+              </span>
+            ) : (
               <h3 className="text-2xl font-bold">{user1Score.toFixed(1)}</h3>
-            </div>
-
-            <div className="divider divider-horizontal"></div>
-
-            <div className="p-2 ml-auto self-center">
-              <h3 className="text-2xl font-bold">{user2Score.toFixed(1)}</h3>
-            </div>
+            )}
           </div>
 
-        <div className="home-team flex flex-row gap-2 p-2">
-          <div className="text-right p-2">
-            <h2 className="text-2xl font-bold">{user2Team}</h2>
+          <div className="divider divider-horizontal m-0 shrink-0"></div>
+
+          <div className="flex-1 flex justify-start items-center pl-2 min-w-0">
+            {user2Wins ? (
+              <span className="rounded-full bg-secondary text-secondary-content text-3xl font-bold px-8 py-[1.375rem]">
+                {user2Score.toFixed(1)}
+              </span>
+            ) : (
+              <h3 className="text-2xl font-bold">{user2Score.toFixed(1)}</h3>
+            )}
+          </div>
+        </div>
+
+        <div className="home-team flex-1 min-w-0 flex flex-row gap-2 p-2 justify-end">
+          <div className="text-right p-2 min-w-0">
+            <h2 className="text-2xl font-bold truncate">{user2Team}</h2>
             <h3 className="text-lg font-bold">{user2Record}</h3>
-            <h3 className="text-lg">{user2Manager}</h3>
+            <h3 className="text-lg truncate">{user2Manager}</h3>
           </div>
           {homeTeamIcon && (
             <Image
@@ -79,7 +94,7 @@ const HeadToHead: React.FC<HeadToHeadProps> = ({
               alt={user2Team}
               width={100}
               height={100}
-              className="object-contain"
+              className="object-contain shrink-0"
             />
           )}
         </div>

@@ -48,7 +48,7 @@ const RosterCard: React.FC<RosterCardProps> = ({
         {/* Header Section */}
         <div className="pb-4">
           <div className="flex flex-wrap items-center gap-3">
-            <div className="w-1 h-10 bg-linear-to-b from-primary to-secondary rounded-full shrink-0"></div>
+            <div className="w-1 h-10 bg-accent rounded-full shrink-0"></div>
             <div className="w-12 h-12 bg-base-200 flex items-center justify-center shrink-0">
               {teamIcon ? (
                 <Image
@@ -66,7 +66,10 @@ const RosterCard: React.FC<RosterCardProps> = ({
             <WinsLossesDraws wins={wins} losses={losses} draws={draws} compact />
           </div>
           {/* Blue separator line */}
-          <div className="h-0.5 bg-primary mt-4 rounded-full"></div>
+          <div
+            className="h-0.5 mt-4 rounded-full"
+            style={{ backgroundColor: "var(--color-info)" }}
+          />
         </div>
 
         {/* Roster Table Section */}
@@ -81,11 +84,11 @@ const RosterCard: React.FC<RosterCardProps> = ({
               View Team
             </ButtonDefault>
           </Link>
-          {!isOwnTeam && (
+          {!isOwnTeam && onProposeTrade && (
             <ButtonDefault
               variant="outline-secondary"
               size="md"
-              onClick={() => onProposeTrade?.(member.id)}
+              onClick={() => onProposeTrade(member.id)}
             >
               Propose Trade
             </ButtonDefault>

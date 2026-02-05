@@ -46,7 +46,7 @@ const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) =>
         <div className="ml-4">
           <ButtonDefault
             disabled={true}
-            variant="primary"
+            variant="accent"
           >
             Join Unavailable
           </ButtonDefault>
@@ -81,7 +81,7 @@ const LeagueRow = ({ league, isJoining, setJoiningLeagueId }: LeagueRowProps) =>
         >
           <ButtonDefault
             disabled={isJoining}
-            variant="primary"
+            variant="accent"
           >
             {isJoining ? "Joining..." : "Join"}
           </ButtonDefault>

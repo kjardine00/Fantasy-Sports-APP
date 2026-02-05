@@ -56,7 +56,7 @@ const LeaguePage = () => {
               <div className="card w-full lg:w-80 bg-base-100 shadow-lg">
                 <div className="card-body">
                   <div className="flex items-center gap-3 mb-1">
-                    <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
+                    <div className="w-1 h-8 bg-accent rounded-full"></div>
                     <h2 className="card-title text-lg font-semibold">Quick Links</h2>
                   </div>
                   <div className="divider my-1"></div>
@@ -88,7 +88,10 @@ const LeaguePage = () => {
               <div className="sidebar-container card w-full lg:w-80 bg-base-100 shadow-lg">
                 <div className="card-body">
                   <div className="flex items-center gap-3 mb-1">
-                    <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
+                    <div
+                      className="w-1 h-8 rounded-full"
+                      style={{ backgroundColor: "var(--color-info)" }}
+                    ></div>
                     <h2 className="card-title text-lg font-semibold">League Info</h2>
                   </div>
                   <div className="divider my-1"></div>

@@ -30,7 +30,7 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
       <div className="card-body">
         {/* Header Section */}
         <div className="card-title">
-        <div className="w-1 h-8 bg-linear-to-b from-primary to-secondary rounded-full"></div>
+        <div className="w-1 h-8 bg-secondary rounded-full"></div>
           <h2 className="text-3xl font-bold">Week {week_num}</h2>
         </div>
 
@@ -68,7 +68,7 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
                       {matchup.away_team_route ? (
                         <Link
                           href={`/league/${shortCode}/schedule/${matchup.away_team_route}`}
-                          className="link link-primary font-medium"
+                          className="link link-info font-medium"
                         >
                           {matchup.away_team}
                         </Link>
@@ -138,7 +138,7 @@ const ScheduleWeek: React.FC<ScheduleWeekProps> = ({ week_num, matchups, shortCo
                       {matchup.home_team_route ? (
                         <Link
                           href={`/league/${shortCode}/schedule/${matchup.home_team_route}`}
-                          className="link link-primary font-medium"
+                          className="link link-info font-medium"
                         >
                           {matchup.home_team}
                         </Link>

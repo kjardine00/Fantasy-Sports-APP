@@ -24,7 +24,7 @@ const JoinLeaguePage = async () => {
         }}
         actions={
           <ButtonDefault
-            variant="primary"
+            variant="info"
             className="min-w-16 max-w-64"
             href="/league/create"
           >

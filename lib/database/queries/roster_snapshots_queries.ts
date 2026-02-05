@@ -70,6 +70,30 @@ export async function findByTeamAndWeek(
 }
 
 /**
+ * Find roster snapshots for a specific week using service role (bypasses RLS).
+ * Used by cron copy-last-week when advancing weeks.
+ */
+export async function findByTeamAndWeekServiceRole(
+  leagueId: string,
+  userId: string,
+  weekNumber: number
+): Promise<Result<RosterSnapshot[]>> {
+  const supabase = createServiceRoleClient();
+  const { data, error } = await supabase
+    .from(TABLES.ROSTER_SNAPSHOTS)
+    .select("*")
+    .eq("league_id", leagueId)
+    .eq("user_id", userId)
+    .eq("week_number", weekNumber)
+    .order("slot_number", { ascending: true, nullsFirst: true });
+
+  if (error) {
+    return failure(error.message);
+  }
+  return success(data ?? []);
+}
+
+/**
  * Find roster snapshots for a specific week with player data (lightweight join)
  * Only fetches the fields needed for roster display
  */

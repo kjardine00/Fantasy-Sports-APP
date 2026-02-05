@@ -1,6 +1,7 @@
 import { Result, success, failure } from "@/lib/types";
 import { Matchup } from "@/lib/database/type-aliases";
 import { findByLeagueId, findById } from "@/lib/database/queries/matchups_queries";
+import { findWeek } from "@/lib/database/queries/week_queries";
 import { findAll } from "@/lib/database/queries/leagues_members_queries";
 import { findByAuthIds } from "@/lib/database/queries/profiles_queries";
 import { LeagueMember, Profile } from "@/lib/types";
@@ -75,11 +76,15 @@ export class MatchupService {
         leagueId: string,
         userId: string
     ): Promise<Result<{ wins: number; losses: number; draws: number }>> {
-        const matchupsResult = await findByLeagueId(leagueId);
+        const [matchupsResult, weekResult] = await Promise.all([
+            findByLeagueId(leagueId),
+            findWeek(),
+        ]);
         if (matchupsResult.error || !matchupsResult.data) {
             return failure(matchupsResult.error || "Failed to get matchups");
         }
-        const records = this.computeTeamRecordsFromMatchups(matchupsResult.data);
+        const currentWeekNumber = weekResult.data?.week_number ?? null;
+        const records = this.computeTeamRecordsFromMatchups(matchupsResult.data, currentWeekNumber);
         const record = records.get(userId) ?? { wins: 0, losses: 0, draws: 0 };
         return success(record);
     }
@@ -91,11 +96,15 @@ export class MatchupService {
     static async getAllTeamRecords(
         leagueId: string
     ): Promise<Result<Record<string, { wins: number; losses: number; draws: number }>>> {
-        const matchupsResult = await findByLeagueId(leagueId);
+        const [matchupsResult, weekResult] = await Promise.all([
+            findByLeagueId(leagueId),
+            findWeek(),
+        ]);
         if (matchupsResult.error || !matchupsResult.data) {
             return failure(matchupsResult.error || "Failed to get matchups");
         }
-        const map = this.computeTeamRecordsFromMatchups(matchupsResult.data);
+        const currentWeekNumber = weekResult.data?.week_number ?? null;
+        const map = this.computeTeamRecordsFromMatchups(matchupsResult.data, currentWeekNumber);
         const record: Record<string, { wins: number; losses: number; draws: number }> = {};
         map.forEach((value, key) => {
             record[key] = value;
@@ -105,9 +114,13 @@ export class MatchupService {
 
     /**
      * Derives W-L-D for each user from matchups (winner_id, or user1_score/user2_score when tied).
+     * A matchup is only counted as a draw when winner_id is null, scores are equal, and the
+     * matchup's week has ended (matchup.week_number < currentWeekNumber). We cannot say a match
+     * is a draw until the week is over.
      */
     private static computeTeamRecordsFromMatchups(
-        matchups: Matchup[]
+        matchups: Matchup[],
+        currentWeekNumber: number | null
     ): Map<string, { wins: number; losses: number; draws: number }> {
         const userIds = new Set<string>();
         matchups.forEach((m) => {
@@ -134,6 +147,10 @@ export class MatchupService {
                 matchup.user1_score !== null &&
                 matchup.user2_score !== null
             ) {
+                // Only count win/loss/draw when the matchup's week has ended; we can't say it's a draw until the week is over
+                const weekHasEnded = currentWeekNumber == null || matchup.week_number < currentWeekNumber;
+                if (!weekHasEnded) return;
+
                 if (matchup.user1_score > matchup.user2_score) {
                     user1Record.wins++;
                     user2Record.losses++;
@@ -344,40 +361,10 @@ export class MatchupService {
             profilesMap.set(profile.auth_id, profile);
         });
 
-        // Calculate records (W-L-D) for each team
-        const teamRecords = new Map<string, { wins: number; losses: number; draws: number }>();
-        userIds.forEach(userId => {
-            teamRecords.set(userId, { wins: 0, losses: 0, draws: 0 });
-        });
-
-        matchups.forEach(matchup => {
-            const user1Record = teamRecords.get(matchup.user1_id)!;
-            if (!matchup.user2_id) {
-                return; // Skip matchups without a second user
-            }
-            const user2Record = teamRecords.get(matchup.user2_id)!;
-            
-            if (matchup.winner_id) {
-                if (matchup.winner_id === matchup.user1_id) {
-                    user1Record.wins++;
-                    user2Record.losses++;
-                } else if (matchup.winner_id === matchup.user2_id) {
-                    user1Record.losses++;
-                    user2Record.wins++;
-                }
-            } else if (matchup.user1_score !== null && matchup.user2_score !== null) {
-                if (matchup.user1_score > matchup.user2_score) {
-                    user1Record.wins++;
-                    user2Record.losses++;
-                } else if (matchup.user1_score < matchup.user2_score) {
-                    user1Record.losses++;
-                    user2Record.wins++;
-                } else {
-                    user1Record.draws++;
-                    user2Record.draws++;
-                }
-            }
-        });
+        // Calculate records (W-L-D) for each team (only count draw when matchup week has ended)
+        const weekResult = await findWeek();
+        const currentWeekNumber = weekResult.data?.week_number ?? null;
+        const teamRecords = this.computeTeamRecordsFromMatchups(matchups, currentWeekNumber);
 
         return { membersMap, profilesMap, teamRecords };
     }

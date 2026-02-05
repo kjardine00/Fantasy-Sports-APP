@@ -32,7 +32,7 @@ const Navbar = async ({ visible }: { visible: boolean }) => {
           <>
             <DefaultLinks />
             <MyLeaguesDropdown userId={user.id} />
-            <LogoutButton className="w-auto btn-primary" />
+            <LogoutButton className="w-auto" />
           </>
         ) : (
           // Not signed in mode

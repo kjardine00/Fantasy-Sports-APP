@@ -67,6 +67,14 @@ const TeamInfoCard = ({
         {showTradeButtons && (
           <div className="flex items-center gap-2 mt-3">
             <ButtonDefault
+              variant="secondary"
+              size="md"
+              onClick={onProposeTradeClick}
+            >
+              <ArrowLeftRight className="h-5 w-5" />
+              Propose Trade
+            </ButtonDefault>
+            <ButtonDefault
               variant="primary"
               size="md"
               onClick={onPendingTradesClick}
@@ -80,14 +88,6 @@ const TeamInfoCard = ({
                   aria-label={`${incomingPendingCount} pending trade offer${incomingPendingCount !== 1 ? "s" : ""}`}
                 />
               )}
-            </ButtonDefault>
-            <ButtonDefault
-              variant="secondary"
-              size="md"
-              onClick={onProposeTradeClick}
-            >
-              <ArrowLeftRight className="h-5 w-5" />
-              Propose Trade
             </ButtonDefault>
           </div>
         )}

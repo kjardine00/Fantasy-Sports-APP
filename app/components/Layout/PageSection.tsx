@@ -35,7 +35,7 @@ const PageSection: React.FC<PageSectionProps> = ({
     >
       <div className={`flex items-center ${headerAction ? "justify-between" : ""} gap-3 mb-6`}>
         <div className="flex items-center gap-3">
-          <div className="w-1 h-8 bg-linear-to-br from-primary to-secondary rounded-full"></div>
+          <div className="w-1 h-8 bg-linear-to-br from-primary to-primary rounded-full"></div>
           <h2 className="text-2xl font-bold text-base-content">{title}</h2>
         </div>
         {headerAction}

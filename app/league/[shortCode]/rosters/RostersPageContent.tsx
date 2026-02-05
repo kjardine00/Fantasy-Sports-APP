@@ -73,7 +73,6 @@ const RostersPageContent = ({
                 currentUserId={currentUserId}
                 leagueShortCode={leagueShortCode}
                 record={record}
-                onProposeTrade={handleProposeTrade}
               />
             </div>
           );

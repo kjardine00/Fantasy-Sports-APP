@@ -60,25 +60,21 @@ const TeamIconSelector = ({
   }, [currentIndex]);
 
   const handlePrevious = () => {
-    setCurrentIndex((prev) => {
-      const newIndex = prev > 0 ? prev - 1 : teamIcons.length - 1;
-      const newIcon = teamIcons[newIndex];
-      if (newIcon?.url) {
-        onIconSelect(newIcon.url);
-      }
-      return newIndex;
-    });
+    const newIndex = currentIndex > 0 ? currentIndex - 1 : teamIcons.length - 1;
+    const newIcon = teamIcons[newIndex];
+    if (newIcon?.url) {
+      onIconSelect(newIcon.url);
+    }
+    setCurrentIndex(newIndex);
   };
 
   const handleNext = () => {
-    setCurrentIndex((prev) => {
-      const newIndex = prev < teamIcons.length - 1 ? prev + 1 : 0;
-      const newIcon = teamIcons[newIndex];
-      if (newIcon?.url) {
-        onIconSelect(newIcon.url);
-      }
-      return newIndex;
-    });
+    const newIndex = currentIndex < teamIcons.length - 1 ? currentIndex + 1 : 0;
+    const newIcon = teamIcons[newIndex];
+    if (newIcon?.url) {
+      onIconSelect(newIcon.url);
+    }
+    setCurrentIndex(newIndex);
   };
 
   const handleIconClick = (iconUrl: string, index: number) => {

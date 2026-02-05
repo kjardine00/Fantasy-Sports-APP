@@ -73,6 +73,7 @@ const MembersTable = () => {
                 member={member} 
                 userId={userId} 
                 isCommissioner={isCommissioner}
+                canDeleteMembers={league.draft_status !== "completed"}
                 leagueId={league.id!}
                 shortCode={league.short_code ?? ""}
               />

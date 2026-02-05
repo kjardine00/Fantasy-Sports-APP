@@ -138,7 +138,7 @@ const CreateLeagueClient = () => {
 
       <div className="flex justify-end mt-6">
         <ButtonDefault
-          variant="primary"
+          variant="info"
           size="lg"
           type="submit"
           isLoading={isSubmitting}

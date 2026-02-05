@@ -82,9 +82,6 @@ export default function TeamPageContent({
           leagueShortCode={shortCode}
           leagueName={leagueName}
           isOwnTeam={isOwnTeam}
-          onPendingTradesClick={() => setTradesModalOpen(true)}
-          onProposeTradeClick={() => setProposeTradeOpen(true)}
-          incomingPendingCount={incomingPendingCount}
           rightSlot={<WinsLossesDraws wins={wins} losses={losses} draws={draws} />}
         />
       </div>

@@ -3,6 +3,7 @@
 import { MemberRow } from "../types/members_types";
 import { League, LeagueMember } from "../types";
 import { MembersService } from "../services/league/members_service";
+import { LeagueService } from "../services/league/leagues_service";
 import { findByUserId } from "@/lib/database/queries/leagues_members_queries";
 import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
@@ -152,6 +153,14 @@ export async function updateTeamAction(
 
 export async function deleteMemberAction(userId: string, leagueId: string): Promise<{ success: boolean; error?: string }> {
   try {
+    const leagueResult = await LeagueService.getLeague(leagueId);
+    if (leagueResult.error || !leagueResult.data) {
+      return { success: false, error: leagueResult.error || "League not found" };
+    }
+    if (leagueResult.data.draft_status === "completed") {
+      return { success: false, error: "Members cannot be removed after the draft is completed" };
+    }
+
     // First, check if the member is a commissioner - they cannot be deleted
     const memberResult = await MembersService.getLeagueMember(leagueId, userId);
     if (memberResult.error || !memberResult.data) {

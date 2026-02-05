@@ -69,7 +69,7 @@ const WeekRange = ({
                     <button
                         key={weekNum}
                         className={`btn join-item ${weekNum === week
-                                ? 'btn-primary'
+                                ? 'btn-info'
                                 : 'btn-ghost text-base-content/60'
                             }`}
                         onClick={() => setWeek(weekNum)}

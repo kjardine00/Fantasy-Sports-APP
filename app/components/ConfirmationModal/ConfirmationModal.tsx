@@ -95,7 +95,7 @@ const ConfirmationModal = ({
         );
       default:
         return (
-            <Info className="w-12 h-12 text-primary" />
+            <Info className="w-12 h-12 text-info" />
         )
     }
   };

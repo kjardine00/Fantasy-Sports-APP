@@ -20,7 +20,7 @@ export default function LogoutButton({ className }: { className?: string }) {
   };
 
   return (
-    <ButtonDefault variant="error" onClick={handleLogout} className={className || "w-full"}>
+    <ButtonDefault variant="secondary" onClick={handleLogout} className={className || "w-full"}>
       Log Out
     </ButtonDefault>
   );
