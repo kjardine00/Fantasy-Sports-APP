@@ -19,8 +19,8 @@ const QUICK_LINKS = [
   { icon: House, label: "Home", href: () => "/" },
   { icon: CalendarCheck, label: "Schedule", href: (shortCode: string) => `/league/${shortCode}/schedule` },
   { icon: Settings, label: "Settings", href: (shortCode: string) => `/league/${shortCode}/settings` },
-  { icon: ScrollText, label: "Rules", href: () => "/rules" },
-  { icon: FileQuestion, label: "FAQ's", href: () => "/faq" },
+  { icon: ScrollText, label: "Rules", href: (shortCode: string) => shortCode ? `/rules?from=${shortCode}` : "/rules" },
+  // { icon: FileQuestion, label: "FAQ's", href: () => "/faq" },
 ] as const;
 
 const LeaguePage = () => {
