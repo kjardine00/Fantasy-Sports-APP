@@ -13,6 +13,12 @@ import {
 import { findById as findLeagueById } from "@/lib/database/queries/league_queries";
 import { findByUserId as findMemberByUserId } from "@/lib/database/queries/leagues_members_queries";
 
+/** Base URL for the app (no trailing slash). Set via NEXT_PUBLIC_APP_URL. */
+function getAppBaseUrl(): string {
+  const url = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  return url.replace(/\/$/, "");
+}
+
 export class InviteService {
   static async createGenericInvite(
     leagueId: string,
@@ -59,7 +65,7 @@ export class InviteService {
       return failure(league.error || "Failed to find league");
     }
 
-    const inviteLink = `${process.env.NEXT_PUBLIC_APP_URL}/invite/${inviteResult.data.token}`;
+    const inviteLink = `${getAppBaseUrl()}/invite/${inviteResult.data.token}`;
     const { error: emailError } = await sendLeagueInvite({
       email: inviteResult.data.email || "",
       leagueName: league.data.name,
@@ -81,7 +87,7 @@ export class InviteService {
       return failure(invite.error || "No generic invite link found");
     }
 
-    const inviteURL = `${process.env.NEXT_PUBLIC_APP_URL}/invite/${invite.data.token}`;
+    const inviteURL = `${getAppBaseUrl()}/invite/${invite.data.token}`;
 
     return success(inviteURL);
   }
