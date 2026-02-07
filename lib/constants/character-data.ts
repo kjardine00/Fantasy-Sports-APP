@@ -129,6 +129,19 @@ const CHARACTER_DATA = {
         "chemistry_table_id": 10,
         "chemistry": []
     },
+    "Bowser(R)": {
+        "char_id": 54,
+        "name": "Bowser(R)",
+        "batting_stance": 1,
+        "character_class": 1,
+        "fielding_arm": 0,
+        "batting_stat_bar": 9,
+        "fielding_stat_bar": 1,
+        "pitching_stat_bar": 9,
+        "running_stat_bar": 1,
+        "chemistry_table_id": 55,
+        "chemistry": []
+    },
     "Wario": {
         "char_id": 10,
         "name": "Wario",
