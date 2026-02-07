@@ -25,3 +25,5 @@ jersey 800 * 800
 TEST: Draft, Whole page from league creation to weekly scores
 
 
+update vercel.json for cron
+

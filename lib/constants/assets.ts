@@ -5,6 +5,7 @@ const ASSETS = {
         "Birdo": "/assets/Characters/Birdo.png",
         "Boo": "/assets/Characters/Boo.png",
         "Bowser": "/assets/Characters/Bowser.png",
+        "Bowser(R)": "/assets/Characters/Bowser(R).png",
         "Bowser Jr.": "/assets/Characters/Bowser Jr.png",
         "Bro(B)": "/assets/Characters/Bro(B).png",
         "Bro(F)": "/assets/Characters/Bro(F).png",
@@ -122,8 +123,15 @@ const ASSETS = {
 }
 
 
+/** Name aliases so DB can use either spelling; keys are alternate spellings, values are the key in playerIcons. */
+const PLAYER_ICON_ALIASES: Record<string, string> = {
+    "Bowser Jr": "Bowser Jr.",
+    "Bro(R)": "Bro(F)",
+};
+
 export function getPlayerIcon(name: string): string | null {
-    return ASSETS.playerIcons[name as keyof typeof ASSETS.playerIcons];
+    const key = (name && PLAYER_ICON_ALIASES[name]) || name;
+    return ASSETS.playerIcons[key as keyof typeof ASSETS.playerIcons] ?? null;
 }
 
 export function getJerseyIcon(name: string): string | null {

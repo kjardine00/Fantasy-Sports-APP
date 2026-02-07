@@ -718,6 +718,13 @@ export function getCharacterClassLabel(characterClass: number): string {
     return CHARACTER_CLASS_LABELS[characterClass] ?? "Unknown";
 }
 
+/** Name aliases so DB can use either spelling; keys are alternate spellings, values are the key in CHARACTER_DATA. */
+const CHARACTER_DATA_ALIASES: Record<string, keyof typeof CHARACTER_DATA> = {
+    "Bowser Jr.": "Bowser Jr",
+    "Bro(R)": "Bro(F)",
+};
+
 export function getCharacterData(name: string) {
-    return CHARACTER_DATA[name as keyof typeof CHARACTER_DATA];
+    const key = (name && CHARACTER_DATA_ALIASES[name]) || name;
+    return CHARACTER_DATA[key as keyof typeof CHARACTER_DATA];
 }
