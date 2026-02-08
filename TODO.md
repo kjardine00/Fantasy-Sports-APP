@@ -27,3 +27,5 @@ TEST: Draft, Whole page from league creation to weekly scores
 
 update vercel.json for cron
 
+Delete League functions, leave league functions
+

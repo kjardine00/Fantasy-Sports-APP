@@ -3,13 +3,13 @@ Fantasy Mario Baseball League Rules
 Getting Started
 
 After joining a league, your commissioner will schedule a draft time. When the draft begins, all league members should be present to pick their streamers. The draft uses a snake format, meaning if you pick first in round one, you'll pick last in round two, and so on.
-Each streamer from the IRL league can only be drafted once per fantasy league, so choose wisely!
+Each character on the streamer team from the IRL league can only be drafted once per fantasy league, so choose wisely!
 
 How Scoring Works
 
-Throughout the week, the streamers you drafted will play Mario Superstar Baseball games with their teams. When their players get hits, score runs, strike out batters, and perform other actions, those stats are tracked.
+Throughout the week, the streamers will play Mario Superstar Baseball games with their teams. When their players get hits, score runs, strike out batters, and perform other actions, those stats are tracked.
 
-You earn points based on the performance of streamers you have actively slotted in your lineup as either pitchers or hitters. If a streamer isn't in your active lineup for that week, their performance won't count toward your score.
+You earn points based on the performance of players on the streamer's teams that you have actively slotted in your lineup as either pitchers or hitters. If a player isn't in your active lineup for that week, their performance won't count toward your score.
 
 Points per stat
 
@@ -23,9 +23,9 @@ This continues week after week throughout the season. Your win-loss record deter
 
 Managing Your Team
 
-Before each week's games begin, you need to set your lineup by choosing which of your drafted streamers will be your active pitchers and hitters. Only these active players will earn you points for that week.
+Before each week's games begin, you need to set your lineup by choosing which of your drafted players will be your active pitchers and hitters. Only these active players will earn you points for that week.
 
-You'll keep your drafted streamers for the entire season, so think long-term when drafting. Some leagues may allow trading between teams, but this depends on your commissioner's settings.
+You'll keep your drafted players for the entire season, so think long-term when drafting. Trades can be made throughout the season but trades will only go in effect for the following week. 
 
 Important!
 
