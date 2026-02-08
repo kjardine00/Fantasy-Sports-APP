@@ -271,6 +271,7 @@ export type Database = {
           roster_size: number
           short_code: string | null
           starting_players: number
+          start_week: number | null
           updated_at: string | null
         }
         Insert: {
@@ -286,6 +287,7 @@ export type Database = {
           roster_size?: number
           short_code?: string | null
           starting_players?: number
+          start_week?: number | null
           updated_at?: string | null
         }
         Update: {
@@ -301,6 +303,7 @@ export type Database = {
           roster_size?: number
           short_code?: string | null
           starting_players?: number
+          start_week?: number | null
           updated_at?: string | null
         }
         Relationships: []

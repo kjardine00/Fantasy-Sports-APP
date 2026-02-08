@@ -43,7 +43,7 @@ const UpcomingPicks: React.FC<UpcomingPickProps> = ({ upcomingTeams, currentUser
       // Add the team pick
       elements.push(
         <div
-          className={`${isCurrentUserNextPick ? 'bg-accent hover:bg-accent/80' : 'bg-base-100 hover:bg-base-200'} card transition-all duration-300 rounded-lg p-3 w-[115px] h-[115px] flex flex-col items-center justify-between gap-1 flex-shrink-0 animate-in fade-in slide-in-from-left-2`}
+          className={`${isCurrentUserNextPick ? 'bg-accent' : 'bg-base-100 hover:bg-base-200'} card transition-all duration-300 rounded-lg p-3 w-[115px] h-[115px] flex flex-col items-center justify-between gap-1 flex-shrink-0 animate-in fade-in slide-in-from-left-2`}
           key={`pick-${team.pickNumber}`}
           style={{ animationDelay: `${index * 50}ms` }} // Stagger animations
         >

@@ -52,7 +52,7 @@ const CurrentDrafter: React.FC<CurrentDrafterProps> = ({
 
   return (
     <div
-      className={`flex flex-row items-center gap-2 ${isCurrentUser ? 'bg-accent' : 'bg-base-200'} rounded-lg p-4 mx-4 transition-all duration-300 ease-in-out ${
+      className={`flex flex-row items-center gap-2 ${isCurrentUser ? 'bg-secondary' : 'bg-base-200'} rounded-lg p-4 mx-4 transition-all duration-300 ease-in-out ${
         isVisible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"
       }`}
     >

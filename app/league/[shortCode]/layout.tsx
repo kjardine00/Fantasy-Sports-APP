@@ -4,7 +4,9 @@ import { requireAuth } from "@/lib/contexts/UserContext";
 import { LeagueProvider } from "./LeagueContext";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { MembersService } from "@/lib/services/league/members_service";
+import { findWeek } from "@/lib/database/queries/week_queries";
 import { League, LeagueMember, Profile } from "@/lib/types";
+import StartWeekAlertTrigger from "./StartWeekAlertTrigger";
 
 export const dynamic = 'force-dynamic';
 
@@ -42,13 +44,18 @@ export default async function LeagueLayout({
     console.error(allMembers.error);
   }
 
+  const weekResult = await findWeek();
+  const currentWeekNumber = weekResult.data?.week_number ?? null;
+
   return (
     <LeagueProvider
       league={league.data as League}
       leagueMember={leagueMember.data as LeagueMember}
       profile={profile as Profile}
       allMembers={(allMembers.data || []) as LeagueMember[]}
+      currentWeekNumber={currentWeekNumber}
     >
+      <StartWeekAlertTrigger />
       {children}
     </LeagueProvider>
   );

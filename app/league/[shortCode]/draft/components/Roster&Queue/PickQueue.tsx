@@ -165,7 +165,7 @@ const PickQueue = () => {
                         : handleDeletePlayer(queueItem.player_id)
                       }
                       className="min-w-16 max-w-32"
-                      variant={isOnTheClock ? "accent" : "error"}
+                      variant={isOnTheClock ? "primary" : "secondary"}
                       disabled={
                         (isOnTheClock && pickingPlayerId === queueItem.player_id) ||
                         (!isOnTheClock && deletingPlayerId === queueItem.player_id)

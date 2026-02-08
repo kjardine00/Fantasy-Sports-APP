@@ -9,6 +9,7 @@ interface LeagueContextType {
     profile: Profile;
     allMembers: LeagueMember[];
     isCommissioner: boolean;
+    currentWeekNumber: number | null;
   }
 
 const LeagueContext = createContext<LeagueContextType | undefined>(undefined);
@@ -19,6 +20,7 @@ interface LeagueProviderProps {
     leagueMember: LeagueMember;
     profile: Profile;
     allMembers: LeagueMember[];
+    currentWeekNumber?: number | null;
   }
 
   export const LeagueProvider: React.FC<LeagueProviderProps> = ({
@@ -27,6 +29,7 @@ interface LeagueProviderProps {
     leagueMember,
     profile,
     allMembers,
+    currentWeekNumber = null,
   }) => {
     const isCommissioner = leagueMember.role === "commissioner";
 
@@ -37,8 +40,9 @@ interface LeagueProviderProps {
         profile,
         allMembers,
         isCommissioner,
+        currentWeekNumber,
       }),
-      [league, leagueMember, profile, allMembers, isCommissioner]
+      [league, leagueMember, profile, allMembers, isCommissioner, currentWeekNumber]
     );
 
     return (

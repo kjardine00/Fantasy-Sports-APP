@@ -59,7 +59,8 @@ const RosterCard = ({
   setPendingTradesList: controlledSetPendingTradesList,
   onCloseTradesModal,
 }: RosterCardProps) => {
-  const { allMembers, leagueMember } = useLeague();
+  const { allMembers, leagueMember, league } = useLeague();
+  const startWeek = league?.start_week ?? 1;
   const otherTeams = useMemo(() => {
     return allMembers
       .filter((m) => m.id !== leagueMember.id && m.status !== "Deleted")
@@ -106,6 +107,13 @@ const RosterCard = ({
     initialWeekRef.current = week;
     initialRosterRef.current = roster;
   }, [week, roster]);
+
+  // Clamp selected week to league start week (don't show weeks before start_week)
+  useEffect(() => {
+    if (weekNumber < startWeek) {
+      setWeekNumber(startWeek);
+    }
+  }, [startWeek, weekNumber]);
 
   const MAX_WEEKS = 7;
 
@@ -280,7 +288,7 @@ const RosterCard = ({
   });
 
   const handleCopyLastWeek = useCallback(async () => {
-    if (weekNumber <= 1) return;
+    if (weekNumber <= startWeek) return;
     setCopyLastWeekLoading(true);
     try {
       const result = await copyLastWeekRosterAction(leagueId, userId, weekNumber);
@@ -297,7 +305,7 @@ const RosterCard = ({
     } finally {
       setCopyLastWeekLoading(false);
     }
-  }, [leagueId, userId, weekNumber, updateWeekCache]);
+  }, [leagueId, userId, weekNumber, startWeek, updateWeekCache]);
 
   // Derive display lineupState when not in edit mode - use localRoster instead of roster prop
   const displayLineupState = useMemo((): LineupState | null => {
@@ -369,7 +377,7 @@ const RosterCard = ({
       <div className="p-6 bg-base-200/50 rounded-xl">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <WeekRange week={weekNumber} setWeek={setWeekNumber} />
+            <WeekRange week={weekNumber} setWeek={setWeekNumber} minWeek={startWeek} />
             {weekNumber !== undefined && (
               <div className="pl-4 flex items-center gap-2" aria-label={`Week ${weekNumber} total score: ${weekTotalScore ?? "—"} points`}>
                 <span className="text-sm text-base-content/80 whitespace-nowrap">Week&apos;s Total Score:</span>
@@ -415,7 +423,7 @@ const RosterCard = ({
             )}
             {isOwnTeam && (
               <>
-                {weekNumber > 1 && (
+                {weekNumber > startWeek && (
                   <ButtonDefault
                     variant="secondary"
                     size="md"

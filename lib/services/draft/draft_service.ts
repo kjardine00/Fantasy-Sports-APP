@@ -52,9 +52,12 @@ export class DraftService {
     return success(data);
   }
 
-  static async getDraftByLeagueId(leagueId: string) {
+  static async getDraftByLeagueId(leagueId: string): Promise<Result<Draft | null>> {
     const { data, error } = await findByLeagueId(leagueId);
     if (error) {
+      if (error === "Draft not found") {
+        return success(null);
+      }
       console.error("❌ Failed to fetch draft data by league ID: " + error);
       return failure(error || "Failed to fetch draft data by league ID");
     }

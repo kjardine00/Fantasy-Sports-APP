@@ -47,7 +47,9 @@ const RostersPage = async ({ params }: RostersPageProps) => {
   }
 
   const members = membersResult.data || [];
-  const weekNumber = weekResult.data?.week_number ?? 1;
+  const globalWeek = weekResult.data?.week_number ?? 1;
+  const startWeek = league.start_week ?? 1;
+  const weekNumber = Math.max(globalWeek, startWeek);
 
   // Sort members so current user's team is first
   const sortedMembers = [...members].sort((a, b) => {

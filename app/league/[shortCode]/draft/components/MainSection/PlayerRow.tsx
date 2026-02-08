@@ -57,7 +57,7 @@ const PlayerRow = ({
         <div className="flex items-center justify-between gap-2">
           <span className="badge badge-sm badge-outline">{typeLabel}</span>
           <ButtonDefault
-            variant="accent"
+            variant="info"
             size="md"
             onClick={buttonSubmit}
             className="min-w-14 shrink-0"
