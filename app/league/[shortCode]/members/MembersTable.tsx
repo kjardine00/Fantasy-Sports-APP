@@ -62,7 +62,7 @@ const MembersTable = () => {
             <th>MANAGER NAME</th>
             <th></th>
             <th>TEAM NAME</th>
-            {isCommissioner && <th></th>}
+            <th></th>
           </tr>
         </thead>
         <tbody>

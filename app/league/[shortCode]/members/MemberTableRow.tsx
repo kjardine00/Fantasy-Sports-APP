@@ -29,6 +29,10 @@ const MemberTableRow = ({ member, userId, isCommissioner, canDeleteMembers, leag
   const memberIsCommissioner = member.role === "commissioner";
   const teamHref = member.id && !isEmptySlot ? `/league/${shortCode}/team/${member.id}` : null;
   
+  const isLeaveFlow = isCurrentUser && !memberIsCommissioner;
+  const showDeleteButton = isCommissioner && canDeleteMembers && !isCurrentUser && !memberIsCommissioner;
+  const showLeaveButton = isLeaveFlow && canDeleteMembers;
+
   const handleDeleteClick = () => {
     if (!member.user_id) {
       addAlert({
@@ -52,7 +56,9 @@ const MemberTableRow = ({ member, userId, isCommissioner, canDeleteMembers, leag
       const result = await deleteMemberAction(member.user_id, leagueId);
       if (result.success) {
         addAlert({
-          message: `${member.manager_name} has been removed from the league`,
+          message: isLeaveFlow
+            ? "You have left the league"
+            : `${member.manager_name} has been removed from the league`,
           type: AlertType.SUCCESS,
           duration: 3000,
         });
@@ -128,40 +134,61 @@ const MemberTableRow = ({ member, userId, isCommissioner, canDeleteMembers, leag
           member.team_name
         )}
       </td>
-      {isCommissioner && (
-        <td>
-          {isEmptySlot ? (
-            ""
-          ) : memberIsCommissioner ? (
-            <span className="badge badge-md badge-outline">Commissioner</span>
-          ) : !canDeleteMembers ? (
-            ""
-          ) : (
-            <>
-              <ButtonDefault
-                variant="secondary"
-                size="sm"
-                onClick={handleDeleteClick}
-                disabled={isDeleting}
-              >
-                Delete
-              </ButtonDefault>
-              <ConfirmationModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                onConfirm={handleConfirmDelete}
-                title="Remove Manager"
-                description={`Are you sure you want to remove ${member.manager_name} from the league?`}
-                confirmText="Remove"
-                cancelText="Cancel"
-                variant="warning"
-                isLoading={isDeleting}
-                showIcon={true}
-              />
-            </>
-          )}
-        </td>
-      )}
+      <td>
+        {isEmptySlot ? (
+          ""
+        ) : memberIsCommissioner ? (
+          <span className="badge badge-md badge-outline">Commissioner</span>
+        ) : showLeaveButton ? (
+          <>
+            <ButtonDefault
+              variant="secondary"
+              size="sm"
+              onClick={handleDeleteClick}
+              disabled={isDeleting}
+            >
+              Leave League
+            </ButtonDefault>
+            <ConfirmationModal
+              isOpen={isModalOpen}
+              onClose={() => setIsModalOpen(false)}
+              onConfirm={handleConfirmDelete}
+              title="Leave League"
+              description="Are you sure you want to leave the league?"
+              confirmText="Leave League"
+              cancelText="Cancel"
+              variant="warning"
+              isLoading={isDeleting}
+              showIcon={true}
+            />
+          </>
+        ) : showDeleteButton ? (
+          <>
+            <ButtonDefault
+              variant="secondary"
+              size="sm"
+              onClick={handleDeleteClick}
+              disabled={isDeleting}
+            >
+              Delete
+            </ButtonDefault>
+            <ConfirmationModal
+              isOpen={isModalOpen}
+              onClose={() => setIsModalOpen(false)}
+              onConfirm={handleConfirmDelete}
+              title="Remove Manager"
+              description={`Are you sure you want to remove ${member.manager_name} from the league?`}
+              confirmText="Remove"
+              cancelText="Cancel"
+              variant="warning"
+              isLoading={isDeleting}
+              showIcon={true}
+            />
+          </>
+        ) : (
+          ""
+        )}
+      </td>
     </tr>
   );
 };
