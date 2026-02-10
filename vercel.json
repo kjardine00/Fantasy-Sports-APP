@@ -1,3 +1,8 @@
 {
-
+  "crons": [
+    {
+      "path": "/api/cron/update-matchup-winners",
+      "schedule": "0 5 * * 1"
+    }
+  ]
 }

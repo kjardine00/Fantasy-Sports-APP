@@ -14,5 +14,4 @@ update vercel.json for cron
 
 [] Create an admin pannel that lets me easily import match data dev only
 
-[] Delete League functions, leave league functions
 
