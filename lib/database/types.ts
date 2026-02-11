@@ -657,6 +657,7 @@ export type Database = {
       }
       real_teams: {
         Row: {
+          api_uuid: string | null
           created_at: string | null
           id: string
           jersey: string | null
@@ -669,6 +670,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          api_uuid?: string | null
           created_at?: string | null
           id?: string
           jersey?: string | null
@@ -681,6 +683,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          api_uuid?: string | null
           created_at?: string | null
           id?: string
           jersey?: string | null
