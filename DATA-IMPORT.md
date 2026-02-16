@@ -115,7 +115,7 @@ Wire “View Games” to the same match detail and `matchId` you’ll use for �
 ### 5.2 Insert into `api_matches`
 
 - Build rows: `match_uuid = matchId`, `team1_id = team1Id`, `team2_id = team2Id` (or map to `real_teams.id`/`api_uuid` per 1.1 if you store internal IDs).
-- Call `upsertManyWithServiceRole([row])` (or existing api_matches upsert) so the match is recorded.
+- Call `upsertManyWithServiceRole([row])` (or existing api_matches upsert) so the match is recorded. **We don't need to upsert we should only need INSERT**
 
 ### 5.3 Aggregate stats and insert `player_weekly`
 
@@ -163,33 +163,3 @@ Wire “View Games” to the same match detail and `matchId` you’ll use for �
 4. **View Games:** Parse games with csv-parser, tabs + tables, dropdowns, `rowToPlayerMap`, auto-fill same player across games, enable Submit when complete (4.1–4.4).
 5. **Submit:** Insert `api_matches`, aggregate stats per player, build `player_weekly` rows, call upsert/insert, then success/error handling (5.1–5.4).
 6. **Polish:** API proxy if needed, centralize stat mapping, and align existing dev page with this flow (6.1–6.4).
-
-
-
-TODO:
-
-Sort matches by date
-Cleanup each component
-
-
-DATA we have from db
-real_teams
-players
-api_matches
-
-DATA we have from api
-/data/api/matches
-  -matchid
-  -scheduledDate
-  -team1Id
-  -team2Id
-/data/api/matches/{matchId}
-  -matchid
-  -scheduledDate
-  -team1Id
-  -team2Id
-  -games[0]
-
-
-player selector
-filter by where team1Id or team2Id from /data/api/matches/{matchId} === players

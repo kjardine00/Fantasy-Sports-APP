@@ -42,6 +42,14 @@ const DevPage = () => {
     rowToPlayerMap,
     handleRowPlayerChange,
     canSubmitGames,
+    selectedWeek,
+    setSelectedWeek,
+    loadingSubmit,
+    submitError,
+    submitApiMatch,
+    submitModalOpen,
+    setSubmitModalOpen,
+    setSubmitError,
     pullMatches,
   } = useDev();
 
@@ -85,6 +93,14 @@ const DevPage = () => {
         rowToPlayerMap={rowToPlayerMap}
         handleRowPlayerChange={handleRowPlayerChange}
         canSubmitGames={canSubmitGames}
+        selectedWeek={selectedWeek}
+        setSelectedWeek={setSelectedWeek}
+        loadingSubmit={loadingSubmit}
+        submitError={submitError}
+        submitApiMatch={submitApiMatch}
+        submitModalOpen={submitModalOpen}
+        setSubmitModalOpen={setSubmitModalOpen}
+        setSubmitError={setSubmitError}
         players={players}
         activeGameKey={activeGameKey}
         setActiveGameKey={setActiveGameKey}

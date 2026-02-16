@@ -33,6 +33,13 @@ export function useDev() {
   const [matchDetailError, setMatchDetailError] = useState<string | null>(null);
   /** Phase 4.4: Row → player mapping. Key: matchId|gameKey|rowIndex, value: players.id. */
   const [rowToPlayerMap, setRowToPlayerMap] = useState<Record<string, string>>({});
+  /** Phase 5.1: Week number for player_weekly (1–7). */
+  const [selectedWeek, setSelectedWeek] = useState<number>(1);
+  /** Phase 5.2/5.4: Submit Games (api_matches insert) loading and error. */
+  const [loadingSubmit, setLoadingSubmit] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  /** Phase 5.4: Confirm modal open (preview before submit). */
+  const [submitModalOpen, setSubmitModalOpen] = useState(false);
 
   /** Phase 4.1: Selected match detail (reused from matchDetailResponses). Single source of truth for View Games / Submit Games. */
   const selectedMatchDetail = useMemo(
@@ -212,6 +219,74 @@ export function useDev() {
   );
 
   /**
+   * Phase 5.2 + 5.3: Insert api_matches, then aggregate and upsert player_weekly for selected week.
+   * On success, refetches apiMatches so this match is no longer "new".
+   */
+  const submitApiMatch = useCallback(async () => {
+    if (!selectedMatchDetail || !selectedMatchId) return;
+    setSubmitError(null);
+    setLoadingSubmit(true);
+    try {
+      const matchRes = await fetch("/api/dev/api-matches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          match_uuid: selectedMatchDetail.matchId,
+          team1_id: selectedMatchDetail.team1Id ?? "",
+          team2_id: selectedMatchDetail.team2Id ?? "",
+        }),
+      });
+      const matchJson = await matchRes.json();
+      if (!matchRes.ok) {
+        setSubmitError(matchJson.error ?? "Failed to save match");
+        return;
+      }
+      if (!matchJson.success) {
+        setSubmitError(matchJson.error ?? "Failed to save match");
+        return;
+      }
+
+      const weeklyRes = await fetch("/api/dev/player-weekly", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          week_number: selectedWeek,
+          selected_match_id: selectedMatchId,
+          row_to_player_map: rowToPlayerMap,
+          current_parsed_games: currentParsedGames,
+        }),
+      });
+      const weeklyJson = await weeklyRes.json();
+      if (!weeklyRes.ok) {
+        setSubmitError(weeklyJson.error ?? "Failed to save player weekly stats");
+        return;
+      }
+      if (!weeklyJson.success) {
+        setSubmitError(weeklyJson.error ?? "Failed to save player weekly stats");
+        return;
+      }
+
+      setApiMatches((prev) => [...prev, selectedMatchId]);
+      setNewMatches((prev) => prev.filter((m) => m.matchId !== selectedMatchId));
+      setMatchDetailResponses((prev) =>
+        prev.filter((m) => m.matchId !== selectedMatchId)
+      );
+      setSelectedMatchId(null);
+      setSubmitModalOpen(false);
+    } catch (e) {
+      setSubmitError(e instanceof Error ? e.message : "Failed to save");
+    } finally {
+      setLoadingSubmit(false);
+    }
+  }, [
+    selectedMatchDetail,
+    selectedMatchId,
+    selectedWeek,
+    rowToPlayerMap,
+    currentParsedGames,
+  ]);
+
+  /**
    * Phase 3.2: Fetch matches list only; filter by apiMatches, store as newMatches.
    * Match detail (GET /api/matches/{matchId}) is fetched only when user clicks "View Games".
    */
@@ -270,6 +345,14 @@ export function useDev() {
     setRowToPlayerMap,
     handleRowPlayerChange,
     canSubmitGames,
+    selectedWeek,
+    setSelectedWeek,
+    loadingSubmit,
+    submitError,
+    submitApiMatch,
+    submitModalOpen,
+    setSubmitModalOpen,
+    setSubmitError,
     pullMatches,
   };
 }

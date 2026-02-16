@@ -2,8 +2,15 @@ import { findByNamesAndTeamsWithServiceRole } from "@/lib/database/queries/playe
 import {
   insertManyWithServiceRole,
 } from "@/lib/database/queries/player_weekly_queries";
+import {
+  CSV_NUMERIC_KEYS,
+  aggToPlayerWeeklyInsert,
+  buildPlayerWeeklyFromRowToPlayerMap,
+} from "@/lib/services/player/player_weekly_aggregation";
 import { PlayerWeeklyInsert } from "@/lib/types";
 import { Result, failure, success } from "@/lib/types";
+
+export { buildPlayerWeeklyFromRowToPlayerMap } from "@/lib/services/player/player_weekly_aggregation";
 
 /**
  * One row from parsed-match-games (e.g. game1[i]). Keys match API/CSV headers.
@@ -54,31 +61,7 @@ export type ParsedMatchGames = {
   [gameKey: string]: ParsedMatchGameRow[];
 };
 
-const NUMERIC_KEYS: (keyof ParsedMatchGameRow)[] = [
-  "Singles",
-  "Doubles",
-  "Triples",
-  "Homeruns",
-  "Walks (4 Balls)",
-  "Walks (Hit)",
-  "RBI",
-  "Runs",
-  "Successful Bunts",
-  "Sac Flys",
-  "Strikeouts",
-  "GIDP",
-  "Bases Stolen",
-  "Big Plays",
-  "Bobbles",
-  "Wall Jumps",
-  "Earned Runs",
-  "Batters Walked",
-  "Batters Hit",
-  "Hits Allowed",
-  "Outs Pitched",
-  "Strikeouts Pitched",
-  "Win",
-];
+const NUMERIC_KEYS: (keyof ParsedMatchGameRow)[] = [...CSV_NUMERIC_KEYS];
 
 function getNum(row: ParsedMatchGameRow, key: keyof ParsedMatchGameRow): number {
   const v = row[key];
@@ -129,33 +112,7 @@ function aggregatedToPlayerWeeklyInsert(
   playerId: string,
   weekNumber: number
 ): PlayerWeeklyInsert {
-  return {
-    player_id: playerId,
-    week_number: weekNumber,
-    singles: agg["Singles"] ?? null,
-    doubles: agg["Doubles"] ?? null,
-    triples: agg["Triples"] ?? null,
-    homeruns: agg["Homeruns"] ?? null,
-    walks: agg["Walks (4 Balls)"] ?? null,
-    walkshit: agg["Walks (Hit)"] ?? null,
-    runsbattedin: agg["RBI"] ?? null,
-    runs: agg["Runs"] ?? null,
-    successfulbunts: agg["Successful Bunts"] ?? null,
-    sacrificeflys: agg["Sac Flys"] ?? null,
-    strikeouts: agg["Strikeouts"] ?? null,
-    gidp: agg["GIDP"] ?? null,
-    steals: agg["Bases Stolen"] ?? null,
-    bigplays: agg["Big Plays"] ?? null,
-    bobbles: agg["Bobbles"] ?? null,
-    walljumps: agg["Wall Jumps"] ?? null,
-    earnedruns: agg["Earned Runs"] ?? null,
-    walksallowed: agg["Batters Walked"] ?? null,
-    battershit: agg["Batters Hit"] ?? null,
-    hitsallowed: agg["Hits Allowed"] ?? null,
-    outspitched: agg["Outs Pitched"] ?? null,
-    strikeoutspitching: agg["Strikeouts Pitched"] ?? null,
-    wins: agg["Win"] ?? null,
-  };
+  return aggToPlayerWeeklyInsert(agg, playerId, weekNumber);
 }
 
 export type IngestFromParsedMatchGamesResult = {

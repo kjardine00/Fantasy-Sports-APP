@@ -22,4 +22,5 @@
 
 **UI**
 - `activeGameKey`, `setActiveGameKey` — which game tab (game1/game2/game3)
+- `selectedWeek`, `setSelectedWeek` — week number 1–7 for player_weekly (Phase 5.1)
 - `formatScheduledDate(iso)` — format match date for display
