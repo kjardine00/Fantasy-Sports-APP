@@ -8,6 +8,7 @@ export interface RosterDisplayPlayer {
   
   // From players (via join)
   player_name: string | null;
+  player_nickname: string | null;
   player_team: string | null;
   player_team_id: string | null;
 }
