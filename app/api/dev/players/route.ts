@@ -21,6 +21,7 @@ export async function GET() {
     team: p.team,
     team_id: p.team_id ?? undefined,
     nickname: (p as { nickname?: string | null }).nickname ?? undefined,
+    character_id: p.character_id ?? undefined,
   }));
   return NextResponse.json({ success: true, data });
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { upsertManyWithServiceRole } from "@/lib/database/queries/player_weekly_queries";
+import { insertManyWithServiceRole } from "@/lib/database/queries/player_weekly_queries";
 import { buildPlayerWeeklyFromRowToPlayerMap } from "@/lib/services/player/player_weekly_service";
 
 type Body = {
@@ -11,8 +11,8 @@ type Body = {
 
 /**
  * POST /api/dev/player-weekly
- * Phase 5.3: Aggregate stats per player from rowToPlayerMap + currentParsedGames,
- * then upsert player_weekly rows for the given week.
+ * Phase 5.3: Aggregate stats per (Character Name, Team) from rowToPlayerMap + currentParsedGames,
+ * then insert player_weekly rows for the given week. Uses insert (no unique on player_id,week_number).
  * Body: { week_number, selected_match_id, row_to_player_map, current_parsed_games }
  */
 export async function POST(request: Request) {
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     });
   }
 
-  const result = await upsertManyWithServiceRole(rows);
+  const result = await insertManyWithServiceRole(rows);
   if (result.error) {
     return NextResponse.json(
       { success: false, error: result.error },

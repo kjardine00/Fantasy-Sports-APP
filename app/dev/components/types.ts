@@ -31,11 +31,12 @@ export type CurrentParsedGames = Record<
 >;
 
 // --- Dev UI: players for dropdowns ---
-/** Player row for dev dropdowns: id, name, team, optional nickname. */
+/** Player row for dev dropdowns: id, name, team, optional nickname, character_id. */
 export interface DevPlayer {
   id: string;
   name: string;
   team: string | null;
   team_id?: string | null;
   nickname?: string | null;
+  character_id?: number | null;
 }

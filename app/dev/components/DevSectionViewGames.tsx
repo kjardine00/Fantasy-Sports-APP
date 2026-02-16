@@ -105,10 +105,24 @@ export function DevSectionViewGames({
     const playersById = new Map(players.map((p) => [p.id, p]));
     return {
       apiMatchRow,
-      playerWeeklyRows: playerWeeklyRows.map((row) => ({
-        ...row,
-        playerName: playersById.get(row.player_id)?.name ?? row.player_id,
-      })),
+      playerWeeklyRows: playerWeeklyRows.map((row) => {
+        const p = playersById.get(row.player_id);
+        const name = p?.name ?? row.player_id;
+        const nickname = p?.nickname ?? null;
+        const characterId = p?.character_id ?? null;
+        const suffix =
+          nickname != null && characterId != null
+            ? ` (${nickname}, ${characterId})`
+            : nickname != null
+              ? ` (${nickname})`
+              : characterId != null
+                ? ` (${characterId})`
+                : "";
+        return {
+          ...row,
+          playerName: `${name}${suffix}`,
+        };
+      }),
     };
   }, [
     selectedMatchDetail,
@@ -278,7 +292,7 @@ export function DevSectionViewGames({
                 }}
               >
                 <div
-                  className="max-h-[95vh] w-full max-w-7xl overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 p-6 shadow-xl"
+                  className="max-h-[95vh] w-full max-w-[95vw] overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-900 p-6 shadow-xl"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <h2 id="submit-modal-title" className="text-lg font-medium mb-3">
