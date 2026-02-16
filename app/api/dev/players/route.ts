@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { findAll } from "@/lib/database/queries/players_queries";
+import type { DevPlayer } from "@/app/dev/components/types";
+
+/**
+ * GET /api/dev/players
+ * Returns players as DevPlayer[] (id, name, team, team_id) for the data import dropdowns.
+ */
+export async function GET() {
+  const result = await findAll();
+  if (result.error) {
+    return NextResponse.json(
+      { success: false, error: result.error },
+      { status: 500 }
+    );
+  }
+  const rows = result.data ?? [];
+  const data: DevPlayer[] = rows.map((p) => ({
+    id: p.id,
+    name: p.name,
+    team: p.team,
+    team_id: p.team_id ?? undefined,
+  }));
+  return NextResponse.json({ success: true, data });
+}

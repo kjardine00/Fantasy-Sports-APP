@@ -4,6 +4,7 @@
  */
 
 export const TABLES = {
+    API_MATCHES: "api_matches",
     DRAFT_PICKS: "draft_picks",
     DRAFT_QUEUES: "draft_queues",
     DRAFTS: "drafts",

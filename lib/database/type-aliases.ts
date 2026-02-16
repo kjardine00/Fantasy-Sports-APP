@@ -4,6 +4,7 @@ import type { Database } from './types';
 
 // Table row types
 export type AdminSettings = Database['public']['Tables']['admin_settings']['Row'];
+export type ApiMatch = Database['public']['Tables']['api_matches']['Row'];
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 export type League = Database['public']['Tables']['leagues']['Row'];
 export type Draft = Database['public']['Tables']['drafts']['Row'];
@@ -22,6 +23,7 @@ export type Week = Database['public']['Tables']['weeks']['Row'];
 
 // Insert types
 export type AdminSettingsInsert = Database['public']['Tables']['admin_settings']['Insert'];
+export type ApiMatchInsert = Database['public']['Tables']['api_matches']['Insert'];
 export type ProfileInsert = Database['public']['Tables']['profiles']['Insert'];
 export type LeagueInsert = Database['public']['Tables']['leagues']['Insert'];
 export type DraftInsert = Database['public']['Tables']['drafts']['Insert'];
@@ -40,6 +42,7 @@ export type WeekInsert = Database['public']['Tables']['weeks']['Insert'];
 
 // Update types
 export type AdminSettingsUpdate = Database['public']['Tables']['admin_settings']['Update'];
+export type ApiMatchUpdate = Database['public']['Tables']['api_matches']['Update'];
 export type ProfileUpdate = Database['public']['Tables']['profiles']['Update'];
 export type LeagueUpdate = Database['public']['Tables']['leagues']['Update'];
 export type DraftUpdate = Database['public']['Tables']['drafts']['Update'];

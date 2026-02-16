@@ -29,6 +29,27 @@ export type Database = {
         }
         Relationships: []
       }
+      api_matches: {
+        Row: {
+          match_uuid: string
+          team1_id: string
+          team2_id: string
+          created_at: string
+        }
+        Insert: {
+          match_uuid: string
+          team1_id: string
+          team2_id: string
+          created_at?: string
+        }
+        Update: {
+          match_uuid?: string
+          team1_id?: string
+          team2_id?: string
+          created_at?: string
+        }
+        Relationships: []
+      }
       draft_picks: {
         Row: {
           created_at: string | null

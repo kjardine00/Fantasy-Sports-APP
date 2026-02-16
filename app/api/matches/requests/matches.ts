@@ -1,4 +1,5 @@
 const MATCHES_API_URL = "https://twitchassblast.com/api/data/matches";
+const MARIOBASEBALL_MATCHES_URL = "https://mariobaseball.tv/api/data/matches";
 
 export type Match = {
   matchId: string;
@@ -18,6 +19,29 @@ export type Match = {
  */
 export async function fetchMatches(): Promise<Match[]> {
   const response = await fetch(MATCHES_API_URL, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch matches: ${response.status} ${response.statusText}`
+    );
+  }
+
+  const data = (await response.json()) as Match[];
+  return data;
+}
+
+/**
+ * Fetches the list of matches from mariobaseball.tv with status=confirmed.
+ * Used by the dev data import tool (GET mariobaseball.tv/api/data/matches?status=confirmed).
+ */
+export async function fetchMatchesMarioBaseballConfirmed(): Promise<Match[]> {
+  const url = `${MARIOBASEBALL_MATCHES_URL}?status=confirmed`;
+  const response = await fetch(url, {
     method: "GET",
     headers: {
       Accept: "application/json",

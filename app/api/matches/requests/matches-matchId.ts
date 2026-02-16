@@ -1,4 +1,4 @@
-const MATCH_BY_ID_API_BASE = "https://twitchassblast.com/api/data/matches";
+const MATCH_BY_ID_API_BASE = "https://mariobaseball.tv/api/data/matches";
 
 export type MatchWithGames = {
   matchId: string;
