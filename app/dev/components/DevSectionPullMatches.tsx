@@ -69,7 +69,13 @@ export function DevSectionPullMatches({
               </tr>
             </thead>
             <tbody>
-              {newMatches.map((m) => (
+              {[...newMatches]
+                .sort(
+                  (a, b) =>
+                    new Date(a.scheduledDate).getTime() -
+                    new Date(b.scheduledDate).getTime()
+                )
+                .map((m) => (
                 <tr key={m.matchId} className="border-t border-zinc-200 dark:border-zinc-600">
                   <td className="border border-zinc-200 dark:border-zinc-600 px-2 py-1.5 font-mono text-xs">{m.matchId}</td>
                   <td className="border border-zinc-200 dark:border-zinc-600 px-2 py-1.5">{getRealTeamNameByApiId(m.team1Id ?? "")}</td>

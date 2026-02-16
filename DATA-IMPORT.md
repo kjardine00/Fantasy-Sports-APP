@@ -163,3 +163,33 @@ Wire “View Games” to the same match detail and `matchId` you’ll use for �
 4. **View Games:** Parse games with csv-parser, tabs + tables, dropdowns, `rowToPlayerMap`, auto-fill same player across games, enable Submit when complete (4.1–4.4).
 5. **Submit:** Insert `api_matches`, aggregate stats per player, build `player_weekly` rows, call upsert/insert, then success/error handling (5.1–5.4).
 6. **Polish:** API proxy if needed, centralize stat mapping, and align existing dev page with this flow (6.1–6.4).
+
+
+
+TODO:
+
+Sort matches by date
+Cleanup each component
+
+
+DATA we have from db
+real_teams
+players
+api_matches
+
+DATA we have from api
+/data/api/matches
+  -matchid
+  -scheduledDate
+  -team1Id
+  -team2Id
+/data/api/matches/{matchId}
+  -matchid
+  -scheduledDate
+  -team1Id
+  -team2Id
+  -games[0]
+
+
+player selector
+filter by where team1Id or team2Id from /data/api/matches/{matchId} === players
