@@ -11,6 +11,8 @@ interface DevSectionViewGamesProps {
   selectedMatchId: string | null;
   setSelectedMatchId: (id: string | null) => void;
   selectedMatchDetail: ApiMatchDetailResponse | null;
+  loadingMatchDetail: boolean;
+  matchDetailError: string | null;
   currentParsedGames: CurrentParsedGames;
   rowToPlayerMap: Record<string, string>;
   handleRowPlayerChange: (rowKey: string, playerId: string) => void;
@@ -27,6 +29,8 @@ export function DevSectionViewGames({
   selectedMatchId,
   setSelectedMatchId,
   selectedMatchDetail,
+  loadingMatchDetail,
+  matchDetailError,
   currentParsedGames,
   rowToPlayerMap,
   handleRowPlayerChange,
@@ -42,16 +46,22 @@ export function DevSectionViewGames({
     <section className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 bg-zinc-50 dark:bg-zinc-900/50">
       <h2 className="text-lg font-medium mb-2">Phase 4.1 — View Games (entry)</h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
-        &quot;View Games&quot; sets selected match; detail is reused from{" "}
-        <code className="bg-zinc-200 dark:bg-zinc-700 px-1 rounded">matchDetailResponses</code>.
+        Match detail is fetched when you click &quot;View Games&quot; (only when needed).
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <p className="text-sm text-zinc-600 dark:text-zinc-400">
           Selected: <strong className="font-mono">{selectedMatchId}</strong>
-          {selectedMatchDetail ? (
+          {loadingMatchDetail && (
+            <> · Detail: <strong className="text-zinc-500">loading…</strong></>
+          )}
+          {matchDetailError && !loadingMatchDetail && (
+            <> · Detail: <strong className="text-red-600 dark:text-red-400">error — {matchDetailError}</strong></>
+          )}
+          {selectedMatchDetail && !loadingMatchDetail && (
             <> · Detail: <strong>loaded</strong> (scheduled {formatScheduledDate(selectedMatchDetail.scheduledDate)})</>
-          ) : (
-            <> · Detail: <strong className="text-amber-600 dark:text-amber-400">not found</strong> (match not in loaded details)</>
+          )}
+          {!selectedMatchDetail && !loadingMatchDetail && !matchDetailError && (
+            <> · Detail: <strong className="text-amber-600 dark:text-amber-400">waiting…</strong></>
           )}
         </p>
         <button

@@ -36,6 +36,8 @@ const DevPage = () => {
     selectedMatchId,
     setSelectedMatchId,
     selectedMatchDetail,
+    loadingMatchDetail,
+    matchDetailError,
     currentParsedGames,
     rowToPlayerMap,
     handleRowPlayerChange,
@@ -63,7 +65,7 @@ const DevPage = () => {
         loadingMatches={loadingMatches}
         matchesError={matchesError}
         matchesResponseCount={matchesResponse?.length ?? null}
-        newMatchesCount={newMatches.length}
+        newMatches={newMatches}
         matchDetailResponses={matchDetailResponses}
         selectedMatchId={selectedMatchId}
         setSelectedMatchId={setSelectedMatchId}
@@ -76,6 +78,8 @@ const DevPage = () => {
         selectedMatchId={selectedMatchId}
         setSelectedMatchId={setSelectedMatchId}
         selectedMatchDetail={selectedMatchDetail}
+        loadingMatchDetail={loadingMatchDetail}
+        matchDetailError={matchDetailError}
         currentParsedGames={currentParsedGames}
         rowToPlayerMap={rowToPlayerMap}
         handleRowPlayerChange={handleRowPlayerChange}

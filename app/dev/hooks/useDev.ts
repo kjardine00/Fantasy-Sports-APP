@@ -29,6 +29,8 @@ export function useDev() {
   const [newMatches, setNewMatches] = useState<ApiMatchListEntry[]>([]);
   const [matchDetailResponses, setMatchDetailResponses] = useState<ApiMatchDetailResponse[]>([]);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  const [loadingMatchDetail, setLoadingMatchDetail] = useState(false);
+  const [matchDetailError, setMatchDetailError] = useState<string | null>(null);
   /** Phase 4.4: Row → player mapping. Key: matchId|gameKey|rowIndex, value: players.id. */
   const [rowToPlayerMap, setRowToPlayerMap] = useState<Record<string, string>>({});
 
@@ -102,6 +104,44 @@ export function useDev() {
     setRowToPlayerMap({});
   }, [selectedMatchId]);
 
+  /** Fetch match detail only when user clicks "View Games" (lazy load to avoid excess API calls). */
+  useEffect(() => {
+    if (!selectedMatchId) return;
+    const alreadyHave = matchDetailResponses.some((m) => m.matchId === selectedMatchId);
+    if (alreadyHave) return;
+
+    let cancelled = false;
+    setMatchDetailError(null);
+    setLoadingMatchDetail(true);
+
+    (async () => {
+      try {
+        const res = await fetch(`/api/matches/${selectedMatchId}`);
+        const json = await res.json();
+        if (cancelled) return;
+        if (!res.ok) {
+          setMatchDetailError(json.error ?? `Failed to fetch match ${selectedMatchId}`);
+          return;
+        }
+        if (!json.success || json.data == null) {
+          setMatchDetailError(`Invalid detail response for match ${selectedMatchId}`);
+          return;
+        }
+        setMatchDetailResponses((prev) => [...prev, json.data as ApiMatchDetailResponse]);
+      } catch (e) {
+        if (!cancelled) {
+          setMatchDetailError(e instanceof Error ? e.message : "Failed to fetch match detail");
+        }
+      } finally {
+        if (!cancelled) setLoadingMatchDetail(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedMatchId, matchDetailResponses]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -172,9 +212,8 @@ export function useDev() {
   );
 
   /**
-   * Phase 3.2: Fetch matches list, filter by apiMatches, store as newMatches.
-   * Phase 3.3: For each new match, fetch detail (GET /api/matches/{matchId}) sequentially;
-   * collect into matchDetailResponses. Show loading/error globally.
+   * Phase 3.2: Fetch matches list only; filter by apiMatches, store as newMatches.
+   * Match detail (GET /api/matches/{matchId}) is fetched only when user clicks "View Games".
    */
   const pullMatches = useCallback(async () => {
     setMatchesError(null);
@@ -196,24 +235,6 @@ export function useDev() {
       const existingSet = new Set(apiMatches);
       const filtered = list.filter((m) => !existingSet.has(m.matchId));
       setNewMatches(filtered);
-
-      const details: ApiMatchDetailResponse[] = [];
-      for (const m of filtered) {
-        const detailRes = await fetch(`/api/matches/${m.matchId}`);
-        const detailJson = await detailRes.json();
-        if (!detailRes.ok) {
-          setMatchesError(detailJson.error ?? `Failed to fetch match ${m.matchId}`);
-          setMatchDetailResponses(details);
-          return;
-        }
-        if (!detailJson.success || detailJson.data == null) {
-          setMatchesError(`Invalid detail response for match ${m.matchId}`);
-          setMatchDetailResponses(details);
-          return;
-        }
-        details.push(detailJson.data as ApiMatchDetailResponse);
-      }
-      setMatchDetailResponses(details);
     } catch (e) {
       setMatchesError(e instanceof Error ? e.message : "Failed to fetch matches");
     } finally {
@@ -242,6 +263,8 @@ export function useDev() {
     selectedMatchId,
     setSelectedMatchId,
     selectedMatchDetail,
+    loadingMatchDetail,
+    matchDetailError,
     currentParsedGames,
     rowToPlayerMap,
     setRowToPlayerMap,
