@@ -281,6 +281,7 @@ const RosterCard = ({
     leagueId,
     userId,
     weekNumber,
+    startingPlayers: league?.starting_players ?? 8,
     onSaveSuccess: (savedRoster) => {
       // Update cache with saved roster
       updateWeekCache(weekNumber, savedRoster);
@@ -307,6 +308,9 @@ const RosterCard = ({
     }
   }, [leagueId, userId, weekNumber, startWeek, updateWeekCache]);
 
+  // Batting slots = starting_players - 1 (one slot is pitcher)
+  const battingSlotsCount = Math.max(0, (league?.starting_players ?? 8) - 1);
+
   // Derive display lineupState when not in edit mode - use localRoster instead of roster prop
   const displayLineupState = useMemo((): LineupState | null => {
     if (editMode && lineupState) {
@@ -332,11 +336,11 @@ const RosterCard = ({
       pitchingSlots[0] = { EnrichedPlayer: pitchers[0] };
     }
 
-    const battingSlots: Array<{ EnrichedPlayer: EnrichedRosterPlayer | null }> = Array(6)
+    const battingSlots: Array<{ EnrichedPlayer: EnrichedRosterPlayer | null }> = Array(battingSlotsCount)
       .fill(null)
       .map(() => ({ EnrichedPlayer: null }));
     activePlayers.forEach((player, index) => {
-      if (index < 6) {
+      if (index < battingSlotsCount) {
         battingSlots[index] = { EnrichedPlayer: player };
       }
     });
@@ -347,11 +351,11 @@ const RosterCard = ({
       pitching: pitchingSlots,
       limits: {
         bench: null,
-        batting: 6,
+        batting: battingSlotsCount,
         pitching: 1,
       },
     };
-  }, [editMode, lineupState, localRoster]);
+  }, [editMode, lineupState, localRoster, battingSlotsCount]);
 
   /** Sum of player_weekly points for players who are locked and in batting/pitching (not bench). */
   const weekTotalScore = useMemo(() => {

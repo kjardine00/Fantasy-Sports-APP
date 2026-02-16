@@ -46,6 +46,7 @@ interface PlayerRowProps {
 
 const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, playerWeekly = null, playerWeeklyLoading = false, teamLogoUrl = null }: PlayerRowProps) => {
   const canDrag = editMode && !isLocked;
+  const displayName = player.nickname ?? player.name;
   
   const {
     attributes,
@@ -85,8 +86,8 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
       <div className="flex items-center justify-center gap-1">
         <img
           src={player.character_icon || getPlayerIcon(player.name) || ""}
-          alt={player.name}
-          className="w-12 h-12"
+          alt={displayName}
+          className="w-12 h-12 object-contain"
         />
         {isLocked && <Lock className="w-9 h-9 shrink-0" aria-hidden />}
       </div>
@@ -126,7 +127,7 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
           {teamLogoUrl ? <div className="relative z-10">{avatarContent}</div> : avatarContent}
         </td>
         <td {...dragHandlers} className={`${cellClassName} ${teamLogoUrl ? "relative z-10" : ""}`}>
-          <div className="text-sm">{player.name}</div>
+          <div className="text-sm">{displayName}</div>
         </td>
         {statColumns.map((col) => {
           // Total Pts = Batting + Pitching + Fielding (computed, not from DB)
@@ -167,14 +168,14 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
         <div className="flex items-center justify-center gap-1">
           <img
             src={player.character_icon || getPlayerIcon(player.name) || ""}
-            alt={player.name}
-            className="w-12 h-12"
+            alt={displayName}
+            className="w-12 h-12 object-contain"
           />
           {isLocked && <Lock className="w-9 h-9 shrink-0" aria-hidden />}
         </div>
       </td>
       <td {...dragHandlers} className={cellClassName}>
-        <div className="text-sm">{player.name}</div>
+        <div className="text-sm">{displayName}</div>
       </td>
       <td {...dragHandlers} className={cellClassName}>
         <div className="text-xs">{player.team_name || "N/A"}</div>
