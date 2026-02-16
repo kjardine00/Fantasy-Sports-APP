@@ -6,11 +6,13 @@ import type {
   CurrentParsedGames,
   DevPlayer,
 } from "./types";
+import type { RealTeam } from "@/lib/types";
 
 interface DevSectionViewGamesProps {
   selectedMatchId: string | null;
   setSelectedMatchId: (id: string | null) => void;
   selectedMatchDetail: ApiMatchDetailResponse | null;
+  realTeams: RealTeam[];
   loadingMatchDetail: boolean;
   matchDetailError: string | null;
   currentParsedGames: CurrentParsedGames;
@@ -29,6 +31,7 @@ export function DevSectionViewGames({
   selectedMatchId,
   setSelectedMatchId,
   selectedMatchDetail,
+  realTeams,
   loadingMatchDetail,
   matchDetailError,
   currentParsedGames,
@@ -41,6 +44,20 @@ export function DevSectionViewGames({
   formatScheduledDate,
 }: DevSectionViewGamesProps) {
   if (!selectedMatchId) return null;
+
+  const matchTeam1 = selectedMatchDetail
+    ? realTeams.find((t) => t.api_uuid === selectedMatchDetail.team1Id)
+    : undefined;
+  const matchTeam2 = selectedMatchDetail
+    ? realTeams.find((t) => t.api_uuid === selectedMatchDetail.team2Id)
+    : undefined;
+  const matchRealTeamIds = [matchTeam1?.id, matchTeam2?.id].filter(
+    (id): id is string => id != null
+  );
+  const playersInMatch =
+    matchRealTeamIds.length > 0
+      ? players.filter((p) => p.team_id != null && matchRealTeamIds.includes(p.team_id))
+      : players;
 
   return (
     <section className="rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 bg-zinc-50 dark:bg-zinc-900/50">
@@ -129,9 +146,9 @@ export function DevSectionViewGames({
                             className="w-full min-w-[180px] rounded border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-800 px-2 py-1 text-sm"
                           >
                             <option value="">— Select player —</option>
-                            {players.map((p) => (
+                            {playersInMatch.map((p) => (
                               <option key={p.id} value={p.id}>
-                                {p.nickname ? `${p.nickname} - ${p.name} - ${p.team ?? ""}` : `${p.name} - ${p.team ?? ""}`}
+                                {`${p.team ?? ""} -- ${p.nickname ?? ""} -- ${p.name}`}
                               </option>
                             ))}
                           </select>

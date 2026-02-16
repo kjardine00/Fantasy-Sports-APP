@@ -78,6 +78,7 @@ const DevPage = () => {
         selectedMatchId={selectedMatchId}
         setSelectedMatchId={setSelectedMatchId}
         selectedMatchDetail={selectedMatchDetail}
+        realTeams={realTeams}
         loadingMatchDetail={loadingMatchDetail}
         matchDetailError={matchDetailError}
         currentParsedGames={currentParsedGames}

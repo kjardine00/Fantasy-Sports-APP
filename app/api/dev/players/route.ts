@@ -4,7 +4,7 @@ import type { DevPlayer } from "@/app/dev/components/types";
 
 /**
  * GET /api/dev/players
- * Returns players as DevPlayer[] (id, name, team, team_id) for the data import dropdowns.
+ * Returns players as DevPlayer[] (id, name, team, team_id, nickname) for the data import dropdowns.
  */
 export async function GET() {
   const result = await findAll();
@@ -20,6 +20,7 @@ export async function GET() {
     name: p.name,
     team: p.team,
     team_id: p.team_id ?? undefined,
+    nickname: (p as { nickname?: string | null }).nickname ?? undefined,
   }));
   return NextResponse.json({ success: true, data });
 }
