@@ -93,13 +93,15 @@ const PickHistory = () => {
             ) : (
               picks.map((pick) => {
                 const teamName = teamNameMap.get(pick.user_id) || "Unknown Team";
-                const playerName = pick.player?.name;
-                
-                // Don't filter out picks - show them even if player data is missing
+                const characterName = pick.player?.name ?? "Unknown Player";
+                const displayName =
+                  pick.player?.nickname?.trim() || characterName;
+
                 return (
                   <PickCard
                     key={pick.id}
-                    name={playerName || "Unknown Player"}
+                    name={characterName}
+                    displayName={displayName}
                     draftedBy={teamName}
                     round={pick.round ?? 0}
                     pick={pick.pick_number ?? 0}

@@ -158,7 +158,12 @@ const PickQueue = () => {
                       alt={player.name}
                       className="w-10 h-10"
                     />
-                    <div className="text-lg flex-1">{player.name}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-lg truncate">{player.nickname?.trim() ? player.nickname : player.name}</div>
+                      {player.team_name && (
+                        <div className="text-xs opacity-70 truncate">{player.team_name}</div>
+                      )}
+                    </div>
                     <ButtonDefault
                       onClick={() => isOnTheClock 
                         ? handlePickPlayer(queueItem.player_id)
