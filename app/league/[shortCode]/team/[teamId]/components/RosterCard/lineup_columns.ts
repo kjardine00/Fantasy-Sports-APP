@@ -47,21 +47,30 @@ const PITCHING_RAW_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "hitsallowed", label: "H", tooltip: "Hits Allowed" },
 ];
 
+/** Fielder raw stats (scoring-rules.ts: Big Plays, Bobbles, Wall Jumps); keys match player_weekly. */
+export const FIELDER_RAW_STAT_COLUMNS: LineupStatColumn[] = [
+  { key: "bigplays", label: "BP", tooltip: "Big Plays" },
+  { key: "bobbles", label: "Bob", tooltip: "Bobbles" },
+  { key: "walljumps", label: "WJ", tooltip: "Wall Jumps" },
+];
+
 /**
- * Batting zone: stats + B-Pts, F-Pts, Total.
+ * Batting zone: stats + fielder raw + B-Pts, F-Pts, Total.
  */
 export const BATTING_STAT_COLUMNS: LineupStatColumn[] = [
   ...BATTING_RAW_STAT_COLUMNS,
+  ...FIELDER_RAW_STAT_COLUMNS,
   { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
   { key: "total_points", label: "Total", tooltip: "Total Points" },
 ];
 
 /**
- * Pitching zone: stats + P-Pts, F-Pts, Total.
+ * Pitching zone: stats + fielder raw + P-Pts, F-Pts, Total.
  */
 export const PITCHING_STAT_COLUMNS: LineupStatColumn[] = [
   ...PITCHING_RAW_STAT_COLUMNS,
+  ...FIELDER_RAW_STAT_COLUMNS,
   { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
   { key: "total_points", label: "Total", tooltip: "Total Points" },
