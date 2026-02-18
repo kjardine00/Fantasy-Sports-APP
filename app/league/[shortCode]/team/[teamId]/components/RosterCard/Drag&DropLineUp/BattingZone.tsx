@@ -58,6 +58,7 @@ const BattingZone = ({ slots, maxSlots, overTarget, editMode, weekNumber, player
                 weekNumber={weekNumber}
                 statColumns={BATTING_STAT_COLUMNS}
                 totalColumnCount={2 + BATTING_STAT_COLUMNS.length}
+                totalPointsMode="batting"
                 playerWeekly={
                   slot?.EnrichedPlayer?.player?.id
                     ? playerWeeklyByPlayerId[slot.EnrichedPlayer.player.id] ?? null

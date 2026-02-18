@@ -30,6 +30,9 @@ function formatStatValue(key: PlayerWeeklyStatKey, raw: number | string | null |
   return String(Math.round(num));
 }
 
+/** How to compute the "Total" column when col.key === "total_points". */
+export type TotalPointsMode = "all" | "batting" | "pitching";
+
 interface PlayerRowProps {
   player: EnrichedPlayer;
   isLocked?: boolean;
@@ -42,9 +45,23 @@ interface PlayerRowProps {
   playerWeeklyLoading?: boolean;
   /** When set, first cell shows team logo as row background (ProposeTradeModal-style layers) */
   teamLogoUrl?: string | null;
+  /** How to compute total_points: "all" = B+P+F, "batting" = hitter_score + fielder_points, "pitching" = pitching_score + fielder_points. Omit in zones that don't show Total. */
+  totalPointsMode?: TotalPointsMode;
 }
 
-const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, playerWeekly = null, playerWeeklyLoading = false, teamLogoUrl = null }: PlayerRowProps) => {
+function computeTotalPoints(
+  playerWeekly: PlayerWeekly,
+  mode: TotalPointsMode
+): number {
+  const h = playerWeekly.hitter_score ?? 0;
+  const p = playerWeekly.pitching_score ?? 0;
+  const f = playerWeekly.fielder_points ?? 0;
+  if (mode === "batting") return h + f;
+  if (mode === "pitching") return p + f;
+  return h + p + f;
+}
+
+const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, playerWeekly = null, playerWeeklyLoading = false, teamLogoUrl = null, totalPointsMode = "all" }: PlayerRowProps) => {
   const canDrag = editMode && !isLocked;
   const displayName = player.nickname ?? player.name;
   
@@ -130,14 +147,10 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
           <div className="text-sm">{displayName}</div>
         </td>
         {statColumns.map((col) => {
-          // Total Pts = Batting + Pitching + Fielding (computed, not from DB)
-          // Use Record cast so display-only keys (e.g. matches_played) are read from aggregated row
           const raw =
             col.key === "total_points" && playerWeekly
-              ? (playerWeekly.hitter_score ?? 0) +
-                (playerWeekly.pitching_score ?? 0) +
-                (playerWeekly.fielder_points ?? 0)
-              : (playerWeekly as Record<string, unknown> | null | undefined)?.[col.key];
+              ? computeTotalPoints(playerWeekly, totalPointsMode)
+              : playerWeekly?.[col.key as keyof PlayerWeekly];
           const display =
             playerWeeklyLoading && !playerWeekly
               ? "..."

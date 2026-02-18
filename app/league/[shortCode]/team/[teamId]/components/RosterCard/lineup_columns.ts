@@ -110,3 +110,7 @@ export const BENCH_TABLE_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "total_points", label: "Total", tooltip: "Total Points" },
   MATCHES_PLAYED_COLUMN,
 ];
+
+/** Bench table without Total column (used in BenchZone). */
+export const BENCH_TABLE_STAT_COLUMNS_NO_TOTAL: LineupStatColumn[] =
+  BENCH_TABLE_STAT_COLUMNS.filter((c) => c.key !== "total_points");
