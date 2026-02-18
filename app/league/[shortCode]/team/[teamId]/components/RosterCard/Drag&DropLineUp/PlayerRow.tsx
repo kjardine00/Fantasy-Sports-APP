@@ -131,12 +131,13 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
         </td>
         {statColumns.map((col) => {
           // Total Pts = Batting + Pitching + Fielding (computed, not from DB)
+          // Use Record cast so display-only keys (e.g. matches_played) are read from aggregated row
           const raw =
             col.key === "total_points" && playerWeekly
               ? (playerWeekly.hitter_score ?? 0) +
                 (playerWeekly.pitching_score ?? 0) +
                 (playerWeekly.fielder_points ?? 0)
-              : playerWeekly?.[col.key as keyof PlayerWeekly];
+              : (playerWeekly as Record<string, unknown> | null | undefined)?.[col.key];
           const display =
             playerWeeklyLoading && !playerWeekly
               ? "..."

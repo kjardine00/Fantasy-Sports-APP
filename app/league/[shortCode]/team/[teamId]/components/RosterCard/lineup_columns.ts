@@ -55,7 +55,16 @@ export const FIELDER_RAW_STAT_COLUMNS: LineupStatColumn[] = [
 ];
 
 /**
- * Batting zone: stats + fielder raw + B-Pts, F-Pts, Total.
+ * Matches Played: number of player_weekly rows aggregated for this player/week (display-only, not in DB).
+ */
+const MATCHES_PLAYED_COLUMN: LineupStatColumn = {
+  key: "matches_played",
+  label: "MP",
+  tooltip: "Matches Played",
+};
+
+/**
+ * Batting zone: stats + fielder raw + B-Pts, F-Pts, Total, MP.
  */
 export const BATTING_STAT_COLUMNS: LineupStatColumn[] = [
   ...BATTING_RAW_STAT_COLUMNS,
@@ -63,10 +72,11 @@ export const BATTING_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
   { key: "total_points", label: "Total", tooltip: "Total Points" },
+  MATCHES_PLAYED_COLUMN,
 ];
 
 /**
- * Pitching zone: stats + fielder raw + P-Pts, F-Pts, Total.
+ * Pitching zone: stats + fielder raw + P-Pts, F-Pts, Total, MP.
  */
 export const PITCHING_STAT_COLUMNS: LineupStatColumn[] = [
   ...PITCHING_RAW_STAT_COLUMNS,
@@ -74,20 +84,22 @@ export const PITCHING_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
   { key: "total_points", label: "Total", tooltip: "Total Points" },
+  MATCHES_PLAYED_COLUMN,
 ];
 
 /**
- * Bench: pts totals only (B-Pts, P-Pts, F-Pts, Total). Used for compact views.
+ * Bench: pts totals only (B-Pts, P-Pts, F-Pts, Total, MP). Used for compact views.
  */
 export const BENCH_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "hitter_score", label: "B-Pts", tooltip: "Batting Points" },
   { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
   { key: "total_points", label: "Total", tooltip: "Total Points" },
+  MATCHES_PLAYED_COLUMN,
 ];
 
 /**
- * Bench table: batting stats + pitching stats + B-Pts, P-Pts, F-Pts, Total.
+ * Bench table: batting stats + pitching stats + B-Pts, P-Pts, F-Pts, Total, MP.
  */
 export const BENCH_TABLE_STAT_COLUMNS: LineupStatColumn[] = [
   ...BATTING_RAW_STAT_COLUMNS,
@@ -96,4 +108,5 @@ export const BENCH_TABLE_STAT_COLUMNS: LineupStatColumn[] = [
   { key: "pitching_score", label: "P-Pts", tooltip: "Pitching Points" },
   { key: "fielder_points", label: "F-Pts", tooltip: "Fielding Points" },
   { key: "total_points", label: "Total", tooltip: "Total Points" },
+  MATCHES_PLAYED_COLUMN,
 ];

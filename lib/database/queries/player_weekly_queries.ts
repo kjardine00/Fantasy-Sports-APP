@@ -186,6 +186,8 @@ function aggregatePlayerWeeklyRows(rows: PlayerWeekly[]): PlayerWeekly[] {
       }
       (aggregated as Record<string, unknown>)[key] = sum;
     }
+    // Number of player_weekly rows aggregated (matches played for this player/week)
+    (aggregated as Record<string, unknown>).matches_played = group.length;
     result.push(aggregated);
   }
   return result;
