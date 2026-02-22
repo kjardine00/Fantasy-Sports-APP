@@ -1,5 +1,5 @@
 {
-  "crons": [
+  "_crons_disabled": [
     {
       "path": "/api/cron/update-matchup-winners",
       "schedule": "0 5 * * 1"
