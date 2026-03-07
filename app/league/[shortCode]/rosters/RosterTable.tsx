@@ -22,11 +22,12 @@ const RosterTable: React.FC<RosterTableProps> = ({ roster }) => {
     .filter((r) => r.slot_role === 'Bench' && r.player_name)
     .sort((a, b) => (a.slot_number ?? 0) - (b.slot_number ?? 0));
 
-  // Combine all players for display: Pitchers first, then Active, then Bench
+  // Display nickname when set, otherwise player_name (for getPlayerIcon we keep player_name)
+  const displayName = (r: RosterDisplayPlayer) => r.player_nickname ?? r.player_name;
   const displayPlayers = [
-    ...pitchers.map((r) => ({ slot: 'P', name: r.player_name, playerName: r.player_name })),
-    ...activePlayers.map((r, idx) => ({ slot: `${idx + 1}`, name: r.player_name, playerName: r.player_name })),
-    ...benchPlayers.map((r) => ({ slot: 'B', name: r.player_name, playerName: r.player_name })),
+    ...pitchers.map((r) => ({ slot: 'P', name: displayName(r), playerName: r.player_name })),
+    ...activePlayers.map((r, idx) => ({ slot: `${idx + 1}`, name: displayName(r), playerName: r.player_name })),
+    ...benchPlayers.map((r) => ({ slot: 'B', name: displayName(r), playerName: r.player_name })),
   ];
 
   // If no players, show empty state
@@ -55,7 +56,7 @@ const RosterTable: React.FC<RosterTableProps> = ({ roster }) => {
                   {getPlayerIcon(item.playerName) ? (
                     <Image
                       src={getPlayerIcon(item.playerName)!}
-                      alt={item.playerName}
+                      alt={item.name}
                       width={64}
                       height={64}
                       className="w-8 h-8 object-contain"

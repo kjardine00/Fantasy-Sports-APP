@@ -67,9 +67,11 @@ const DraftablePlayers = () => {
 
       const isPicking = pickingPlayerId === player.id;
 
+      const displayName = player.nickname?.trim() ? player.nickname : player.name;
       return {
         id: player.id, // Add id for stable keys
         name: player.name,
+        displayName,
         team: player.team_name || '',
         type: String(characterData.character_class),
         bat: String(characterData.batting_stat_bar),

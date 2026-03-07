@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { useRosterCard } from "./UseRosterCard";
 import { EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { LineupState } from "./types";
@@ -10,12 +11,13 @@ import { isLockedForWeek } from "./Drag&DropLineUp/BenchZone";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import ProposeTradeModal from "@/app/components/ProposeTradeModal/ProposeTradeModal";
 import TradesModal, { type PendingTradeRow } from "@/app/components/TradesModal";
-import { ArrowLeftRight, Save, X, SquarePen, FileText, Copy } from "lucide-react";
+import { ArrowLeftRight, Save, X, SquarePen, FileText, Copy, Shuffle } from "lucide-react";
 import ConfirmationModal from "@/app/components/ConfirmationModal/ConfirmationModal";
 import {
   getAllEnrichedRostersByWeekAction,
   copyLastWeekRosterAction,
   getEnrichedRosterForWeekAction,
+  setRandomLineupForMemberAction,
 } from "@/lib/server_actions/roster_actions";
 import { getPlayerWeeklyByPlayerIdsAndWeekAction } from "@/lib/server_actions/player_weekly_actions";
 import { getPendingTradesEnrichedForUserAction } from "@/lib/server_actions/trade_actions";
@@ -59,7 +61,7 @@ const RosterCard = ({
   setPendingTradesList: controlledSetPendingTradesList,
   onCloseTradesModal,
 }: RosterCardProps) => {
-  const { allMembers, leagueMember, league } = useLeague();
+  const { allMembers, leagueMember, league, isCommissioner } = useLeague();
   const startWeek = league?.start_week ?? 1;
   const otherTeams = useMemo(() => {
     return allMembers
@@ -91,8 +93,10 @@ const RosterCard = ({
   const pendingTradesList = isTradeStateControlled ? controlledPendingTradesList! : internalPendingTradesList;
   const setPendingTradesList = isTradeStateControlled ? controlledSetPendingTradesList! : setInternalPendingTradesList;
 
+  const router = useRouter();
   const [weekNumber, setWeekNumber] = useState(week);
   const [copyLastWeekLoading, setCopyLastWeekLoading] = useState(false);
+  const [setRandomLineupLoading, setSetRandomLineupLoading] = useState(false);
   // Cache all rosters by week number (index = week number) - use ref to avoid dependency issues
   const rostersByWeekRef = useRef<Map<number, EnrichedRosterPlayer[]>>(new Map());
   const [cacheVersion, setCacheVersion] = useState(0); // Used to trigger re-renders when cache updates
@@ -281,6 +285,7 @@ const RosterCard = ({
     leagueId,
     userId,
     weekNumber,
+    startingPlayers: league?.starting_players ?? 8,
     onSaveSuccess: (savedRoster) => {
       // Update cache with saved roster
       updateWeekCache(weekNumber, savedRoster);
@@ -307,6 +312,34 @@ const RosterCard = ({
     }
   }, [leagueId, userId, weekNumber, startWeek, updateWeekCache]);
 
+  // Batting slots = starting_players - 1 (one slot is pitcher)
+  const battingSlotsCount = Math.max(0, (league?.starting_players ?? 8) - 1);
+
+  const handleSetRandomLineup = useCallback(async () => {
+    setSetRandomLineupLoading(true);
+    try {
+      const result = await setRandomLineupForMemberAction(
+        leagueId,
+        userId,
+        weekNumber,
+        league?.starting_players ?? 8
+      );
+      if (result.error || !result.data) {
+        console.error("Set random lineup failed:", result.error);
+        return;
+      }
+      const refreshed = await getEnrichedRosterForWeekAction(leagueId, userId, weekNumber);
+      if (refreshed.data) {
+        updateWeekCache(weekNumber, refreshed.data);
+      }
+      router.refresh();
+    } catch (err) {
+      console.error("Set random lineup failed:", err);
+    } finally {
+      setSetRandomLineupLoading(false);
+    }
+  }, [leagueId, userId, weekNumber, league?.starting_players, updateWeekCache, router]);
+
   // Derive display lineupState when not in edit mode - use localRoster instead of roster prop
   const displayLineupState = useMemo((): LineupState | null => {
     if (editMode && lineupState) {
@@ -332,11 +365,11 @@ const RosterCard = ({
       pitchingSlots[0] = { EnrichedPlayer: pitchers[0] };
     }
 
-    const battingSlots: Array<{ EnrichedPlayer: EnrichedRosterPlayer | null }> = Array(6)
+    const battingSlots: Array<{ EnrichedPlayer: EnrichedRosterPlayer | null }> = Array(battingSlotsCount)
       .fill(null)
       .map(() => ({ EnrichedPlayer: null }));
     activePlayers.forEach((player, index) => {
-      if (index < 6) {
+      if (index < battingSlotsCount) {
         battingSlots[index] = { EnrichedPlayer: player };
       }
     });
@@ -347,11 +380,11 @@ const RosterCard = ({
       pitching: pitchingSlots,
       limits: {
         bench: null,
-        batting: 6,
+        batting: battingSlotsCount,
         pitching: 1,
       },
     };
-  }, [editMode, lineupState, localRoster]);
+  }, [editMode, lineupState, localRoster, battingSlotsCount]);
 
   /** Sum of player_weekly points for players who are locked and in batting/pitching (not bench). */
   const weekTotalScore = useMemo(() => {
@@ -451,6 +484,21 @@ const RosterCard = ({
                   {editMode ? "Cancel" : "Edit Lineup"}
                 </ButtonDefault>
               </>
+            )}
+            {isCommissioner && !isOwnTeam && (
+              <ButtonDefault
+                variant="secondary"
+                size="md"
+                onClick={handleSetRandomLineup}
+                disabled={setRandomLineupLoading}
+              >
+                {setRandomLineupLoading ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  <Shuffle className="h-5 w-5" />
+                )}
+                Set Random Lineup
+              </ButtonDefault>
             )}
           </div>
         </div>

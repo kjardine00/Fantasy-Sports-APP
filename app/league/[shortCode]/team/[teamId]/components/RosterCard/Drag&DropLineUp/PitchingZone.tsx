@@ -58,6 +58,7 @@ const PitchingZone = ({ slots, maxSlots, overTarget, editMode, weekNumber, playe
                 weekNumber={weekNumber}
                 statColumns={PITCHING_STAT_COLUMNS}
                 totalColumnCount={2 + PITCHING_STAT_COLUMNS.length}
+                totalPointsMode="pitching"
                 playerWeekly={
                   slot?.EnrichedPlayer?.player?.id
                     ? playerWeeklyByPlayerId[slot.EnrichedPlayer.player.id] ?? null

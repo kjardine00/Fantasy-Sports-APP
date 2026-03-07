@@ -14,6 +14,8 @@ import MyTeamCard from "../components/MyTeamCard";
 import MainLeagueContentCard from "../components/MainLeagueContentCard";
 import RecentActivity from "../components/RecentActivity";
 import EditTeamModal from "./team/[teamId]/components/EditTeamModal";
+import { useAlert } from "@/app/components/Alert/AlertContext";
+import { AlertType } from "@/lib/types/alert_types";
 
 const QUICK_LINKS = [
   { icon: House, label: "Home", href: () => "/" },
@@ -23,10 +25,26 @@ const QUICK_LINKS = [
   // { icon: FileQuestion, label: "FAQ's", href: () => "/faq" },
 ] as const;
 
+const FLOATING_MATCHUP_ALERT_DURATION_MS = 60 * 1000; // 1 minute
+
 const LeaguePage = () => {
   const { league, leagueMember } = useLeague();
+  const { addAlert } = useAlert();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const hasCheckedRef = useRef(false);
+  const hasShownFloatingAlertRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasShownFloatingAlertRef.current) {
+      hasShownFloatingAlertRef.current = true;
+      addAlert({
+        message:
+          "Week 7 is the floating matchup. Don't forget to set your lineup ahead of time.",
+        type: AlertType.INFO,
+        duration: FLOATING_MATCHUP_ALERT_DURATION_MS,
+      });
+    }
+  }, [addAlert]);
 
   useEffect(() => {
     const needsTeamSetup = !leagueMember.team_name || !leagueMember.team_icon;

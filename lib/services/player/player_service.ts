@@ -56,6 +56,7 @@ export class PlayerService {
       team_logo: team?.name ? getRealTeamLogo(team.name) ?? undefined : undefined,
       ...characterData, // Spreads batting_stat_bar, pitching_stat_bar, etc.
       name: player.name,
+      nickname: player.nickname ?? null,
     };
   }
 

@@ -410,17 +410,19 @@ const SetLineUp = ({ lineupState, editMode, onLineupChange, weekNumber, playerWe
       </div>
 
       <DragOverlay>
-        {activePlayer && activePlayer.player ? (
+        {activePlayer?.player ? (
           <div className="card bg-base-200 card-xl shadow-lg opacity-90">
             <div className="player-name flex flex-col items-center gap-2 p-2">
-              <div className="w-24 h-24 rounded-full bg-secondary flex items-center justify-center">
+              <div className="w-24 h-24 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
                 <img
                   src={activePlayer.player.character_icon || getPlayerIcon(activePlayer.player.name) || ""}
-                  alt={activePlayer.player.name}
-                  className="w-20 h-20"
+                  alt={activePlayer.player.nickname ?? activePlayer.player.name}
+                  className="w-20 h-20 object-contain"
                 />
               </div>
-              <div className="text-lg text-center w-24">{activePlayer.player.name}</div>
+              <div className="text-lg text-center w-24">
+                {activePlayer.player.nickname ?? activePlayer.player.name}
+              </div>
             </div>
           </div>
         ) : null}

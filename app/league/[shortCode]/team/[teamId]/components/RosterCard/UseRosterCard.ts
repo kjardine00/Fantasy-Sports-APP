@@ -1,16 +1,18 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { LineupState, ZoneLimits, Slot } from "./types";
 import { updateRosterSnapshotAction } from "@/lib/server_actions/roster_actions";
 
-const ZONE_LIMITS: ZoneLimits = {
-  bench: null,
-  batting: 6,
-  pitching: 1,
-};
+function getZoneLimits(startingPlayers: number): ZoneLimits {
+  return {
+    bench: null,
+    batting: Math.max(0, startingPlayers - 1), // one slot is pitcher
+    pitching: 1,
+  };
+}
 
 const rosterToLineupState = (
   roster: EnrichedRosterPlayer[],
@@ -144,6 +146,7 @@ export const useRosterCard = ({
   leagueId,
   userId,
   weekNumber,
+  startingPlayers,
   onSaveSuccess,
 }: {
   roster: EnrichedRosterPlayer[];
@@ -151,9 +154,12 @@ export const useRosterCard = ({
   leagueId: string;
   userId: string;
   weekNumber: number;
+  /** League starting players; batting slots = startingPlayers - 1 (one pitcher). */
+  startingPlayers: number;
   onSaveSuccess?: (roster: EnrichedRosterPlayer[]) => void;
 }): UseRosterCardReturn => {
   const router = useRouter();
+  const zoneLimits = useMemo(() => getZoneLimits(startingPlayers), [startingPlayers]);
   const [editMode, setEditMode] = useState(false);
   const [lineupState, setLineupState] = useState<LineupState | null>(null);
   const [originalRoster, setOriginalRoster] =
@@ -166,16 +172,16 @@ export const useRosterCard = ({
       setLineupState(null);
     } else {
       // When in edit mode and roster changes (e.g., week change), update lineupState
-      const newLineupState = rosterToLineupState(roster, ZONE_LIMITS);
+      const newLineupState = rosterToLineupState(roster, zoneLimits);
       setLineupState(newLineupState);
     }
-  }, [roster, editMode]);
+  }, [roster, editMode, zoneLimits]);
 
   const enterEditMode = useCallback(() => {
-    const initialState = rosterToLineupState(originalRoster, ZONE_LIMITS);
+    const initialState = rosterToLineupState(originalRoster, zoneLimits);
     setLineupState(initialState);
     setEditMode(true);
-  }, [originalRoster]);
+  }, [originalRoster, zoneLimits]);
 
   const exitEditMode = useCallback(() => {
     setLineupState(null);

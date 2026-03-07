@@ -553,6 +553,7 @@ export type Database = {
           id: string
           inningspitched: number | null
           name: string
+          nickname: string | null
           runs: number | null
           runsbattedin: number | null
           sacrificeflys: number | null
@@ -585,6 +586,7 @@ export type Database = {
           id?: string
           inningspitched?: number | null
           name: string
+          nickname?: string | null
           runs?: number | null
           runsbattedin?: number | null
           sacrificeflys?: number | null
@@ -617,6 +619,7 @@ export type Database = {
           id?: string
           inningspitched?: number | null
           name?: string
+          nickname?: string | null
           runs?: number | null
           runsbattedin?: number | null
           sacrificeflys?: number | null

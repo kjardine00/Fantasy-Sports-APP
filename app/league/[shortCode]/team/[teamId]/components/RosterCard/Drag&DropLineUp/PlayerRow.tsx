@@ -30,6 +30,9 @@ function formatStatValue(key: PlayerWeeklyStatKey, raw: number | string | null |
   return String(Math.round(num));
 }
 
+/** How to compute the "Total" column when col.key === "total_points". */
+export type TotalPointsMode = "all" | "batting" | "pitching";
+
 interface PlayerRowProps {
   player: EnrichedPlayer;
   isLocked?: boolean;
@@ -42,10 +45,25 @@ interface PlayerRowProps {
   playerWeeklyLoading?: boolean;
   /** When set, first cell shows team logo as row background (ProposeTradeModal-style layers) */
   teamLogoUrl?: string | null;
+  /** How to compute total_points: "all" = B+P+F, "batting" = hitter_score + fielder_points, "pitching" = pitching_score + fielder_points. Omit in zones that don't show Total. */
+  totalPointsMode?: TotalPointsMode;
 }
 
-const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, playerWeekly = null, playerWeeklyLoading = false, teamLogoUrl = null }: PlayerRowProps) => {
+function computeTotalPoints(
+  playerWeekly: PlayerWeekly,
+  mode: TotalPointsMode
+): number {
+  const h = playerWeekly.hitter_score ?? 0;
+  const p = playerWeekly.pitching_score ?? 0;
+  const f = playerWeekly.fielder_points ?? 0;
+  if (mode === "batting") return h + f;
+  if (mode === "pitching") return p + f;
+  return h + p + f;
+}
+
+const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, playerWeekly = null, playerWeeklyLoading = false, teamLogoUrl = null, totalPointsMode = "all" }: PlayerRowProps) => {
   const canDrag = editMode && !isLocked;
+  const displayName = player.nickname ?? player.name;
   
   const {
     attributes,
@@ -85,8 +103,8 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
       <div className="flex items-center justify-center gap-1">
         <img
           src={player.character_icon || getPlayerIcon(player.name) || ""}
-          alt={player.name}
-          className="w-12 h-12"
+          alt={displayName}
+          className="w-12 h-12 object-contain"
         />
         {isLocked && <Lock className="w-9 h-9 shrink-0" aria-hidden />}
       </div>
@@ -126,15 +144,12 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
           {teamLogoUrl ? <div className="relative z-10">{avatarContent}</div> : avatarContent}
         </td>
         <td {...dragHandlers} className={`${cellClassName} ${teamLogoUrl ? "relative z-10" : ""}`}>
-          <div className="text-sm">{player.name}</div>
+          <div className="text-sm">{displayName}</div>
         </td>
         {statColumns.map((col) => {
-          // Total Pts = Batting + Pitching + Fielding (computed, not from DB)
           const raw =
             col.key === "total_points" && playerWeekly
-              ? (playerWeekly.hitter_score ?? 0) +
-                (playerWeekly.pitching_score ?? 0) +
-                (playerWeekly.fielder_points ?? 0)
+              ? computeTotalPoints(playerWeekly, totalPointsMode)
               : playerWeekly?.[col.key as keyof PlayerWeekly];
           const display =
             playerWeeklyLoading && !playerWeekly
@@ -167,14 +182,14 @@ const PlayerRow = ({ player, isLocked = false, editMode = false, statColumns, pl
         <div className="flex items-center justify-center gap-1">
           <img
             src={player.character_icon || getPlayerIcon(player.name) || ""}
-            alt={player.name}
-            className="w-12 h-12"
+            alt={displayName}
+            className="w-12 h-12 object-contain"
           />
           {isLocked && <Lock className="w-9 h-9 shrink-0" aria-hidden />}
         </div>
       </td>
       <td {...dragHandlers} className={cellClassName}>
-        <div className="text-sm">{player.name}</div>
+        <div className="text-sm">{displayName}</div>
       </td>
       <td {...dragHandlers} className={cellClassName}>
         <div className="text-xs">{player.team_name || "N/A"}</div>

@@ -6,7 +6,7 @@ import { PlayerWeekly } from "@/lib/types";
 import { OverTarget } from "../types";
 import { EnrichedRosterPlayer } from "@/lib/types/player_types";
 import { getRealTeamLogo } from "@/lib/constants/real-team-assets";
-import { BENCH_TABLE_STAT_COLUMNS } from "../lineup_columns";
+import { BENCH_TABLE_STAT_COLUMNS_NO_TOTAL } from "../lineup_columns";
 import PlayerRow from "./PlayerRow";
 
 interface BenchZoneProps {
@@ -73,7 +73,7 @@ const BenchZone = ({
                 <tr className="border-b-2 border-base-300">
                   <th scope="col" className="p-1 text-center text-xs" aria-label="Player avatar" />
                   <th scope="col" className="p-1 text-center text-xs">Name</th>
-                  {BENCH_TABLE_STAT_COLUMNS.map((col) => (
+                  {BENCH_TABLE_STAT_COLUMNS_NO_TOTAL.map((col) => (
                     <th key={String(col.key)} scope="col" className="p-1 text-center text-xs">
                       <span
                         className="tooltip tooltip-top before:max-w-xs"
@@ -105,7 +105,7 @@ const BenchZone = ({
                             player={rosterPlayer.player}
                             isLocked={isLockedForWeek(rosterPlayer, weekNumber)}
                             editMode={editMode}
-                            statColumns={BENCH_TABLE_STAT_COLUMNS}
+                            statColumns={BENCH_TABLE_STAT_COLUMNS_NO_TOTAL}
                             playerWeekly={
                               rosterPlayer.player.id
                                 ? playerWeeklyByPlayerId[rosterPlayer.player.id] ?? null

@@ -4,6 +4,7 @@ export interface EnrichedPlayer {
   // From players table
   id: string;
   name: string;
+  nickname?: string | null;
   team_id: string;
   character_icon: string;
   

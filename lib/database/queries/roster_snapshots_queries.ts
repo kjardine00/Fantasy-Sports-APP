@@ -107,6 +107,7 @@ export async function findByTeamAndWeekWithPlayers(
   slot_number: number | null;
   player_points: number | null;
   player_name: string | null;
+  player_nickname: string | null;
   player_team: string | null;
   player_team_id: string | null;
 }>>> {
@@ -120,6 +121,7 @@ export async function findByTeamAndWeekWithPlayers(
       player_points,
       players:player_id (
         name,
+        nickname,
         team,
         team_id
       )
@@ -140,6 +142,7 @@ export async function findByTeamAndWeekWithPlayers(
     slot_number: item.slot_number,
     player_points: item.player_points,
     player_name: item.players?.name || null,
+    player_nickname: item.players?.nickname ?? null,
     player_team: item.players?.team || null,
     player_team_id: item.players?.team_id || null,
   }));

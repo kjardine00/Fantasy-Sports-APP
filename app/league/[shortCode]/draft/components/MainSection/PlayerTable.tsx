@@ -7,6 +7,7 @@ import PlayerRow from "./PlayerRow";
 type PlayerRowProps = {
   id: string;
   name: string;
+  displayName: string;
   team: string;
   type: string;
   bat: string;

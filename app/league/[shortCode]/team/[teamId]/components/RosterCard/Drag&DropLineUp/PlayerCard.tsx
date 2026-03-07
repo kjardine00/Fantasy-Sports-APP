@@ -15,6 +15,7 @@ interface PlayerCardProps {
 
 const PlayerCard = ({ player, isLocked = false, editMode = false }: PlayerCardProps) => {
   const canDrag = editMode && !isLocked;
+  const displayName = player.nickname ?? player.name;
   
   const {
     attributes,
@@ -40,22 +41,22 @@ const PlayerCard = ({ player, isLocked = false, editMode = false }: PlayerCardPr
       {...attributes}
       className={canDrag ? "cursor-grab active:cursor-grabbing" : editMode && isLocked ? "cursor-not-allowed" : ""}
       role={canDrag ? "button" : undefined}
-      aria-label={canDrag ? `Drag ${player.name} to move between zones` : isLocked ? `${player.name} is locked` : "Edit mode disabled"}
+      aria-label={canDrag ? `Drag ${displayName} to move between zones` : isLocked ? `${displayName} is locked` : "Edit mode disabled"}
       tabIndex={canDrag ? 0 : undefined}
     >
       <div className="card bg-base-200 shadow-sm">
         <div className="player-name flex flex-col items-center gap-1 p-1.5">
           <div className="flex items-center justify-center gap-1">
-            <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center">
+            <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center overflow-hidden">
               <img
                 src={player.character_icon || getPlayerIcon(player.name) || ""}
-                alt={player.name}
-                className="w-14 h-14"
+                alt={displayName}
+                className="w-14 h-14 object-contain"
               />
             </div>
             {isLocked && <Lock className="w-[2.625rem] h-[2.625rem] shrink-0" aria-hidden />}
           </div>
-          <div className="text-xs text-center w-16 truncate">{player.name}</div>
+          <div className="text-xs text-center w-16 truncate">{displayName}</div>
         </div>
       </div>
     </div>

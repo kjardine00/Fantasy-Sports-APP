@@ -8,6 +8,7 @@ import ButtonDefault from "@/app/components/Default/ButtonDefault";
 interface PlayerRowProps {
   id: string;
   name: string;
+  displayName: string;
   team: string;
   type: string;
   bat: string;
@@ -23,6 +24,7 @@ interface PlayerRowProps {
 const PlayerRow = ({
   id,
   name,
+  displayName,
   team,
   type,
   onTheClock,
@@ -42,13 +44,19 @@ const PlayerRow = ({
     <div className="card bg-base-200 border border-base-300 rounded-lg shadow-sm w-full min-w-[180px] max-w-[240px]">
       <div className="card-body p-3 gap-2">
         <div className="flex items-center gap-3">
-          <div className="avatar shrink-0">
-            <div className="mask mask-squircle h-10 w-10">
-              <img src={playerIcon} alt={name} />
+          <div className="tooltip shrink-0 min-w-12 min-h-12" data-tip={name}>
+            <div className="avatar size-12">
+              <div className="mask mask-squircle w-12 h-12">
+                <img
+                  src={playerIcon}
+                  alt={name}
+                  className="object-contain w-full h-full"
+                />
+              </div>
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="font-semibold truncate text-sm">{name}</div>
+            <div className="font-semibold truncate text-sm">{displayName}</div>
             {team && (
               <div className="text-xs opacity-70 truncate">{team}</div>
             )}

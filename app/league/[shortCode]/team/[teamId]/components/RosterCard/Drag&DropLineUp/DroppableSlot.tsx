@@ -6,6 +6,7 @@ import { PlayerWeekly } from '@/lib/types';
 import { EnrichedRosterPlayer } from '@/lib/types/player_types';
 import { getRealTeamLogo } from '@/lib/constants/real-team-assets';
 import type { LineupStatColumn } from '../lineup_columns';
+import type { TotalPointsMode } from './PlayerRow';
 import { OverTarget } from '../types';
 import { isLockedForWeek } from './BenchZone';
 import PlayerRow from './PlayerRow';
@@ -28,9 +29,11 @@ interface DroppableSlotProps {
   playerWeekly?: PlayerWeekly | null;
   /** When true and no playerWeekly yet, stat cells show "..." */
   playerWeeklyLoading?: boolean;
+  /** How to compute total_points in this zone (batting = B+F, pitching = P+F). */
+  totalPointsMode?: TotalPointsMode;
 }
 
-const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode, weekNumber, statColumns, totalColumnCount = 6, playerWeekly = null, playerWeeklyLoading = false }: DroppableSlotProps) => {
+const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode, weekNumber, statColumns, totalColumnCount = 6, playerWeekly = null, playerWeeklyLoading = false, totalPointsMode }: DroppableSlotProps) => {
   const { setNodeRef, isOver } = useDroppable({
     id,
   });
@@ -108,6 +111,7 @@ const DroppableSlot = ({ id, player, slotIndex, isOnBench, overTarget, editMode,
             playerWeekly={playerWeekly}
             playerWeeklyLoading={playerWeeklyLoading}
             teamLogoUrl={hasRowTeamBg ? teamLogoUrl ?? undefined : undefined}
+            totalPointsMode={totalPointsMode}
           />
         ) : (
           <td colSpan={totalColumnCount} className="p-2 text-center text-base-content/40 text-sm">

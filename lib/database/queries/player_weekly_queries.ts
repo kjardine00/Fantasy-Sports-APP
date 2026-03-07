@@ -140,9 +140,64 @@ export async function existsWithServiceRole(playerId: string, weekNumber: number
   return success(!!data);
 }
 
+/** Numeric stat columns on player_weekly that should be summed when aggregating multiple rows per player/week */
+const PLAYER_WEEKLY_NUMERIC_KEYS: (keyof PlayerWeekly)[] = [
+  "battershit", "bigplays", "bobbles", "doubles", "earnedruns", "fielder_points",
+  "gidp", "hitsallowed", "homeruns", "outspitched", "pitching_score", "runs",
+  "runsbattedin", "sacrificeflys", "singles", "steals", "strikeouts",
+  "strikeoutspitching", "successfulbunts", "total_points", "triples", "walks",
+  "walksallowed", "walkshit", "walljumps", "wins", "hitter_score",
+];
+
+/**
+ * Aggregate multiple player_weekly rows for the same (player_id, week_number)
+ * into one row per player by summing numeric stats. Used when the table has
+ * multiple entries per player/week (e.g. after unique constraint was dropped).
+ */
+function aggregatePlayerWeeklyRows(rows: PlayerWeekly[]): PlayerWeekly[] {
+  if (rows.length === 0) return [];
+  const byKey = new Map<string, PlayerWeekly[]>();
+  for (const row of rows) {
+    const key = `${row.player_id}:${row.week_number}`;
+    const list = byKey.get(key) ?? [];
+    list.push(row);
+    byKey.set(key, list);
+  }
+  const result: PlayerWeekly[] = [];
+  for (const group of byKey.values()) {
+    const first = group[0];
+    const aggregated: PlayerWeekly = {
+      ...first,
+      id: first.id,
+      player_id: first.player_id,
+      week_number: first.week_number,
+      created_at: first.created_at,
+      updated_at: group.reduce((latest, r) => {
+        const a = latest ? new Date(latest).getTime() : 0;
+        const b = r.updated_at ? new Date(r.updated_at).getTime() : 0;
+        return b > a ? r.updated_at : latest;
+      }, first.updated_at),
+    };
+    for (const key of PLAYER_WEEKLY_NUMERIC_KEYS) {
+      let sum = 0;
+      for (const row of group) {
+        const v = (row as Record<string, unknown>)[key];
+        if (typeof v === "number" && !Number.isNaN(v)) sum += v;
+      }
+      (aggregated as Record<string, unknown>)[key] = sum;
+    }
+    // Number of player_weekly rows aggregated (matches played for this player/week)
+    (aggregated as Record<string, unknown>).matches_played = group.length;
+    result.push(aggregated);
+  }
+  return result;
+}
+
 /**
  * Get player_weekly rows for the given player IDs and week number.
- * Used by roster/set-lineup to show weekly stats for the selected week.
+ * When multiple rows exist for the same (player_id, week_number), they are
+ * aggregated into one row per player (numeric stats summed). Used by
+ * roster/set-lineup to show weekly stats for the selected week.
  * Returns array; client can key by player_id when building props.
  */
 export async function getByPlayerIdsAndWeek(
@@ -165,5 +220,7 @@ export async function getByPlayerIdsAndWeek(
     return failure(error.message);
   }
 
-  return success((data ?? []) as PlayerWeekly[]);
+  const rows = (data ?? []) as PlayerWeekly[];
+  const aggregated = aggregatePlayerWeeklyRows(rows);
+  return success(aggregated);
 }
