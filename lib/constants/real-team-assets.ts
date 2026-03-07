@@ -14,6 +14,7 @@ const REAL_TEAM_ASSETS = {
     "Wishlist Curiousity BC": "/assets/RealTeams/Icon/Wishlist Curiousity-icon.png",
     "Aglets": "/assets/RealTeams/Icon/Aglets-icon.png",
     "Wishlist Bobo's Big Tower BC": "/assets/RealTeams/Icon/Wishlist Bobo's Big Towericon.png",
+    "Domolition Crew" : "/assets/RealTeams/Icon/Domolition Crew-icon.png",
   },
   jerseys: {
     "Andy's Fandys": "/assets/RealTeams/Jersey/Andy's Fandys-jersey.webp",
@@ -44,6 +45,7 @@ const REAL_TEAM_ASSETS = {
     "Wishlist Curiousity BC": "/assets/RealTeams/Logo/Wishlist Curiousity-logo.png",
     "Aglets": "/assets/RealTeams/Logo/Aglets-logo.png",
     "Wishlist Bobo's Big Tower BC": "/assets/RealTeams/Logo/Wishlist Bobo's Big Tower-logo.png",
+    "Domolition Crew" : "/assets/RealTeams/Logo/Domolition Crew-logo.png",
   },
   texts: {
     "CJYA Monkeys": "/assets/RealTeams/Text/CJYA monkeys-text.png",
@@ -59,6 +61,7 @@ const REAL_TEAM_ASSETS = {
     "Wishlist Curiousity BC": "/assets/RealTeams/Text/Wishlist Curiousity-text.png",
     "Aglets": "/assets/RealTeams/Text/Aglets-text.png",
     "Wishlist Bobo's Big Tower BC": "/assets/RealTeams/Text/Wishlist Bobo's Big Tower-text.png",
+    "Domolition Crew" : "/assets/RealTeams/Text/Domolition Crew-text.png",
   },
 };
 
