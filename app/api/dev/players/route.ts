@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireDevUser } from "@/lib/dev-auth";
 import { findAll } from "@/lib/database/queries/players_queries";
 import type { DevPlayer } from "@/app/dev/components/types";
 
@@ -7,6 +8,8 @@ import type { DevPlayer } from "@/app/dev/components/types";
  * Returns players as DevPlayer[] (id, name, team, team_id, nickname) for the data import dropdowns.
  */
 export async function GET() {
+  const forbidden = await requireDevUser();
+  if (forbidden) return forbidden;
   const result = await findAll();
   if (result.error) {
     return NextResponse.json(

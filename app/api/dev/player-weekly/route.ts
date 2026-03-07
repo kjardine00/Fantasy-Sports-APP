@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireDevUser } from "@/lib/dev-auth";
 import { insertManyWithServiceRole } from "@/lib/database/queries/player_weekly_queries";
 import { buildPlayerWeeklyFromRowToPlayerMap } from "@/lib/services/player/player_weekly_service";
 
@@ -16,6 +17,8 @@ type Body = {
  * Body: { week_number, selected_match_id, row_to_player_map, current_parsed_games }
  */
 export async function POST(request: Request) {
+  const forbidden = await requireDevUser();
+  if (forbidden) return forbidden;
   let body: Body;
   try {
     body = await request.json();

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireDevUser } from "@/lib/dev-auth";
 import { fetchMatchesMarioBaseballConfirmed } from "@/app/api/matches/requests/matches";
 
 /**
@@ -6,6 +7,8 @@ import { fetchMatchesMarioBaseballConfirmed } from "@/app/api/matches/requests/m
  * Proxies mariobaseball.tv/api/data/matches?status=confirmed for the dev data import tool.
  */
 export async function GET() {
+  const forbidden = await requireDevUser();
+  if (forbidden) return forbidden;
   try {
     const matches = await fetchMatchesMarioBaseballConfirmed();
     return NextResponse.json({ success: true, data: matches });

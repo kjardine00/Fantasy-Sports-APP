@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireDevUser } from "@/lib/dev-auth";
 import {
   findAllMatchUuidsWithServiceRole,
   upsertManyWithServiceRole,
@@ -10,6 +11,8 @@ import {
  * Uses service role to read api_matches.
  */
 export async function GET() {
+  const forbidden = await requireDevUser();
+  if (forbidden) return forbidden;
   const result = await findAllMatchUuidsWithServiceRole();
   if (result.error) {
     return NextResponse.json(
@@ -26,6 +29,8 @@ export async function GET() {
  * Body: { match_uuid: string, team1_id: string, team2_id: string }
  */
 export async function POST(request: Request) {
+  const forbidden = await requireDevUser();
+  if (forbidden) return forbidden;
   let body: { match_uuid?: string; team1_id?: string; team2_id?: string };
   try {
     body = await request.json();
