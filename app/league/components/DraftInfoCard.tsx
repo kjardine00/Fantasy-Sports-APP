@@ -9,6 +9,7 @@ import { getDraftByLeagueIDAction } from "@/lib/server_actions/draft_actions";
 import {
   convertUTCToLocal,
   formatTimeDisplay,
+  WAITING_ROOM_LEAD_MS,
 } from "../[shortCode]/settings/utils/dateTimeUtils";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 
@@ -117,7 +118,7 @@ const DraftInfoCard = () => {
     const start = new Date(normalized);
     if (isNaN(start.getTime())) return false;
     const msUntilStart = start.getTime() - now.getTime();
-    return msUntilStart > 0 && msUntilStart <= 60 * 60 * 1000; // within the next hour
+    return msUntilStart > 0 && msUntilStart <= WAITING_ROOM_LEAD_MS; // within the waiting-room window
   })();
   let draftStarted = draft?.status === "in_progress";
 

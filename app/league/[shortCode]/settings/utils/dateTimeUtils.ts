@@ -84,6 +84,52 @@ export interface TimeOption {
     
     return allTimes;
   };
+
+  /**
+   * Waiting-room lead time used by the league home draft card.
+   * Join Waiting Room appears when the scheduled start is within this window.
+   */
+  export const WAITING_ROOM_LEAD_MS = 60 * 60 * 1000;
+
+  const DRAFT_TIME_SLOT_MINUTES = 15;
+
+  const pad2 = (value: number): string => String(value).padStart(2, "0");
+
+  const formatLocalDate = (date: Date): string =>
+    `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+
+  const formatLocalTime = (date: Date): string =>
+    `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+
+  /**
+   * Next 15-minute draft slot that is still in the future and inside the
+   * existing waiting-room window. Used to prefill the demo schedule form.
+   */
+  export const getNextDraftDateTimeInWaitingRoomWindow = (
+    now: Date = new Date()
+  ): { date: string; time: string } => {
+    const slot = new Date(now.getTime());
+    slot.setSeconds(0, 0);
+    slot.setMilliseconds(0);
+
+    const minutes = slot.getMinutes();
+    if (minutes % DRAFT_TIME_SLOT_MINUTES === 0) {
+      slot.setMinutes(minutes + DRAFT_TIME_SLOT_MINUTES);
+    } else {
+      slot.setMinutes(
+        minutes + (DRAFT_TIME_SLOT_MINUTES - (minutes % DRAFT_TIME_SLOT_MINUTES))
+      );
+    }
+
+    while (slot.getTime() <= now.getTime()) {
+      slot.setMinutes(slot.getMinutes() + DRAFT_TIME_SLOT_MINUTES);
+    }
+
+    return {
+      date: formatLocalDate(slot),
+      time: formatLocalTime(slot),
+    };
+  };
   
   /**
    * Format 24-hour time (HH:MM) to 12-hour display format (H:MM AM/PM)
