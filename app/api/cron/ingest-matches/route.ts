@@ -17,7 +17,7 @@ import { calculateWeekNumber } from "@/lib/services/stats/week-calculator";
  * 6. Parse CSV for each game
  * 7. Insert parsed data into player_weekly
  *
- * Schedule: "0 0 * * *" (daily at midnight UTC) via vercel.json.
+ * Schedule: "0 0 * * *" (daily at midnight UTC).
  */
 export async function GET(request: NextRequest) {
   const authHeader = request.headers.get("authorization");
