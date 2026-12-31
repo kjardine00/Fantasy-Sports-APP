@@ -3,6 +3,7 @@ import { Invite, InviteInsert, LeagueSettings } from "@/lib/types";
 import { InviteService } from "@/lib/services/invite/invite_service";
 import { LeagueService } from "@/lib/services/league/leagues_service";
 import { MembersService } from "@/lib/services/league/members_service";
+import { prepareJoinableLeagueAfterJoin } from "@/lib/local-db/prepare-joinable-join";
 
 export async function sendLeagueInviteAction(formData: FormData) {
   const { user } = await requireAuth();
@@ -109,6 +110,8 @@ export async function acceptInviteAction(token: string, userId: string) {
       newMemberResult.error || "An error occurred creating the member"
     );
   }
+
+  prepareJoinableLeagueAfterJoin(invite.data.league_id);
 
   // Increment the invite usage (non-blocking - log error but don't fail the join)
   // The member has already been created, so we don't want to fail the entire operation

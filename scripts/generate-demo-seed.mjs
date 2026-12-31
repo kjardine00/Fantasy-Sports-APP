@@ -564,6 +564,27 @@ const join2 = uuid5("league|joinable-2");
 
 // ——— Draft (featured league) ———
 const draftId = uuid5(`draft|${leagueFeaturedId}`);
+function joinableDraft(leagueId) {
+  return {
+    id: uuid5(`draft|${leagueId}`),
+    league_id: leagueId,
+    status: "not_started",
+    current_pick: 1,
+    current_round: 1,
+    current_user_id: null,
+    draft_order_type: "snake",
+    total_rounds: 10,
+    pick_time_limit_seconds: 90,
+    // Runtime seed load writes a start inside the waiting-room window.
+    scheduled_start: null,
+    started_at: null,
+    ended_at: null,
+    pick_deadline: null,
+    created_at: TS,
+    updated_at: TS,
+  };
+}
+
 const drafts = [
   {
     id: draftId,
@@ -582,6 +603,8 @@ const drafts = [
     created_at: TS,
     updated_at: TS,
   },
+  joinableDraft(join1),
+  joinableDraft(join2),
 ];
 
 const pool = [...players].sort((a, b) => a.name.localeCompare(b.name));

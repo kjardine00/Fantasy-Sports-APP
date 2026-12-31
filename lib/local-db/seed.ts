@@ -15,6 +15,7 @@ import weeks from "@/data/demo-seed/weeks.json";
 import demoMeta from "@/data/demo-seed/meta.json";
 import type { DemoSeedMeta, LocalDatabase } from "./schema";
 import { cloneDatabase, emptyDatabase } from "./schema";
+import { ensureJoinableLeagueDrafts } from "./joinable-drafts";
 
 function asArray<T>(value: unknown): T[] {
   return Array.isArray(value) ? (value as T[]) : [];
@@ -66,5 +67,7 @@ export function loadSeedDatabase(): LocalDatabase {
   db.player_weekly = asArray(playerWeekly);
   db.weeks = asArray(weeks);
   db.api_matches = [];
-  return cloneDatabase(db);
+  const seeded = cloneDatabase(db);
+  ensureJoinableLeagueDrafts(seeded, { refreshSchedule: true });
+  return seeded;
 }
