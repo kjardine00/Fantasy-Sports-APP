@@ -1,5 +1,7 @@
-import { createClient } from "@/lib/database/server";
 import { Draft, DraftInsert, DraftPick, DraftPickInsert, DraftQueue, DraftQueueInsert, Player } from "@/lib/types";
+import { getCurrentUser } from "@/lib/contexts/UserContext";
+import { updateMember } from "@/lib/database/queries/leagues_members_queries";
+import { pickPlayerForUser } from "@/lib/local-db/auto-pick";
 import { Result, success, failure } from "@/lib/types";
 import {
   find as findDraft,
@@ -35,7 +37,6 @@ import {
   update as updateLeague,
 } from "@/lib/database/queries/league_queries";
 import { findAll as findAllPlayers } from "@/lib/database/queries/players_queries";
-import { TABLES } from "@/lib/database/tables";
 import { PlayerService } from "../player/player_service";
 import { EnrichedPlayer } from "@/lib/types/player_types";
 
@@ -90,10 +91,7 @@ export class DraftService {
     totalRounds: number,
     draftType: "snake" | "auction"
   ) {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const { user } = await getCurrentUser();
 
     if (!user) {
       return { data: null, error: "User not authenticated" };
@@ -195,13 +193,10 @@ export class DraftService {
 
     const shuffled = this.shuffle(members);
 
-    const supabase = await createClient();
     for (let i = 0; i < shuffled.length; i++) {
-      await supabase
-        .from(TABLES.LEAGUES_MEMBERS)
-        .update({ draft_pick_order: i + 1 })
-        .eq("user_id", shuffled[i].user_id)
-        .eq("league_id", leagueId);
+      await updateMember(shuffled[i].user_id, leagueId, {
+        draft_pick_order: i + 1,
+      });
     }
   }
 
@@ -431,87 +426,36 @@ export class DraftService {
       return { data: null, error: "Invalid draft_id" };
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    
-    if (!serviceRoleKey) {
-      console.error("[autoPick] SUPABASE_SERVICE_ROLE_KEY not configured");
-      return { data: null, error: "Service role key not configured" };
+    const { data: draft, error: draftError } = await findById(draftId);
+    if (draftError || !draft) {
+      return { data: null, error: "Draft not found" };
+    }
+    if (draft.status !== "in_progress" || !draft.current_user_id) {
+      return { data: null, error: "Draft is not in progress" };
+    }
+    if (callerId && callerId !== draft.current_user_id) {
+      return { data: null, error: "It's not your turn to pick" };
     }
 
-    if (!anonKey) {
-      console.error("[autoPick] NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY not configured");
-      return { data: null, error: "Anon key not configured" };
+    const playerId = pickPlayerForUser(draftId, draft.current_user_id);
+    if (!playerId) {
+      return { data: null, error: "No players available to auto-pick" };
     }
 
-    const functionUrl = `${supabaseUrl}/functions/v1/draft-auto-pick`;
-    const requestBody = { 
-      draft_id: draftId,
-      ...(callerId && { caller_id: callerId })
+    const pickResult = await this.makePick(draftId, draft.current_user_id, playerId);
+    if (pickResult.error || !pickResult.data) {
+      return { data: null, error: pickResult.error || "Auto-pick failed" };
+    }
+
+    const { data: updatedDraft } = await findById(draftId);
+    return {
+      data: {
+        success: true,
+        result: pickResult.data,
+        next_deadline: updatedDraft?.pick_deadline ?? null,
+      },
+      error: null,
     };
-
-    try {
-      const response = await fetch(functionUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': anonKey,
-          'Authorization': `Bearer ${serviceRoleKey}`
-        },
-        body: JSON.stringify(requestBody)
-      });
-
-      const responseText = await response.text();
-      let responseData;
-      
-      try {
-        responseData = JSON.parse(responseText);
-      } catch {
-        responseData = { error: responseText || `HTTP ${response.status}` };
-      }
-
-      if (response.ok) {
-        if (responseData && responseData.success === false) {
-          return { data: null, error: responseData.error || "Auto-pick failed" };
-        }
-        
-        const nextDeadline = responseData?.result?.next_deadline || null;
-        
-        return { 
-          data: {
-            ...responseData,
-            next_deadline: nextDeadline
-          }, 
-          error: null 
-        };
-      }
-
-      if (response.status === 400) {
-        return { data: null, error: responseData.error || "Invalid request" };
-      }
-
-      if (response.status === 401 || response.status === 403) {
-        return { data: null, error: "Authentication failed" };
-      }
-
-      if (response.status === 409) {
-        return { data: null, error: "Concurrent pick detected" };
-      }
-
-      console.error(`[autoPick] Edge function error (${response.status}):`, responseData);
-      return { 
-        data: null, 
-        error: responseData.error || `Edge function failed: ${response.status}` 
-      };
-
-    } catch (err) {
-      console.error("[autoPick] Unexpected error:", err);
-      return { 
-        data: null, 
-        error: err instanceof Error ? err.message : "Unknown error" 
-      };
-    }
   }
 
   static async getDraftPicks(draftId: string) {

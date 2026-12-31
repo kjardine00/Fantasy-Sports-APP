@@ -1,5 +1,3 @@
-"use server";
-
 import { requireAuth } from "../contexts/UserContext";
 import { getByPlayerIdsAndWeek } from "../database/queries/player_weekly_queries";
 import { PlayerWeekly } from "../types";

@@ -1,23 +1,39 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import { getCurrentUser } from "@/lib/contexts/UserContext";
 import TokenValidator from "../components/TokenValidator";
 import AuthRedirect from "../components/AuthRedirect";
+import type { AuthUser } from "@/lib/types/auth_types";
+import { subscribeLocalDbChange } from "@/lib/local-db/events";
 
-interface InvitePageProps {
-  params: Promise<{
-    token: string;
-  }>;
-  searchParams: Promise<{
-    autoJoin?: string;
-  }>;
-}
+export default function InvitePage() {
+  const params = useParams();
+  const searchParams = useSearchParams();
+  const token = params.token as string;
+  const autoJoin = searchParams.get("autoJoin") === "true";
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [ready, setReady] = useState(false);
 
-export default async function InvitePage({ params, searchParams }: InvitePageProps) {
-  const { token } = await params;
-  const { autoJoin } = await searchParams;
-  const { user, isAuthenticated } = await getCurrentUser();
-  
-  // If user is not authenticated, show them a login/register prompt
-  if (!isAuthenticated || !user) {
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const current = await getCurrentUser();
+      if (!cancelled) {
+        setUser(current.user);
+        setReady(true);
+      }
+    };
+    void load();
+    return subscribeLocalDbChange(() => {
+      void load();
+    });
+  }, []);
+
+  if (!ready) return null;
+
+  if (!user) {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <div className="card w-96 bg-base-100 shadow-xl">
@@ -30,6 +46,6 @@ export default async function InvitePage({ params, searchParams }: InvitePagePro
       </div>
     );
   }
-  
-  return <TokenValidator token={token} user={user} autoJoin={autoJoin === 'true'} />;
+
+  return <TokenValidator token={token} user={user} autoJoin={autoJoin} />;
 }

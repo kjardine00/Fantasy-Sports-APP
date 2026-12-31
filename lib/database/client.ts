@@ -1,8 +1,6 @@
-import { createBrowserClient } from '@supabase/ssr'
-
+/**
+ * Browser Supabase client was replaced by the local JSON + localStorage layer.
+ */
 export function createClient() {
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!
-  )
+  throw new Error("Supabase has been replaced by the local demo data layer");
 }

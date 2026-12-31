@@ -1,19 +1,16 @@
+"use client";
+
 import { PageContainer, PageHeader } from '@/app/components/Layout'
 import Link from 'next/link'
 import { LeagueService } from '@/lib/services/league/leagues_service'
 import { MatchupService } from '@/lib/services/matchup/matchups_service'
 import { MembersService } from '@/lib/services/league/members_service'
-import { redirect } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
 import WinsLossesDraws from '@/app/league/components/WinsLossesDraws'
 import TeamInfoCard from '@/app/league/[shortCode]/team/[teamId]/components/TeamInfoCard'
 import { getDefaultTeamIcon } from '@/lib/constants/assets'
-
-interface TeamSchedulePageProps {
-  params: Promise<{
-    shortCode: string;
-    teamId: string;
-  }>;
-}
+import { useEffect, useState } from 'react'
+import { subscribeLocalDbChange } from '@/lib/local-db/events'
 
 interface WeekData {
   week_num: number;
@@ -27,14 +24,12 @@ interface WeekData {
   opponent_icon: string | null;
 }
 
-// Helper function to generate a simple colored icon placeholder
 const getTeamIconColor = (teamName: string): string => {
   const colors = ['#ef4444', '#10b981', '#8b5cf6', '#3b82f6', '#f59e0b', '#ec4899'];
   const hash = teamName.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
   return colors[hash % colors.length];
 }
 
-// Helper function to format score
 const formatScore = (score: string): string => {
   if (!score || score === '') return '';
   const parts = score.split('-');
@@ -44,90 +39,92 @@ const formatScore = (score: string): string => {
   return score;
 }
 
-const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
-  const { shortCode, teamId } = await params;
+const TeamSchedulePage = () => {
+  const params = useParams();
+  const router = useRouter();
+  const shortCode = params.shortCode as string;
+  const teamId = params.teamId as string;
+  const [view, setView] = useState<any>(null);
 
-  // Get league to obtain leagueId
-  const league = await LeagueService.getLeagueByShortCode(shortCode);
-  if (league.error || !league.data) {
-    console.error(league.error);
-    redirect("/");
-  }
-  const leagueId = league.data.id;
-
-  // Find member by id (teamId is the member id)
-  const memberResult = await MembersService.getLeagueMemberById(teamId);
-  if (memberResult.error || !memberResult.data) {
-    console.error("Team not found:", memberResult.error);
-    redirect(`/league/${shortCode}/schedule`);
-  }
-  const member = memberResult.data;
-
-  // Verify the member belongs to this league
-  if (member.league_id !== leagueId) {
-    console.error("Member does not belong to this league");
-    redirect(`/league/${shortCode}/schedule`);
-  }
-
-  const userId = member.user_id;
-  const teamMemberId = member.id;
-
-  const [scheduleResult, recordResult] = await Promise.all([
-    MatchupService.getTeamScheduleData(leagueId, userId),
-    MatchupService.getTeamRecord(leagueId, userId),
-  ]);
-  if (scheduleResult.error) {
-    console.error("Failed to fetch team schedule data:", scheduleResult.error);
-  }
-  const scheduleWeeks = scheduleResult.data || [];
-
-  const { wins, losses, draws } = recordResult.data ?? { wins: 0, losses: 0, draws: 0 };
-
-  // Transform schedule data to team's perspective
-  const teamSchedule: WeekData[] = [];
-
-  scheduleWeeks.forEach(week => {
-    week.matchups.forEach(matchup => {
-      // Determine if this team is home or away by comparing member id
-      const isHome = matchup.home_team_route === teamMemberId;
-      const isAway = matchup.away_team_route === teamMemberId;
-      
-      if (isHome || isAway) {
-        const opponent = isHome ? matchup.away_team : matchup.home_team;
-        const opponentManager = isHome ? matchup.away_manager : matchup.home_manager;
-        const opponentRecord = isHome ? matchup.away_record : matchup.home_record;
-        const opponentTeamRoute = isHome ? matchup.away_team_route : matchup.home_team_route;
-        const opponentIcon = isHome ? matchup.away_team_icon : matchup.home_team_icon;
-        
-        // Format score from team's perspective
-        const teamScore = isHome ? matchup.home_score : matchup.away_score;
-        const opponentScore = isHome ? matchup.away_score : matchup.home_score;
-        const score = teamScore > 0 || opponentScore > 0 
-          ? `${teamScore.toFixed(1)}-${opponentScore.toFixed(1)}` 
-          : "";
-
-        teamSchedule.push({
-          week_num: week.week_num,
-          matchup_id: matchup.matchup_id,
-          score,
-          home: isHome,
-          opponent,
-          opponent_team_route: opponentTeamRoute,
-          opponent_manager: opponentManager,
-          opponent_record: opponentRecord,
-          opponent_icon: opponentIcon,
-        });
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const league = await LeagueService.getLeagueByShortCode(shortCode);
+      if (league.error || !league.data) {
+        router.replace("/");
+        return;
       }
+      const memberResult = await MembersService.getLeagueMemberById(teamId);
+      if (memberResult.error || !memberResult.data) {
+        router.replace(`/league/${shortCode}/schedule`);
+        return;
+      }
+      const member = memberResult.data;
+      if (member.league_id !== league.data.id) {
+        router.replace(`/league/${shortCode}/schedule`);
+        return;
+      }
+
+      const [scheduleResult, recordResult] = await Promise.all([
+        MatchupService.getTeamScheduleData(league.data.id, member.user_id),
+        MatchupService.getTeamRecord(league.data.id, member.user_id),
+      ]);
+      const scheduleWeeks = scheduleResult.data || [];
+      const { wins, losses, draws } = recordResult.data ?? { wins: 0, losses: 0, draws: 0 };
+      const teamSchedule: WeekData[] = [];
+
+      scheduleWeeks.forEach(week => {
+        week.matchups.forEach(matchup => {
+          const isHome = matchup.home_team_route === member.id;
+          const isAway = matchup.away_team_route === member.id;
+          if (isHome || isAway) {
+            const opponent = isHome ? matchup.away_team : matchup.home_team;
+            const opponentManager = isHome ? matchup.away_manager : matchup.home_manager;
+            const opponentRecord = isHome ? matchup.away_record : matchup.home_record;
+            const opponentTeamRoute = isHome ? matchup.away_team_route : matchup.home_team_route;
+            const opponentIcon = isHome ? matchup.away_team_icon : matchup.home_team_icon;
+            const teamScore = isHome ? matchup.home_score : matchup.away_score;
+            const opponentScore = isHome ? matchup.away_score : matchup.home_score;
+            const score = teamScore > 0 || opponentScore > 0
+              ? `${teamScore.toFixed(1)}-${opponentScore.toFixed(1)}`
+              : "";
+            teamSchedule.push({
+              week_num: week.week_num,
+              matchup_id: matchup.matchup_id,
+              score,
+              home: isHome,
+              opponent,
+              opponent_team_route: opponentTeamRoute,
+              opponent_manager: opponentManager,
+              opponent_record: opponentRecord,
+              opponent_icon: opponentIcon,
+            });
+          }
+        });
+      });
+      teamSchedule.sort((a, b) => a.week_num - b.week_num);
+      if (cancelled) return;
+      setView({
+        league: league.data,
+        member,
+        teamSchedule,
+        wins,
+        losses,
+        draws,
+      });
+    };
+    void load();
+    return subscribeLocalDbChange(() => {
+      void load();
     });
-  });
+  }, [shortCode, teamId, router]);
 
-  // Sort by week number
-  teamSchedule.sort((a, b) => a.week_num - b.week_num);
+  if (!view) return null;
 
-  const teamName = member.team_name || `Team ${member.league_number || ''}`;
+  const teamName = view.member.team_name || `Team ${view.member.league_number || ''}`;
   const teamIcon =
-    member.team_icon ??
-    (member.league_number ? getDefaultTeamIcon(member.league_number) : null);
+    view.member.team_icon ??
+    (view.member.league_number ? getDefaultTeamIcon(view.member.league_number) : null);
 
   return (
     <PageContainer>
@@ -140,7 +137,7 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
       />
 
       <div className="px-4 md:px-6 pb-6">
-        {teamSchedule.length === 0 ? (
+        {view.teamSchedule.length === 0 ? (
           <div className="card bg-base-100 shadow-lg border border-base-300 mt-6">
             <div className="card-body">
               <p className="text-center text-base-content/70">No schedule data available yet.</p>
@@ -152,10 +149,10 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
               <TeamInfoCard
                 teamName={teamName}
                 teamLogo={teamIcon ?? ''}
-                teamManager={member.manager_name ?? 'Unknown'}
+                teamManager={view.member.manager_name ?? 'Unknown'}
                 leagueShortCode={shortCode}
-                leagueName={league.data.name ?? 'League'}
-                rightSlot={<WinsLossesDraws wins={wins} losses={losses} draws={draws} />}
+                leagueName={view.league.name ?? 'League'}
+                rightSlot={<WinsLossesDraws wins={view.wins} losses={view.losses} draws={view.draws} />}
               />
             </div>
 
@@ -172,14 +169,11 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
                   </tr>
                 </thead>
                 <tbody>
-                  {teamSchedule.map((week) => (
+                  {view.teamSchedule.map((week: WeekData) => (
                     <tr key={week.week_num}>
-                      {/* Week Column */}
                       <td className="font-medium">
                         Week {week.week_num}
                       </td>
-
-                      {/* Score Column */}
                       <td>
                         {week.score && week.matchup_id ? (
                           <Link
@@ -194,17 +188,13 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
                           <span></span>
                         )}
                       </td>
-
-                      {/* Opponent Column */}
                       <td>
                         <div className="flex items-center gap-3">
-                          {/* @ symbol or empty space for alignment */}
                           <div className="w-4 flex items-center justify-center shrink-0">
                             {!week.home && (
                               <span className="text-base-content/70">@</span>
                             )}
                           </div>
-                          {/* Team icon */}
                           {week.opponent_icon ? (
                             <img
                               src={week.opponent_icon}
@@ -219,7 +209,6 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
                               <span className="text-white text-xs font-bold">T</span>
                             </div>
                           )}
-                          {/* Team name and record */}
                           <div className="flex items-center gap-2">
                             {week.opponent_team_route ? (
                               <Link
@@ -239,8 +228,6 @@ const TeamSchedulePage = async ({ params }: TeamSchedulePageProps) => {
                           </div>
                         </div>
                       </td>
-
-                      {/* Team Manager Column */}
                       <td>
                         {week.opponent_manager || ''}
                       </td>

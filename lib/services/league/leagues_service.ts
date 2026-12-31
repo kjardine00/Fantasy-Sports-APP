@@ -4,6 +4,8 @@ import { Result, success, failure } from "@/lib/types";
 import { findAllByUserId, findByShortCode, create as createLeague, findById, existsByShortCode, findPublicLeagues } from "@/lib/database/queries/league_queries";
 import { create as createLeagueMember } from "@/lib/database/queries/leagues_members_queries";
 import { generateShortCode } from "@/utils/short-code-gen";
+import { seedOtherManagersForLeague } from "@/lib/local-db/bot-managers";
+import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 
 export class LeagueService {
   static async getAllLeaguesByUserId(userId: string): Promise<Result<League[]>> {
@@ -76,13 +78,20 @@ export class LeagueService {
       status: "Joined",
     }
 
-    const createdMember = await createLeagueMember(newLeagueMember)
+    const ownerProfile = await findByAuthId(ownerId);
+    const createdMember = await createLeagueMember({
+      ...newLeagueMember,
+      manager_name: ownerProfile.data?.name ?? "Demo Manager",
+    })
     if (createdMember.error || !createdMember.data) {
       console.error("Failed to create league member: ", createdMember.error);
       return failure(createdMember.error || "Failed to create league member");
     }
 
-    //TODO: Handle if there is an error with creating the member the league should be rolled back
+    seedOtherManagersForLeague(
+      createdLeague.data.id!,
+      data.number_of_teams ?? createdLeague.data.number_of_teams ?? 10
+    );
 
     return success(createdLeague.data);
   }

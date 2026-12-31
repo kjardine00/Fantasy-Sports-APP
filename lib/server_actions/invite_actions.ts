@@ -1,5 +1,3 @@
-"use server";
-
 import { requireAuth } from "../contexts/UserContext";
 import { Invite, InviteInsert, LeagueSettings } from "@/lib/types";
 import { InviteService } from "@/lib/services/invite/invite_service";

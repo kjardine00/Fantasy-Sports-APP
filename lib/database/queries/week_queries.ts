@@ -1,25 +1,15 @@
-import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
 import { Week } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
+import { tableRows } from "@/lib/local-db/query";
 
-// Emojis for logging : ❌ ✅ ⚠️ 💾
-// ============== FIND ==============
-
-export async function findWeek() : Promise<Result<Week>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-        .from(TABLES.WEEKS)
-        .select("*")
-        .order("week_number", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-
-    if (error) {
-        return failure(error.message || "❌ Failed to fetch week");
-    }
-    if (!data) {
-        return failure("No week found");
-    }
-    return success(data);
+export async function findWeek(): Promise<Result<Week>> {
+  const weeks = [...tableRows<Week>(TABLES.WEEKS)].sort(
+    (a, b) => b.week_number - a.week_number
+  );
+  const data = weeks[0];
+  if (!data) {
+    return failure("No week found");
+  }
+  return success(data);
 }

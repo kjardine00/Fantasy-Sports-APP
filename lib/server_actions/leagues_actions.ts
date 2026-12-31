@@ -1,5 +1,3 @@
-"use server";
-
 import { Result } from "@/lib/types"
 
 import { requireAuth } from "../contexts/UserContext";

@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/contexts/UserContext";
 import DefaultLinks from "./components/DefaultLinks";
@@ -5,9 +8,23 @@ import AuthButtons from "./components/AuthButtons";
 import MyLeaguesDropdown from "./components/MyLeaguesDropdown";
 import LogoutButton from "@/app/components/LogoutButton";
 import Image from "next/image";
+import { subscribeLocalDbChange } from "@/lib/local-db/events";
+import type { AuthUser } from "@/lib/types/auth_types";
 
-const Navbar = async ({ visible }: { visible: boolean }) => {
-  const { user } = await getCurrentUser();
+const Navbar = ({ visible }: { visible: boolean }) => {
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const current = await getCurrentUser();
+      if (!cancelled) setUser(current.user);
+    };
+    void load();
+    return subscribeLocalDbChange(() => {
+      void load();
+    });
+  }, []);
 
   if (!visible) {
     return null;
@@ -15,7 +32,6 @@ const Navbar = async ({ visible }: { visible: boolean }) => {
 
   return (
     <div className="navbar bg-base-200/80 backdrop-blur supports-backdrop-filter:bg-base-200/70 border-b border-base-300 shadow-sm fixed top-0 left-0 right-0 z-50 h-20">
-      {/* Logo / Right Side of the navbar*/}
       <div className="flex-1">
         <Link className="text-xl md:text-2xl px-4 md:px-6 font-bold tracking-tight" href="/">
           <span className="flex items-center gap-2">
@@ -25,17 +41,14 @@ const Navbar = async ({ visible }: { visible: boolean }) => {
         </Link>
       </div>
 
-      {/* Left Side of the navbar*/}
       <div className="flex items-center gap-1 md:gap-2 px-2 md:px-4">
         {user ? (
-          // Signed in mode
           <>
             <DefaultLinks />
             <MyLeaguesDropdown userId={user.id} />
             <LogoutButton className="w-auto" />
           </>
         ) : (
-          // Not signed in mode
           <>
             <DefaultLinks />
             <AuthButtons />

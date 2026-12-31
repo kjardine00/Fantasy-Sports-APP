@@ -1,28 +1,16 @@
-"use server";
-
 import { ProfileInsert } from "@/lib/types";
 import { create, findByAuthId } from "@/lib/database/queries/profiles_queries";
 
 export async function createNewProfile(authId: string, email: string, name: string) {
-
   const newProfile: ProfileInsert = {
-    // id is created by the database
-    auth_id: authId, // Use the passed authId parameter
+    auth_id: authId,
     name: name,
     email: email,
     role: "user",
-    // created_at is created by the database
     updated_at: new Date().toISOString(),
   };
 
   const { data, error } = await create(newProfile);
-  
-  if (error) {
-    // console.error("Profile creation error:", error);
-    return { data, error };
-  }
-  
-  // console.log("Profile created successfully:", data);
   return { data, error };
 }
 

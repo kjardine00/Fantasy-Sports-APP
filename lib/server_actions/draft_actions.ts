@@ -1,10 +1,6 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
 import { Result } from "@/lib/types";
 import { Draft, DraftQueue } from "@/lib/types";
-import { requireAuth } from "@/lib/contexts/UserContext";
-import { createClient } from "@/lib/database/server";
+import { requireAuth, getCurrentUser } from "@/lib/contexts/UserContext";
 import { DraftService } from "@/lib/services/draft/draft_service";
 import { MembersService } from "@/lib/services/league/members_service";
 import { PlayerService } from "@/lib/services/player/player_service";
@@ -100,10 +96,7 @@ export async function createDraftActions(
   totalRounds: number,
   draftType: "snake" | "auction"
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getCurrentUser();
 
   if (!user) {
     return { error: "You must be logged in to create a draft" };
@@ -125,15 +118,11 @@ export async function createDraftActions(
     return { data: null, error: error };
   }
 
-  revalidatePath(`/leagues/${leagueId}`);
   return { data, error: null };
 }
 
 export async function startDraftNowAction(draftId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getCurrentUser();
 
   if (!user) {
     return { error: "You must be logged in to start a draft" };
@@ -173,7 +162,6 @@ export async function startDraftNowAction(draftId: string) {
     return { data: null, error: error };
   }
 
-  revalidatePath(`/leagues/${draftData.league_id}`);
   return { data, error: null };
 }
 
@@ -194,7 +182,7 @@ export async function checkAndStartDraftAction() {
     if (!startError) {
       results.push({ id: draft.id, error: null });
       //TODO: Make this go to the page that it should be for each draft
-      revalidatePath(`/league/${draft.league_id}/draft`);
+      // Local demo: no server cache to revalidate.
     } else {
       results.push({ id: draft.id, error: startError });
     }
@@ -207,19 +195,12 @@ export async function updateScheduledStartAction(
   draftId: string,
   newScheduledStart: string
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getCurrentUser();
   if (!user) {
     return { data: null, error: "You must be logged in" };
   }
 
-  const { data: draft } = await supabase
-    .from("drafts")
-    .select("status, league_id, leagues!inner(owner_id)")
-    .eq("id", draftId)
-    .single();
+  const { data: draft } = await findById(draftId);
 
   if (!draft) {
     return { data: null, error: "Draft not found" };
@@ -229,7 +210,9 @@ export async function updateScheduledStartAction(
     return { data: null, error: "Draft already started" };
   }
 
-  const leagueOwnerId = (draft.leagues as any).owner_id;
+  const { LeagueService } = await import("@/lib/services/league/leagues_service");
+  const leagueResult = await LeagueService.getLeague(draft.league_id);
+  const leagueOwnerId = leagueResult.data?.owner_id;
 
   if (leagueOwnerId !== user.id) {
     return {
@@ -251,8 +234,6 @@ export async function updateScheduledStartAction(
     return { data: null, error: updateError.message };
   }
 
-  //TODO: Make this go to the page that it should be for each draft
-  revalidatePath(`/league/${draft.league_id}`);
   return { data, error: null };
 }
 
@@ -365,10 +346,7 @@ export async function reorderQueueAction(
   queueId: string,
   newRank: number
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getCurrentUser();
 
   if (!user) {
     return { data: null, error: "You must be logged in" };
@@ -394,10 +372,7 @@ export async function reorderQueueAction(
 export async function reorderQueueItemsAction(
   rankUpdates: Array<{ queueId: string; newRank: number }>
 ) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getCurrentUser();
 
   if (!user) {
     return { data: null, error: "You must be logged in" };
@@ -419,10 +394,7 @@ export async function reorderQueueItemsAction(
  * Get user's queue with enriched player details
  */
 export async function getUserQueueAction(draftId: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user } = await getCurrentUser();
 
   if (!user) {
     throw new Error("You must be logged in");
