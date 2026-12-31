@@ -9,9 +9,6 @@ icon 1200 * 1200
 jersey 800 * 800
 
 
-update vercel.json for cron
-[] Weekly
-
 [] Create an admin pannel that lets me easily import match data dev only
 
 
