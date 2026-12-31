@@ -3,7 +3,9 @@ import { Draft, DraftQueue } from "@/lib/types";
 import { requireAuth, getCurrentUser } from "@/lib/contexts/UserContext";
 import { DraftService } from "@/lib/services/draft/draft_service";
 import { MembersService } from "@/lib/services/league/members_service";
+import { LeagueService } from "@/lib/services/league/leagues_service";
 import { PlayerService } from "@/lib/services/player/player_service";
+import { isJoinableSeedLeague } from "@/lib/local-db/joinable-drafts";
 import {
   findById,
   findReadyToStart,
@@ -154,6 +156,57 @@ export async function startDraftNowAction(draftId: string) {
 
   if (memberResult.data.role !== "commissioner") {
     return { error: "You must be a commissioner to start a draft" };
+  }
+
+  const { data, error } = await DraftService.startDraft(draftId);
+
+  if (error) {
+    return { data: null, error: error };
+  }
+
+  return { data, error: null };
+}
+
+/**
+ * Start a JOIN01/JOIN02 demo draft from the waiting room.
+ * Any joined league member may start it; the commissioner does not need to be present.
+ */
+export async function startJoinableDemoDraftAction(draftId: string) {
+  const { user } = await getCurrentUser();
+
+  if (!user) {
+    return { error: "You must be logged in to start a draft" };
+  }
+
+  const { data: draftData, error: draftError } = await findById(draftId);
+
+  if (!draftData || draftError) {
+    return { data: null, error: "Draft not found" };
+  }
+
+  const leagueResult = await LeagueService.getLeague(draftData.league_id);
+  if (leagueResult.error || !leagueResult.data) {
+    return { data: null, error: leagueResult.error || "League not found" };
+  }
+
+  if (!isJoinableSeedLeague(leagueResult.data)) {
+    return { error: "This draft cannot be started automatically" };
+  }
+
+  if (draftData.status === "in_progress") {
+    return { data: draftData, error: null };
+  }
+
+  const memberResult = await MembersService.getLeagueMember(
+    draftData.league_id,
+    user.id
+  );
+
+  if (memberResult.error || !memberResult.data) {
+    return {
+      data: null,
+      error: memberResult.error || "Failed to verify league membership",
+    };
   }
 
   const { data, error } = await DraftService.startDraft(draftId);

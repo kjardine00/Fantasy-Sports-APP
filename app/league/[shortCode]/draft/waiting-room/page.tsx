@@ -9,13 +9,16 @@ import {
 import CountdownTimer from "@/app/components/DraftCountdown/CountdownTimer";
 import { getDraftByLeagueIDAction } from "@/lib/server_actions/draft_actions";
 import { Draft } from "@/lib/types";
+import { isJoinableSeedLeague } from "@/lib/local-db/joinable-drafts";
 import MemberSection from "./components/MemberSection";
 import StartDraftButton from "./components/StartDraftButton";
 import { useWaitingRoomChannel } from "./hooks/useWaitingRoomChannel";
+import { useJoinableDemoAutoStart } from "./hooks/useJoinableDemoAutoStart";
 
 const WaitingRoomPage = () => {
   const { league, leagueMember, isCommissioner, profile } = useLeague();
   const [draft, setDraft] = useState<Draft | null>(null);
+  const isJoinableDemoLeague = isJoinableSeedLeague(league);
 
   const channelData = useWaitingRoomChannel({
     leagueId: league.id!,
@@ -23,6 +26,12 @@ const WaitingRoomPage = () => {
     currentUserId: leagueMember.user_id,
     managerName: profile.name || "Team Manager",
     teamName: leagueMember.team_name || "Team Name",
+    leagueShortCode: league.short_code || "",
+  });
+
+  const joinableAutoStart = useJoinableDemoAutoStart({
+    enabled: isJoinableDemoLeague && !channelData.isLoading,
+    draftId: draft?.id ?? null,
     leagueShortCode: league.short_code || "",
   });
 
@@ -74,7 +83,12 @@ const WaitingRoomPage = () => {
           <div>
             <h3 className="font-bold">Draft Start Information</h3>
             <div className="text-xs">
-              {isCommissioner ? (
+              {isJoinableDemoLeague ? (
+                <>
+                  The draft starts automatically when this countdown ends. You
+                  will enter the draft as a league member.
+                </>
+              ) : isCommissioner ? (
                 <>
                   The draft will not start automatically. Once everyone is ready
                   and the scheduled time has arrived (or passed), click the
@@ -93,39 +107,62 @@ const WaitingRoomPage = () => {
       </div>
 
       {/* Countdown Timer Section */}
-      <PageSection title="Scheduled Draft Time">
-        <div className="flex flex-row items-center justify-between px-8 py-6">
-          {draft?.scheduled_start && (
-            <div>
-              <p className="text-lg font-semibold text-base-content">
-                {new Date(draft.scheduled_start).toLocaleString("en-US", {
-                  hour: "numeric",
-                  minute: "2-digit",
-                  hour12: true,
-                })}
-              </p>
-              <p className="text-lg font-semibold text-base-content">
-                {new Date(draft.scheduled_start).toLocaleString("en-US", {
-                  weekday: "long",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </p>
+      <PageSection
+        title={isJoinableDemoLeague ? "Draft starts in" : "Scheduled Draft Time"}
+      >
+        {isJoinableDemoLeague ? (
+          <div className="flex flex-col items-center justify-center gap-3 px-8 py-6">
+            <div className="flex flex-col p-4 bg-neutral rounded-box text-neutral-content text-center min-w-32">
+              <span
+                className="font-mono text-6xl font-bold"
+                aria-live="polite"
+                aria-label={`${joinableAutoStart.secondsRemaining} seconds`}
+              >
+                {String(joinableAutoStart.secondsRemaining).padStart(2, "0")}
+              </span>
+              <span className="text-lg font-semibold mt-1">sec</span>
             </div>
-          )}
-          <div>
-            <div className="scale-[1.5]">
-              <CountdownTimer
-                targetDate={
-                  draft?.scheduled_start
-                    ? new Date(draft.scheduled_start)
-                    : undefined
-                }
-              />
+            {joinableAutoStart.isStarting && (
+              <p className="text-sm text-base-content/80">Starting draft...</p>
+            )}
+            {joinableAutoStart.error && (
+              <p className="text-sm text-error">{joinableAutoStart.error}</p>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-row items-center justify-between px-8 py-6">
+            {draft?.scheduled_start && (
+              <div>
+                <p className="text-lg font-semibold text-base-content">
+                  {new Date(draft.scheduled_start).toLocaleString("en-US", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                    hour12: true,
+                  })}
+                </p>
+                <p className="text-lg font-semibold text-base-content">
+                  {new Date(draft.scheduled_start).toLocaleString("en-US", {
+                    weekday: "long",
+                    year: "numeric",
+                    month: "long",
+                    day: "numeric",
+                  })}
+                </p>
+              </div>
+            )}
+            <div>
+              <div className="scale-[1.5]">
+                <CountdownTimer
+                  targetDate={
+                    draft?.scheduled_start
+                      ? new Date(draft.scheduled_start)
+                      : undefined
+                  }
+                />
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </PageSection>
 
       {/* Member status sections */}
@@ -138,7 +175,7 @@ const WaitingRoomPage = () => {
       </PageSection>
 
       {/* Start Draft Button */}
-      {isCommissioner && (
+      {isCommissioner && !isJoinableDemoLeague && (
         <StartDraftButton
           draftId={draft?.id || null}
           leagueId={league.id!}
