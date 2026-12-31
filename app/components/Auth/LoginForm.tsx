@@ -35,6 +35,10 @@ const LoginForm = () => {
       <div className="card w-96 bg-base-100 shadow-xl">
         <div className="card-body p-8">
           <h2 className="card-title text-2xl mb-2">Login to Fantasy Sports</h2>
+          <p className="text-sm text-base-content/70 mb-2">
+            This is a demo. No email or password is needed. Enter the demo to
+            look around as a league member.
+          </p>
 
           {state?.error && (
             <div className="alert alert-error mb-4">
@@ -45,31 +49,41 @@ const LoginForm = () => {
           <form className="space-y-3" action={formAction}>
             <div className="form-control">
               <label className="label py-1" htmlFor="email">
-                <span className="label-text font-medium">Email</span>
+                <span className="label-text font-medium text-base-content/50">
+                  Email
+                </span>
               </label>
               <input
                 id="email"
                 name="email"
                 type="email"
-                required
-                className="input input-bordered w-full"
-                title="Enter your account's email address"
-                placeholder="Enter your email"
+                disabled
+                readOnly
+                tabIndex={-1}
+                className="input input-bordered w-full opacity-60 cursor-not-allowed"
+                title="Demo login does not use an email"
+                placeholder="Not used in this demo"
+                aria-disabled="true"
               />
             </div>
 
             <div className="form-control">
               <label className="label py-1" htmlFor="password">
-                <span className="label-text font-medium">Password</span>
+                <span className="label-text font-medium text-base-content/50">
+                  Password
+                </span>
               </label>
               <input
                 id="password"
                 name="password"
                 type="password"
-                required
-                className="input input-bordered w-full"
-                title="Enter your password"
-                placeholder="Enter your password"
+                disabled
+                readOnly
+                tabIndex={-1}
+                className="input input-bordered w-full opacity-60 cursor-not-allowed"
+                title="Demo login does not use a password"
+                placeholder="Not used in this demo"
+                aria-disabled="true"
               />
             </div>
 
@@ -78,10 +92,10 @@ const LoginForm = () => {
                 variant="primary"
                 type="submit"
                 isLoading={isLoading}
-                loadingText="Logging in..."
+                loadingText="Entering demo..."
                 className="w-full"
               >
-                Log In
+                Enter demo
               </ButtonDefault>
 
               <div className="divider mb-2">or</div>

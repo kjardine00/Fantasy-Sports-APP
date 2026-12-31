@@ -34,7 +34,11 @@ const RegisterForm = () => {
       <ExitButtonDefault onClick={closeModal} aria-label="Close" />
       <div className="card w-96 bg-base-100 shadow-xl">
         <div className="card-body p-8">
-          <h2 className="card-title text-2xl mb-2">Join a League Today</h2>
+          <h2 className="card-title text-2xl mb-2">Demo only</h2>
+          <p className="text-sm text-base-content/70 mb-2">
+            This public demo does not create accounts or collect emails. Enter
+            the demo to continue as a league member.
+          </p>
 
           {state?.error && (
             <div className="alert alert-error mb-4">
@@ -43,80 +47,15 @@ const RegisterForm = () => {
           )}
 
           <form className="space-y-3" action={formAction}>
-            <div className="form-control">
-              <label className="label py-1" htmlFor="name">
-                <span className="label-text font-medium">Manager Name</span>
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                required
-                className="input input-bordered w-full"
-                pattern="^[a-zA-Z\s]+$"
-                maxLength={32}
-                title="Must be only letters and spaces, maximum 32 characters"
-                placeholder="Enter your manager name"
-              />
-            </div>
-
-            <div className="form-control">
-              <label className="label py-1" htmlFor="email">
-                <span className="label-text font-medium">Email</span>
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                className="input input-bordered w-full"
-                pattern="^[^\s@]+@[^\s@]+\.[^\s@]+$"
-                title="Must be a valid email address"
-                placeholder="Enter your email"
-              />
-            </div>
-
-            <div className="form-control">
-              <label className="label py-1" htmlFor="password">
-                <span className="label-text font-medium">Password</span>
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                className="input input-bordered w-full"
-                pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-                title="Must be more than 8 characters, including number, lowercase letter, uppercase letter"
-                placeholder="Enter your password"
-              />
-            </div>
-
-            <div className="form-control">
-              <label className="label py-1" htmlFor="confirmPassword">
-                <span className="label-text font-medium">Confirm Password</span>
-              </label>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                required
-                className="input input-bordered w-full"
-                pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-                title="Passwords must match"
-                placeholder="Confirm your password"
-              />
-            </div>
-
             <div className="card-actions flex flex-col mt-6">
               <ButtonDefault
                 variant="primary"
                 type="submit"
                 isLoading={isLoading}
-                loadingText="Signing up..."
+                loadingText="Entering demo..."
                 className="w-full"
               >
-                Sign Up
+                Enter demo
               </ButtonDefault>
 
               <div className="divider mb-2">or</div>
@@ -127,7 +66,7 @@ const RegisterForm = () => {
                 onClick={() => switchView("login")}
                 className="w-full"
               >
-                Already have an account? Log In
+                Back to login
               </ButtonDefault>
             </div>
           </form>

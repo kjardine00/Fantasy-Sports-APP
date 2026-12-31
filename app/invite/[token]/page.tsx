@@ -39,7 +39,7 @@ export default function InvitePage() {
         <div className="card w-96 bg-base-100 shadow-xl">
           <div className="card-body text-center">
             <h2 className="card-title text-2xl mb-4">League Invite</h2>
-            <p className="mb-6">You've been invited to join a league! Please log in or create an account to continue.</p>
+            <p className="mb-6">You've been invited to join a league! Enter the demo to continue.</p>
             <AuthRedirect view="login" />
           </div>
         </div>
