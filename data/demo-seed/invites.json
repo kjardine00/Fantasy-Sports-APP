@@ -1,0 +1,44 @@
+[
+  {
+    "id": "db8d0788-745d-586c-9b03-bdf1752fd0dc",
+    "league_id": "7d6c78e5-926d-53b6-898c-c03f573e1c0b",
+    "email": "",
+    "invited_by": "11780400-e226-5781-87ba-202bde19b8a0",
+    "token": "DEMOJOIN01",
+    "status": "pending",
+    "invite_type": "general",
+    "max_uses": 6,
+    "current_uses": 0,
+    "expires_at": "2027-12-31T23:59:59.000Z",
+    "created_at": "2026-02-08T00:00:00.000Z",
+    "accepted_at": null
+  },
+  {
+    "id": "914ec89d-5c08-51d7-bedb-e15034c2c5e8",
+    "league_id": "a8d65fa3-e599-5c68-9e0f-1b4a306ff1fa",
+    "email": "",
+    "invited_by": "7b7174eb-8299-5927-88dd-a99b18609e68",
+    "token": "DEMOJOIN02",
+    "status": "pending",
+    "invite_type": "general",
+    "max_uses": 8,
+    "current_uses": 0,
+    "expires_at": "2027-12-31T23:59:59.000Z",
+    "created_at": "2026-02-08T00:00:00.000Z",
+    "accepted_at": null
+  },
+  {
+    "id": "75ba6a76-560c-5b11-bc87-4cf73d235190",
+    "league_id": "709942b1-7d01-573c-831d-a421d6230f48",
+    "email": "",
+    "invited_by": "178795fc-10fc-5c70-b89a-0fb90e786c5e",
+    "token": "FEATURED1",
+    "status": "pending",
+    "invite_type": "general",
+    "max_uses": 4,
+    "current_uses": 4,
+    "expires_at": "2027-12-31T23:59:59.000Z",
+    "created_at": "2026-02-08T00:00:00.000Z",
+    "accepted_at": null
+  }
+]
