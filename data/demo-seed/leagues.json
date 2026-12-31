@@ -1,0 +1,50 @@
+[
+  {
+    "id": "709942b1-7d01-573c-831d-a421d6230f48",
+    "name": "Season 2 Showcase",
+    "owner_id": "178795fc-10fc-5c70-b89a-0fb90e786c5e",
+    "short_code": "PLAY7",
+    "draft_status": "completed",
+    "is_public": true,
+    "is_full": true,
+    "joined_members": 4,
+    "number_of_teams": 4,
+    "roster_size": 10,
+    "starting_players": 8,
+    "start_week": 1,
+    "created_at": "2026-02-08T00:00:00.000Z",
+    "updated_at": "2026-02-08T00:00:00.000Z"
+  },
+  {
+    "id": "7d6c78e5-926d-53b6-898c-c03f573e1c0b",
+    "name": "Mushroom Cup Open",
+    "owner_id": "11780400-e226-5781-87ba-202bde19b8a0",
+    "short_code": "JOIN01",
+    "draft_status": "not_started",
+    "is_public": true,
+    "is_full": false,
+    "joined_members": 3,
+    "number_of_teams": 6,
+    "roster_size": 10,
+    "starting_players": 8,
+    "start_week": null,
+    "created_at": "2026-02-08T00:00:00.000Z",
+    "updated_at": "2026-02-08T00:00:00.000Z"
+  },
+  {
+    "id": "a8d65fa3-e599-5c68-9e0f-1b4a306ff1fa",
+    "name": "Banana League Classic",
+    "owner_id": "7b7174eb-8299-5927-88dd-a99b18609e68",
+    "short_code": "JOIN02",
+    "draft_status": "not_started",
+    "is_public": true,
+    "is_full": false,
+    "joined_members": 2,
+    "number_of_teams": 8,
+    "roster_size": 10,
+    "starting_players": 8,
+    "start_week": null,
+    "created_at": "2026-02-08T00:00:00.000Z",
+    "updated_at": "2026-02-08T00:00:00.000Z"
+  }
+]

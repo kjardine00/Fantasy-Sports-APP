@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "generated_at": "2026-12-31T01:42:59.148Z",
+  "demo_auth_user_id": "7d17a90b-b7cc-5dce-9091-27a5a784da60",
+  "demo_profile_id": "86987334-8cbb-54ee-bf37-ef0b337d8596",
+  "featured_league": {
+    "id": "709942b1-7d01-573c-831d-a421d6230f48",
+    "short_code": "PLAY7",
+    "name": "Season 2 Showcase",
+    "current_week": 7,
+    "demo_member_role": "member"
+  },
+  "draft_simulation_bot_auth_user_ids": [
+    "e58ae147-1c8b-5918-bbdb-4e13cca9f271",
+    "88aa8f7d-4b58-5ebb-ac33-e15ee04242a0",
+    "11780400-e226-5781-87ba-202bde19b8a0",
+    "7b7174eb-8299-5927-88dd-a99b18609e68",
+    "c81147a0-5b3a-5a47-802f-b9917e89fce4",
+    "62982785-bcab-56aa-b979-d8ac3c74731a",
+    "49a91536-f823-530c-bde7-08700a34005f",
+    "6a3f2921-cd8a-531a-b481-543483ca0af5"
+  ],
+  "tables": [
+    "profiles",
+    "real_teams",
+    "players",
+    "leagues",
+    "leagues_members",
+    "drafts",
+    "draft_picks",
+    "rosters",
+    "roster_snapshots",
+    "matchups",
+    "player_weekly",
+    "weeks",
+    "invites",
+    "trades"
+  ]
+}

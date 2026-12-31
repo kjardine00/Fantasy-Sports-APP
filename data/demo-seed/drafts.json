@@ -1,0 +1,19 @@
+[
+  {
+    "id": "9bcd0b39-098d-596c-9c68-5efed444fdca",
+    "league_id": "709942b1-7d01-573c-831d-a421d6230f48",
+    "status": "completed",
+    "current_pick": 40,
+    "current_round": 10,
+    "current_user_id": null,
+    "draft_order_type": "snake",
+    "total_rounds": 10,
+    "pick_time_limit_seconds": 90,
+    "scheduled_start": "2026-02-08T00:00:00.000Z",
+    "started_at": "2026-02-08T00:00:00.000Z",
+    "ended_at": "2026-02-08T00:00:00.000Z",
+    "pick_deadline": null,
+    "created_at": "2026-02-08T00:00:00.000Z",
+    "updated_at": "2026-02-08T00:00:00.000Z"
+  }
+]
