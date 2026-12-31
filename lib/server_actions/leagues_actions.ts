@@ -10,6 +10,7 @@ import { SettingsService } from "../services/league/settings_service";
 import { MembersService } from "../services/league/members_service";
 import { getRecentActivityForLeague } from "../services/league/recent_activity_service";
 import type { RecentActivityItem } from "@/lib/types/recent_activity_types";
+import { prepareJoinableLeagueAfterJoin } from "@/lib/local-db/prepare-joinable-join";
 
 export async function fetchLeagueSettingsAction(leagueId: string): Promise<SettingsFormState> {
   const settings: Result<SettingsFormState> = await SettingsService.getLeagueSettings(leagueId);
@@ -173,6 +174,8 @@ export async function joinPublicLeagueAction(leagueId: string): Promise<{ succes
   if (newMemberResult.error || !newMemberResult.data) {
     return { success: false, error: newMemberResult.error || "An error occurred creating the member" };
   }
+
+  prepareJoinableLeagueAfterJoin(leagueId);
 
   return { success: true, shortCode: leagueResult.data.short_code || "" };
 }

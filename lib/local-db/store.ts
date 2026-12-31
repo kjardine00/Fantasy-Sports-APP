@@ -3,6 +3,7 @@ import { emitLocalDbChange } from "./events";
 import { loadSeedDatabase } from "./seed";
 import type { LocalDatabase, SeedTableName } from "./schema";
 import { cloneDatabase, normalizeDatabase } from "./schema";
+import { ensureJoinableLeagueDrafts } from "./joinable-drafts";
 
 let memoryDb: LocalDatabase | null = null;
 
@@ -32,6 +33,9 @@ export function getDatabase(): LocalDatabase {
   const stored = readStoredDatabase();
   if (stored) {
     memoryDb = stored;
+    if (ensureJoinableLeagueDrafts(memoryDb, { refreshSchedule: false })) {
+      writeStoredDatabase(memoryDb);
+    }
     return memoryDb;
   }
 
