@@ -151,6 +151,15 @@ const API_SHORT_TO_ASSET = {
 
 const TS = "2026-02-08T00:00:00.000Z";
 
+/** Generic fantasy display names (avoid real streamer / owner handles). */
+const COMMISSIONER_MANAGER_NAME = "Manager 1";
+function botManagerName(botIndex) {
+  return `Manager ${botIndex + 2}`;
+}
+function fantasyTeamName(teamNumber) {
+  return `Team ${teamNumber}`;
+}
+
 function parseCharacterList(text) {
   const teams = [];
   let current = null;
@@ -404,7 +413,7 @@ const profiles = [
     id: commishProfileId,
     auth_id: commishAuthId,
     email: "commissioner@fantasy-mssb.local",
-    name: "Captain Domo",
+    name: COMMISSIONER_MANAGER_NAME,
     role: "user",
     created_at: TS,
     updated_at: TS,
@@ -413,16 +422,7 @@ const profiles = [
     id: botProfileIds[i],
     auth_id: authId,
     email: `draft-bot-${i + 1}@fantasy-mssb.local`,
-    name: [
-      "star0chris",
-      "dgr_dave",
-      "andy",
-      "cjya",
-      "moarf23",
-      "lightorias",
-      "xwater",
-      "fir_",
-    ][i],
+    name: botManagerName(i),
     role: "user",
     created_at: TS,
     updated_at: TS,
@@ -499,10 +499,19 @@ const leagues = [
 ];
 
 const teamNamesFeatured = {
-  [commishAuthId]: { team_name: "Domolition Sluggers", manager_name: "Captain Domo" },
-  [demoAuthId]: { team_name: "Wet Blankets Jr.", manager_name: "Demo Visitor" },
-  [botAuthIds[0]]: { team_name: "Virgins IX", manager_name: "star0chris" },
-  [botAuthIds[1]]: { team_name: "Dinger Depot", manager_name: "dgr_dave" },
+  [commishAuthId]: {
+    team_name: fantasyTeamName(1),
+    manager_name: COMMISSIONER_MANAGER_NAME,
+  },
+  [demoAuthId]: { team_name: fantasyTeamName(2), manager_name: "Demo Visitor" },
+  [botAuthIds[0]]: {
+    team_name: fantasyTeamName(3),
+    manager_name: botManagerName(0),
+  },
+  [botAuthIds[1]]: {
+    team_name: fantasyTeamName(4),
+    manager_name: botManagerName(1),
+  },
 };
 
 const leaguesMembers = [];
@@ -538,16 +547,16 @@ memberUserIds.forEach((uid, idx) => {
 const join1 = uuid5("league|joinable-1");
 const join2 = uuid5("league|joinable-2");
 [
-  [join1, botAuthIds[2], 1, "commissioner", "Andy", "Fandys Forever"],
-  [join1, botAuthIds[4], 2, "member", "moarf23", "Lob Star State"],
-  [join1, botAuthIds[6], 3, "member", "xwater", "Blanket Fort"],
-  [join2, botAuthIds[3], 1, "commissioner", "cjya", "CJYA Prospects"],
-  [join2, botAuthIds[5], 2, "member", "lightorias", "Swing Theory"],
-].forEach(([lg, uid, num, role, manager, team]) => {
+  [join1, botAuthIds[2], 1, "commissioner", 2],
+  [join1, botAuthIds[4], 2, "member", 4],
+  [join1, botAuthIds[6], 3, "member", 6],
+  [join2, botAuthIds[3], 1, "commissioner", 3],
+  [join2, botAuthIds[5], 2, "member", 5],
+].forEach(([lg, uid, num, role, botIndex]) => {
   addMember(lg, uid, {
     role,
-    manager_name: manager,
-    team_name: team,
+    manager_name: botManagerName(botIndex),
+    team_name: fantasyTeamName(num),
     team_icon: `/assets/DefaultTeams/Bowser-Blue-Shells.png`,
     league_number: num,
   });
