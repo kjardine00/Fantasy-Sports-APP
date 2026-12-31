@@ -1,154 +1,99 @@
-import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
 import { Result, success, failure } from "@/lib/types";
 import { Draft, DraftInsert } from "@/lib/types";
+import { findRow, findRows, insertRow, updateRows } from "@/lib/local-db/query";
+import { nowIso } from "@/lib/local-db/ids";
+import { onDraftCompleted } from "@/lib/local-db/triggers";
+import type { League } from "@/lib/types";
 
-export async function find(draftId: string) : Promise<Result<Draft>> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .select("*")
-    .eq("id", draftId)
-    .single();
+type QueryError = { message: string } | null;
 
-  if (error || !data) {
-    return failure(error?.message || "❌ Failed to fetch draft");
-  }
+export async function find(draftId: string): Promise<Result<Draft>> {
+  const data = findRow<Draft>(TABLES.DRAFTS, (row) => row.id === draftId);
+  if (!data) return failure("Failed to fetch draft");
   return success(data);
 }
 
 export async function create(draft: DraftInsert) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .insert({
-      ...draft,
-      created_at: new Date().toISOString(),
-    })
-    .select()
-    .single();
-
-  return { data, error };
+  const data = insertRow<Draft>(TABLES.DRAFTS, {
+    ...(draft as Draft),
+    status: draft.status ?? "not_started",
+    updated_at: nowIso(),
+  });
+  return { data, error: null as QueryError };
 }
 
 export async function findById(draftId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .select("*")
-    .eq("id", draftId)
-    .single();
-
-  return { data, error };
+  const data = findRow<Draft>(TABLES.DRAFTS, (row) => row.id === draftId);
+  return { data, error: (data ? null : { message: "Draft not found" }) as QueryError };
 }
 
 export async function findReadyToStart() {
-    const supabase = await createClient();
-
-    const { data: draftsToStart, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .select("id, league_id")
-    .eq("status", "not_started")
-    .not("scheduled_start", "is", null)
-    .lte("scheduled_start", new Date().toISOString());
-
-    return { draftsToStart, error };
+  const now = new Date().toISOString();
+  const draftsToStart = findRows<Draft>(
+    TABLES.DRAFTS,
+    (row) =>
+      row.status === "not_started" &&
+      !!row.scheduled_start &&
+      row.scheduled_start <= now
+  ).map((row) => ({ id: row.id, league_id: row.league_id }));
+  return { draftsToStart, error: null as QueryError };
 }
 
-export async function findByLeagueId(leagueId: string) : Promise<Result<Draft>> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .select("*")
-    .eq("league_id", leagueId)
-    .maybeSingle();
-
-  if (error) {
-    return failure(error.message);
-  }
-  if (!data) {
-    return failure("Draft not found");
-  }
+export async function findByLeagueId(leagueId: string): Promise<Result<Draft>> {
+  const data = findRow<Draft>(TABLES.DRAFTS, (row) => row.league_id === leagueId);
+  if (!data) return failure("Draft not found");
   return success(data);
 }
 
 export async function findActive(leagueId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .select("*")
-    .eq("league_id", leagueId)
-    .eq("status", "in_progress")
-    .maybeSingle();
-
-  return { data, error };
+  const data = findRow<Draft>(
+    TABLES.DRAFTS,
+    (row) => row.league_id === leagueId && row.status === "in_progress"
+  );
+  return { data, error: null as QueryError };
 }
 
-// TODO: Consider if startDraft and endDraft should be in service layer as they contain business logic
 export async function update(draftId: string, updates: Partial<Draft>) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .update({
-      ...updates,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", draftId)
-    .select()
-    .maybeSingle(); // Use maybeSingle() instead of single() to handle 0 rows gracefully
-
-  return { data, error };
+  const previous = findRow<Draft>(TABLES.DRAFTS, (row) => row.id === draftId);
+  const [data] = updateRows<Draft>(TABLES.DRAFTS, (row) => row.id === draftId, {
+    ...updates,
+    updated_at: nowIso(),
+  });
+  if (previous && data && previous.status !== "in_progress" && data.status === "in_progress") {
+    updateRows<League>(TABLES.LEAGUES, (row) => row.id === data.league_id, {
+      draft_status: "in_progress",
+    });
+  }
+  if (previous && data && previous.status !== "completed" && data.status === "completed") {
+    onDraftCompleted(data);
+  }
+  return {
+    data: data ?? null,
+    error: (data ? null : { message: "Draft not found" }) as QueryError,
+  };
 }
 
-// TODO: This is business logic, consider moving to service layer
 export async function start(draftId: string, firstUserId: string, pickDeadline: string) {
-  const supabase = await createClient();
-  const now = new Date().toISOString();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .update({
-      status: "in_progress",
-      scheduled_start: now, // Update scheduled_start to current time when starting early (satisfies valid_times constraint: started_at >= scheduled_start)
-      started_at: now, // Set started_at to current time
-      current_user_id: firstUserId,
-      pick_deadline: pickDeadline,
-      updated_at: now,
-    })
-    .eq("id", draftId)
-    .select()
-    .single();
-
-  return { data, error };
+  const now = nowIso();
+  return update(draftId, {
+    status: "in_progress",
+    scheduled_start: now,
+    started_at: now,
+    current_user_id: firstUserId,
+    pick_deadline: pickDeadline,
+    current_pick: 1,
+    current_round: 1,
+  });
 }
 
-// TODO: This is business logic, consider moving to service layer
 export async function end(draftId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .update({
-      status: "completed",
-      ended_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", draftId)
-    .select()
-    .single();
-
-  return { data, error };
+  return update(draftId, {
+    status: "completed",
+    ended_at: nowIso(),
+  });
 }
 
 export async function updateScheduledStart(draftId: string, newScheduledStart: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFTS)
-    .update({
-      scheduled_start: newScheduledStart,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", draftId)
-    .select()
-    .single();
-
-    return { data, error };
+  return update(draftId, { scheduled_start: newScheduledStart });
 }

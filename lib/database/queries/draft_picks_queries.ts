@@ -1,77 +1,54 @@
-import { createClient } from "@/lib/database/server";
 import { TABLES } from "@/lib/database/tables";
 import { Result, success, failure } from "@/lib/types";
-import { DraftPick, DraftPickInsert } from "@/lib/types";
+import { DraftPick, DraftPickInsert, Player } from "@/lib/types";
+import { findRow, findRows, insertRow } from "@/lib/local-db/query";
+import { removePlayerFromAllQueues } from "@/lib/local-db/triggers";
+import { persistDatabase } from "@/lib/local-db/store";
 
-export async function find(draftId: string) : Promise<Result<DraftPick[]>> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFT_PICKS)
-    .select("*")
-    .eq("draft_id", draftId)
-    .order("pick_number", { ascending: true });
+type QueryError = { message: string } | null;
 
-  if (error || !data) {
-    return failure(error?.message || "❌ Failed to fetch draft picks");
-  }
+export async function find(draftId: string): Promise<Result<DraftPick[]>> {
+  const data = findRows<DraftPick>(TABLES.DRAFT_PICKS, (row) => row.draft_id === draftId).sort(
+    (a, b) => a.pick_number - b.pick_number
+  );
   return success(data);
 }
 
-export async function create(pick: DraftPickInsert) : Promise<Result<DraftPick>> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFT_PICKS)
-    .insert({
-      ...pick,
-      created_at: new Date().toISOString(),
-    })
-    .select()
-    .single();
-
-  if (error || !data) {
-    return failure(error?.message || "❌ Failed to create draft pick");
-  }
+export async function create(pick: DraftPickInsert): Promise<Result<DraftPick>> {
+  const data = insertRow<DraftPick>(TABLES.DRAFT_PICKS, {
+    ...(pick as DraftPick),
+    picked_at: pick.picked_at ?? new Date().toISOString(),
+  });
+  removePlayerFromAllQueues(pick.draft_id, pick.player_id);
+  persistDatabase();
   return success(data);
 }
 
 export async function findManyWithPlayers(draftId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFT_PICKS)
-    .select(
-      `
-        *,
-        players:player_id (
-          id,
-          name,
-          team_id
-        )
-      `
-    )
-    .eq("draft_id", draftId)
-    .order("pick_number", { ascending: true });
-
-  return { data, error };
+  const picks = (await find(draftId)).data ?? [];
+  const data = picks.map((pick) => {
+    const player = findRow<Player>(TABLES.PLAYERS, (row) => row.id === pick.player_id);
+    return {
+      ...pick,
+      players: player
+        ? { id: player.id, name: player.name, team_id: player.team_id }
+        : null,
+    };
+  });
+  return { data, error: null as QueryError };
 }
 
 export async function draftedExists(draftId: string, playerId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFT_PICKS)
-    .select("id")
-    .eq("draft_id", draftId)
-    .eq("player_id", playerId)
-    .maybeSingle();
-
-  return { exists: !!data, error };
+  const data = findRow<DraftPick>(
+    TABLES.DRAFT_PICKS,
+    (row) => row.draft_id === draftId && row.player_id === playerId
+  );
+  return { exists: !!data, error: null as QueryError };
 }
 
 export async function findDraftedPlayerIds(draftId: string) {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.DRAFT_PICKS)
-    .select("player_id")
-    .eq("draft_id", draftId);
-
-  return { data: data?.map((pick) => pick.player_id) || [], error };
+  const data = findRows<DraftPick>(TABLES.DRAFT_PICKS, (row) => row.draft_id === draftId).map(
+    (pick) => pick.player_id
+  );
+  return { data, error: null as QueryError };
 }

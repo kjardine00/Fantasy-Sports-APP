@@ -1,226 +1,118 @@
-import {TABLES} from "@/lib/database/tables";
+import { TABLES } from "@/lib/database/tables";
 import { League, LeagueInsert, LeagueSettings } from "@/lib/types";
 import { LeagueUpdate } from "@/lib/database/type-aliases";
 import { Result, success, failure } from "@/lib/types";
-import { createClient } from "@/lib/database/server";
+import { deleteRows, findRow, findRows, insertRow, tableRows, updateRows } from "@/lib/local-db/query";
+import { nowIso } from "@/lib/local-db/ids";
+import { onLeagueDraftStatusCompleted } from "@/lib/local-db/triggers";
 
-
-export async function findById(leagueId:string) : Promise<Result<League>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-        .from(TABLES.LEAGUES)
-        .select("*")
-        .eq("id", leagueId)
-        .single();
-        
-    if (error) {
-        return failure(error.message);
-    }
-    return success(data);
+export async function findById(leagueId: string): Promise<Result<League>> {
+  const data = findRow<League>(TABLES.LEAGUES, (row) => row.id === leagueId);
+  if (!data) return failure("League not found");
+  return success(data);
 }
 
-
-export async function findByShortCode(shortCode: string) : Promise<Result<League>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-        .from(TABLES.LEAGUES)
-        .select("*")
-        .eq("short_code", shortCode)
-        .single();
-
-        if (error) {
-            console.error("findByShortCode error:", error);
-            console.error("shortCode:", shortCode);
-            return failure(error.message);
-        }
-        if (!data) {
-            return failure("League not found");
-        }
-    return success(data);
+export async function findByShortCode(shortCode: string): Promise<Result<League>> {
+  const data = findRow<League>(TABLES.LEAGUES, (row) => row.short_code === shortCode);
+  if (!data) return failure("League not found");
+  return success(data);
 }
 
-
-export async function findAllByUserId(userId: string) : Promise<Result<League[]>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-        .from(TABLES.LEAGUES_MEMBERS)
-        .select("leagues (*)")
-        .eq("user_id", userId);
-        
-    if (error) {
-        return failure(error.message);
-    }
-    // Ensure data is always an array, even if Supabase returns null
-    // Without the parentheses, the .map() would only apply to the empty array!
-    return success((data ?? []).map((item: any) => item.leagues));
+export async function findAllByUserId(userId: string): Promise<Result<League[]>> {
+  const memberships = findRows(TABLES.LEAGUES_MEMBERS, (row: any) => row.user_id === userId && row.status !== "Deleted");
+  const leagueIds = new Set(memberships.map((row: any) => row.league_id));
+  return success(tableRows<League>(TABLES.LEAGUES).filter((league) => leagueIds.has(league.id)));
 }
 
-
-export async function findByUserId(userId: string): Promise<Result<Array<{ league_id: string; leagues: League[] }>>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-        .from(TABLES.LEAGUES_MEMBERS)
-        .select("league_id, leagues (*)")
-        .eq("user_id", userId);
-        
-    if (error) {
-        return failure(error.message);
-    }
-    // Ensure data is always an array, even if Supabase returns null
-    return success((data ?? []).map((item: any) => ({
-        league_id: item.league_id,
-        leagues: Array.isArray(item.leagues) ? item.leagues : [item.leagues].filter(Boolean)
-    })));
+export async function findByUserId(
+  userId: string
+): Promise<Result<Array<{ league_id: string; leagues: League[] }>>> {
+  const memberships = findRows(TABLES.LEAGUES_MEMBERS, (row: any) => row.user_id === userId);
+  return success(
+    memberships.map((item: any) => ({
+      league_id: item.league_id,
+      leagues: tableRows<League>(TABLES.LEAGUES).filter((league) => league.id === item.league_id),
+    }))
+  );
 }
 
 export async function create(league: LeagueInsert): Promise<Result<League>> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from(TABLES.LEAGUES)
-    .insert({
-      ...league,
-      created_at: new Date().toISOString(),
-    })
-    .select()
-    .single();
-    
-    if (error) {
-      return failure(error.message);
-    }
-    return success(data);
+  const data = insertRow<League>(TABLES.LEAGUES, {
+    ...(league as League),
+    draft_status: league.draft_status ?? "not_started",
+    roster_size: league.roster_size ?? 10,
+    starting_players: league.starting_players ?? 8,
+    joined_members: league.joined_members ?? 0,
+    is_full: league.is_full ?? false,
+    is_public: league.is_public ?? false,
+    number_of_teams: league.number_of_teams ?? 10,
+    start_week: league.start_week ?? null,
+    updated_at: nowIso(),
+  });
+  return success(data);
 }
 
-
-export async function update(league: LeagueUpdate & { id: string }) : Promise<Result<League>> {
-    const supabase = await createClient();
-    const { id, ...updateData } = league;
-    const { data, error } = await supabase
-        .from(TABLES.LEAGUES)
-        .update(updateData)
-        .eq("id", id)
-        .select()
-        .single();
-        
-    if (error) {
-        return failure(error.message);
-    }
-    return success(data);
+export async function update(league: LeagueUpdate & { id: string }): Promise<Result<League>> {
+  const { id, ...updateData } = league;
+  const previous = findRow<League>(TABLES.LEAGUES, (row) => row.id === id);
+  const [data] = updateRows<League>(TABLES.LEAGUES, (row) => row.id === id, {
+    ...updateData,
+    updated_at: nowIso(),
+  });
+  if (!data) return failure("League not found");
+  if (previous?.draft_status !== "completed" && data.draft_status === "completed") {
+    onLeagueDraftStatusCompleted(data);
+  }
+  return success(data);
 }
 
-/**
- * @deprecated This function is deprecated. The settings JSONB column no longer exists.
- * Use the update() function to update individual columns directly instead.
- * Example: update({ id: leagueId, number_of_teams: 10, roster_size: 10, ... })
- */
-export async function updateSettings(leagueId: string, settings: Partial<LeagueSettings>) : Promise<Result<League>> {
-    const supabase = await createClient();
-
-    // Fetch current settings to merge with incoming partial
-    const { data: current, error: fetchError } = await supabase
-        .from(TABLES.LEAGUES)
-        .select("settings")
-        .eq("id", leagueId)
-        .single();
-
-    if (fetchError) {
-        return failure(fetchError.message);
-    }
-
-    const mergedSettings = { ...(current?.settings ?? {}), ...settings } as LeagueSettings;
-
-    const { data, error } = await supabase
-        .from(TABLES.LEAGUES)
-        .update({ settings: mergedSettings })
-        .eq("id", leagueId)
-        .select()
-        .single();
-
-    if (error) {
-        return failure(error.message);
-    }
-    return success(data);
+export async function updateSettings(
+  leagueId: string,
+  settings: Partial<LeagueSettings>
+): Promise<Result<League>> {
+  return update({
+    id: leagueId,
+    number_of_teams: settings.numberOfTeams,
+    roster_size: settings.rosterSize,
+    starting_players: settings.totalStartingPlayers,
+  });
 }
 
 export async function deleteById(leagueId: string) {
-    const supabase = await createClient();
-    const { error } = await supabase
-        .from(TABLES.LEAGUES)
-        .delete()
-        .eq("id", leagueId);
-        
-    if (error) {
-        return failure(error.message);
-    }
-    return success(true);
+  deleteRows<League>(TABLES.LEAGUES, (row) => row.id === leagueId);
+  return success(true);
 }
 
-export async function existsById(leagueId: string) : Promise<Result<boolean>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-        .from(TABLES.LEAGUES)
-        .select("id")
-        .eq("id", leagueId)
-        .maybeSingle();
-        
-    if (error) {
-        return failure(error.message);
-    }
-    return success(!!data);
+export async function existsById(leagueId: string): Promise<Result<boolean>> {
+  return success(!!findRow<League>(TABLES.LEAGUES, (row) => row.id === leagueId));
 }
 
-export async function existsByShortCode(shortCode: string) : Promise<Result<boolean>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-        .from(TABLES.LEAGUES)
-        .select("id")
-        .eq("short_code", shortCode)
-        .maybeSingle();
-    if (error) {
-        return failure(error.message);
-    }
-    return success(!!data);
+export async function existsByShortCode(shortCode: string): Promise<Result<boolean>> {
+  return success(!!findRow<League>(TABLES.LEAGUES, (row) => row.short_code === shortCode));
 }
 
 export async function findPublicLeagues(): Promise<Result<(League & { invite_token?: string })[]>> {
-    const supabase = await createClient();
-    
-    const { data: leagues, error: leaguesError } = await supabase
-        .from(TABLES.LEAGUES)
-        .select("*")
-        .eq("is_public", true)
-        .order("created_at", { ascending: false });
-        
-    if (leaguesError) {
-        return failure(leaguesError.message);
-    }
-    
-    if (!leagues || leagues.length === 0) {
-        return success([]);
-    }
-    
-    const leagueIds = leagues.map(league => league.id);
-    
-    const { data: invites, error: invitesError } = await supabase
-        .from(TABLES.INVITES)
-        .select("league_id, token")
-        .in("league_id", leagueIds)
-        .eq("invite_type", "general")
-        .eq("status", "pending");
-
-    if (invitesError) {
-        // Don't fail if invites can't be fetched, just log it
-        console.warn("Error fetching invite tokens:", invitesError.message);
-    }
-    
-    const inviteTokenMap = new Map<string, string>();
-    (invites || []).forEach((invite: { league_id: string; token: string }) => {
-        inviteTokenMap.set(invite.league_id, invite.token);
+  const leagues = tableRows<League>(TABLES.LEAGUES)
+    .filter((league) => league.is_public)
+    .sort((a, b) => {
+      const aTime = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const bTime = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return bTime - aTime;
     });
-    
-    const leagueWithInviteToken = leagues.map(league => ({
+
+  const invites = tableRows<any>(TABLES.INVITES);
+  return success(
+    leagues.map((league) => {
+      const invite = invites.find(
+        (row) =>
+          row.league_id === league.id &&
+          row.invite_type === "general" &&
+          row.status === "pending"
+      );
+      return {
         ...league,
-        inviteToken: inviteTokenMap.get(league.id)
-    }));
-    
-    return success(leagueWithInviteToken);
+        inviteToken: invite?.token,
+      };
+    })
+  );
 }

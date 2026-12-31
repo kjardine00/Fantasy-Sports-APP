@@ -6,11 +6,11 @@ import { useRouter } from 'next/navigation';
 import { validateTokenAction, acceptInviteAction } from '@/lib/server_actions/invite_actions'
 import { useAlert } from '@/app/components/Alert/AlertContext'
 import { AlertType } from '@/lib/types/alert_types';
-import { User } from '@supabase/supabase-js';
+import { AuthUser } from '@/lib/types/auth_types';
 
 interface TokenValidatorProps {
     token: string
-    user: User
+    user: AuthUser
     autoJoin?: boolean
 }
 

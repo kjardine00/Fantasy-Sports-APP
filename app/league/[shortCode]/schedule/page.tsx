@@ -1,39 +1,48 @@
+"use client";
+
 import { PageContainer, PageHeader } from '@/app/components/Layout'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import ScheduleWeek from './ScheduleWeek'
 import { LeagueService } from '@/lib/services/league/leagues_service'
 import { MatchupService } from '@/lib/services/matchup/matchups_service'
-import { redirect } from 'next/navigation'
+import { useParams, useRouter } from 'next/navigation'
+import { subscribeLocalDbChange } from '@/lib/local-db/events'
+import type { League } from '@/lib/types'
 
-interface SchedulePageProps {
-  params: Promise<{
-    shortCode: string;
-  }>;
-}
+const SchedulePage = () => {
+  const params = useParams();
+  const router = useRouter();
+  const shortCode = params.shortCode as string;
+  const [league, setLeague] = useState<League | null>(null);
+  const [scheduleWeeks, setScheduleWeeks] = useState<any[]>([]);
 
-const SchedulePage = async ({ params }: SchedulePageProps) => {
-  const { shortCode } = await params;
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const leagueResult = await LeagueService.getLeagueByShortCode(shortCode);
+      if (leagueResult.error || !leagueResult.data) {
+        router.replace("/");
+        return;
+      }
+      const scheduleResult = await MatchupService.getScheduleData(leagueResult.data.id);
+      if (cancelled) return;
+      setLeague(leagueResult.data);
+      setScheduleWeeks(scheduleResult.data || []);
+    };
+    void load();
+    return subscribeLocalDbChange(() => {
+      void load();
+    });
+  }, [shortCode, router]);
 
-  // Get league to obtain leagueId
-  const league = await LeagueService.getLeagueByShortCode(shortCode);
-  if (league.error || !league.data) {
-    console.error(league.error);
-    redirect("/");
-  }
-  const leagueId = league.data.id;
-
-  const scheduleResult = await MatchupService.getScheduleData(leagueId);
-  if (scheduleResult.error) {
-    console.error("Failed to fetch schedule data:", scheduleResult.error);
-  }
-  const scheduleWeeks = scheduleResult.data || [];
+  if (!league) return null;
 
   return (
     <PageContainer>
       <PageHeader
-        title={`${league.data.name || "League"}'s Schedule`}
+        title={`${league.name || "League"}'s Schedule`}
         breadcrumb={{
-          label: `${league.data.name || "League"} page`,
+          label: `${league.name || "League"} page`,
           href: `/league/${shortCode}`,
         }}
       />

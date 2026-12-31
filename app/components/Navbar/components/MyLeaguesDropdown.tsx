@@ -1,16 +1,28 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import MyLeagues from "./MyLeagues";
 import { LeagueService } from "@/lib/services/league/leagues_service";
+import { subscribeLocalDbChange } from "@/lib/local-db/events";
+import type { League } from "@/lib/types";
 
-const MyLeaguesDropdown = async ({ userId }: { userId: string }) => {
-  if (!userId) {
-    return null;
-  }
+const MyLeaguesDropdown = ({ userId }: { userId: string }) => {
+  const [leagues, setLeagues] = useState<League[] | null>(null);
 
-  const leagues = await LeagueService.getAllLeaguesByUserId(userId);
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    const load = async () => {
+      const result = await LeagueService.getAllLeaguesByUserId(userId);
+      if (!cancelled) setLeagues(result.data ?? []);
+    };
+    void load();
+    return subscribeLocalDbChange(() => {
+      void load();
+    });
+  }, [userId]);
 
-  // Hide dropdown if there's an error or no leagues
-  if (leagues.error || !leagues.data || leagues.data.length === 0) {
+  if (!userId || !leagues || leagues.length === 0) {
     return null;
   }
 

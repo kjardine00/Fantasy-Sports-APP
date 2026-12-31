@@ -13,7 +13,7 @@ interface JoinLeagueClientProps {
 }
 
 const JoinLeagueClient = ({ initialLeagues }: JoinLeagueClientProps) => {
-  const [leagues] = useState<PublicLeagues[]>(initialLeagues);
+  const leagues = initialLeagues;
   const [joiningLeagueId, setJoiningLeagueId] = useState<string | null>(null);
 
   return (

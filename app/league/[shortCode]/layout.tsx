@@ -1,5 +1,7 @@
-import React from "react";
-import { redirect } from "next/navigation";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { requireAuth } from "@/lib/contexts/UserContext";
 import { LeagueProvider } from "./LeagueContext";
 import { LeagueService } from "@/lib/services/league/leagues_service";
@@ -7,52 +9,83 @@ import { MembersService } from "@/lib/services/league/members_service";
 import { findWeek } from "@/lib/database/queries/week_queries";
 import { League, LeagueMember, Profile } from "@/lib/types";
 import StartWeekAlertTrigger from "./StartWeekAlertTrigger";
-
-export const dynamic = 'force-dynamic';
+import { subscribeLocalDbChange } from "@/lib/local-db/events";
 
 interface LeagueLayoutProps {
   children: React.ReactNode;
-  params: Promise<{
-    shortCode: string;
-  }>;
 }
 
-export default async function LeagueLayout({
-  children,
-  params,
-}: LeagueLayoutProps) {
-  const { shortCode } = await params;
-  const { user, profile } = await requireAuth();
+export default function LeagueLayout({ children }: LeagueLayoutProps) {
+  const params = useParams();
+  const router = useRouter();
+  const shortCode = params.shortCode as string;
 
-  const league = await LeagueService.getLeagueByShortCode(shortCode);
-  if (league.error) {
-    //TODO: Throw an error or send to error page
-    console.error(league.error);
-    redirect("/")
+  const [league, setLeague] = useState<League | null>(null);
+  const [leagueMember, setLeagueMember] = useState<LeagueMember | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [allMembers, setAllMembers] = useState<LeagueMember[]>([]);
+  const [currentWeekNumber, setCurrentWeekNumber] = useState<number | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      try {
+        const { user, profile: currentProfile } = await requireAuth();
+        const leagueResult = await LeagueService.getLeagueByShortCode(shortCode);
+        if (leagueResult.error || !leagueResult.data) {
+          router.replace("/");
+          return;
+        }
+
+        const memberResult = await MembersService.getLeagueMember(
+          leagueResult.data.id,
+          user.id
+        );
+        if (memberResult.error || !memberResult.data) {
+          router.replace("/");
+          return;
+        }
+
+        const membersResult = await MembersService.getAllLeagueMembers(
+          leagueResult.data.id
+        );
+        const weekResult = await findWeek();
+
+        if (cancelled) return;
+        setLeague(leagueResult.data);
+        setLeagueMember(memberResult.data);
+        setProfile((currentProfile as Profile) ?? null);
+        setAllMembers((membersResult.data || []) as LeagueMember[]);
+        setCurrentWeekNumber(weekResult.data?.week_number ?? null);
+        setReady(true);
+      } catch {
+        router.replace("/");
+      }
+    };
+
+    void load();
+    const unsubscribe = subscribeLocalDbChange(() => {
+      void load();
+    });
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [shortCode, router]);
+
+  if (!ready || !league || !leagueMember || !profile) {
+    return null;
   }
-  const leagueId = league.data!.id!;
-
-  const leagueMember = await MembersService.getLeagueMember(leagueId, user.id);
-  if (leagueMember.error) {
-    //TODO: Throw an error or send to error page
-    console.error(leagueMember.error);
-    redirect("/");
-  }
-
-  const allMembers = await MembersService.getAllLeagueMembers(leagueId);
-  if (allMembers.error) {
-    console.error(allMembers.error);
-  }
-
-  const weekResult = await findWeek();
-  const currentWeekNumber = weekResult.data?.week_number ?? null;
 
   return (
     <LeagueProvider
-      league={league.data as League}
-      leagueMember={leagueMember.data as LeagueMember}
-      profile={profile as Profile}
-      allMembers={(allMembers.data || []) as LeagueMember[]}
+      league={league}
+      leagueMember={leagueMember}
+      profile={profile}
+      allMembers={allMembers}
       currentWeekNumber={currentWeekNumber}
     >
       <StartWeekAlertTrigger />

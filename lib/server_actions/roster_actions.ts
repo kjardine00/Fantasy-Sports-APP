@@ -1,5 +1,3 @@
-"use server";
-
 import { requireAuth } from "../contexts/UserContext";
 import { TeamService } from "../services/team/team_service";
 import { PlayerService } from "../services/player/player_service";

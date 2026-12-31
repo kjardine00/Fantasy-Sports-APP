@@ -1,217 +1,138 @@
 import { TABLES } from "@/lib/database/tables";
 import { LeagueMember, LeagueMemberInsert } from "@/lib/types";
 import { Result, success, failure } from "@/lib/types";
-import { createClient } from "@/lib/database/server";
+import { findRow, findRows, insertRow, tableRows, updateRows } from "@/lib/local-db/query";
+import { refreshLeagueMemberCounts } from "@/lib/local-db/triggers";
+import { findRow as findProfile } from "@/lib/local-db/query";
+import type { Profile } from "@/lib/types";
 
-// Find, Create, Update, Delete, Exists, Count
+function notDeleted(member: LeagueMember): boolean {
+  return member.status !== "Deleted";
+}
 
-  // ============== FIND ==============
-  /**
-   * Finds a leagueMember by user_id and league_id.
-   * @param user_id - The ID of the user to find the leagueMember for.
-   * @param league_id - The ID of the league to find the leagueMember for.
-  */
- export async function findByUserId(userId: string, leagueId: string) : Promise<Result<LeagueMember | null>> {
-   const supabase = await createClient();
-  const { data, error } = await supabase
-  .from(TABLES.LEAGUES_MEMBERS)
-  .select("*")
-  .eq("user_id", userId)
-  .eq("league_id", leagueId)
-  .neq("status", "Deleted")
-  .limit(1);
-   
-   if (error) {
-     return failure(error.message);
-    }
-   const first = Array.isArray(data) ? (data[0] as LeagueMember | undefined) : (data as unknown as LeagueMember | undefined);
-   return success(first ?? null);
-  }
+export async function findByUserId(
+  userId: string,
+  leagueId: string
+): Promise<Result<LeagueMember | null>> {
+  const data = findRow<LeagueMember>(
+    TABLES.LEAGUES_MEMBERS,
+    (row) => row.user_id === userId && row.league_id === leagueId && notDeleted(row)
+  );
+  return success(data);
+}
 
-  /**
-   * Finds a leagueMember by user_id and league_id, including deleted members.
-   * Used for checking if a user can rejoin a league.
-   */
-  export async function findByUserIdIncludingDeleted(userId: string, leagueId: string) : Promise<Result<LeagueMember | null>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from(TABLES.LEAGUES_MEMBERS)
-      .select("*")
-      .eq("user_id", userId)
-      .eq("league_id", leagueId)
-      .limit(1);
-      
-    if (error) {
-      return failure(error.message);
-    }
-    const first = Array.isArray(data) ? (data[0] as LeagueMember | undefined) : (data as unknown as LeagueMember | undefined);
-    return success(first ?? null);
-  }
+export async function findByUserIdIncludingDeleted(
+  userId: string,
+  leagueId: string
+): Promise<Result<LeagueMember | null>> {
+  const data = findRow<LeagueMember>(
+    TABLES.LEAGUES_MEMBERS,
+    (row) => row.user_id === userId && row.league_id === leagueId
+  );
+  return success(data);
+}
 
-  /**
-   * Finds a leagueMember by id (primary key).
-   * @param id - The ID of the league member.
-   */
-  export async function findById(id: string) : Promise<Result<LeagueMember | null>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from(TABLES.LEAGUES_MEMBERS)
-      .select("*")
-      .eq("id", id)
-      .neq("status", "Deleted")
-      .single();
-    
-    if (error) {
-      return failure(error.message);
-    }
-    return success(data ?? null);
-  }
+export async function findById(id: string): Promise<Result<LeagueMember | null>> {
+  const data = findRow<LeagueMember>(
+    TABLES.LEAGUES_MEMBERS,
+    (row) => row.id === id && notDeleted(row)
+  );
+  if (!data) return failure("League member not found");
+  return success(data);
+}
 
-  export async function findByTeamId(leagueId: string, teamId: string) : Promise<Result<LeagueMember>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-    .from(TABLES.LEAGUES_MEMBERS)
-    .select("*")
-    .eq("league_id", leagueId)
-    .eq("league_number", teamId)
-    .neq("status", "Deleted")
-    .single();
+export async function findByTeamId(
+  leagueId: string,
+  teamId: string
+): Promise<Result<LeagueMember>> {
+  const data = findRow<LeagueMember>(
+    TABLES.LEAGUES_MEMBERS,
+    (row) =>
+      row.league_id === leagueId &&
+      String(row.league_number) === String(teamId) &&
+      notDeleted(row)
+  );
+  if (!data) return failure("League member not found");
+  return success(data);
+}
 
-    if (error) {
-      return failure(error.message);
-    }
-    return success(data);
-  }
+export async function findAll(leagueId: string) {
+  const data = findRows<LeagueMember>(
+    TABLES.LEAGUES_MEMBERS,
+    (row) => row.league_id === leagueId && notDeleted(row)
+  );
+  return success(data);
+}
 
-  export async function findAll(leagueId: string) {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-    .from(TABLES.LEAGUES_MEMBERS)
-    .select("*")
-    .eq("league_id", leagueId)
-    .neq("status", "Deleted");
-    if (error) {
-      return failure(error.message);
-    }
-    // Filter out deleted members in case status is null
-    const filteredData = Array.isArray(data) 
-      ? data.filter((member: LeagueMember) => member.status !== "Deleted")
-      : [];
-    return success(filteredData);
-  }
-  
-  // ============== CREATE ==============
-  export async function create(member: LeagueMemberInsert) : Promise<Result<LeagueMember>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-    .from(TABLES.LEAGUES_MEMBERS)
-    .insert({
-      ...member,
-      created_at: new Date().toISOString(),
-    })
-    .select()
-    .single();
-    
-    if (error) {
-      return failure(error.message);
-    }
-    return success(data);
-  }
+export async function create(member: LeagueMemberInsert): Promise<Result<LeagueMember>> {
+  const profile = findProfile<Profile>(TABLES.PROFILES, (row) => row.auth_id === member.user_id);
+  const data = insertRow<LeagueMember>(TABLES.LEAGUES_MEMBERS, {
+    ...(member as LeagueMember),
+    manager_name: member.manager_name ?? profile?.name ?? null,
+    status: member.status ?? "Joined",
+  });
+  refreshLeagueMemberCounts(member.league_id);
+  return success(data);
+}
 
-  // ============== UPDATE ==============
-  /**
-   * Updates a member's status to "Deleted" instead of actually deleting the row.
-   * @param userId - The ID of the user
-   * @param leagueId - The ID of the league
-   */
-  export async function updateStatusToDeleted(userId: string, leagueId: string): Promise<Result<void>> {
-    const supabase = await createClient();
-    const { error } = await supabase
-      .from(TABLES.LEAGUES_MEMBERS)
-      .update({ status: "Deleted" })
-      .eq("user_id", userId)
-      .eq("league_id", leagueId);
+export async function updateStatusToDeleted(
+  userId: string,
+  leagueId: string
+): Promise<Result<void>> {
+  updateRows<LeagueMember>(
+    TABLES.LEAGUES_MEMBERS,
+    (row) => row.user_id === userId && row.league_id === leagueId,
+    { status: "Deleted" }
+  );
+  refreshLeagueMemberCounts(leagueId);
+  return success(undefined);
+}
 
-    if (error) {
-      return failure(error.message);
-    }
-    return success(undefined);
-  }
+export async function updateMemberToJoined(
+  userId: string,
+  leagueId: string,
+  updates: Partial<LeagueMember>
+): Promise<Result<LeagueMember>> {
+  const [data] = updateRows<LeagueMember>(
+    TABLES.LEAGUES_MEMBERS,
+    (row) => row.user_id === userId && row.league_id === leagueId,
+    { status: "Joined", ...updates }
+  );
+  if (!data) return failure("Member not found or could not be updated");
+  refreshLeagueMemberCounts(leagueId);
+  return success(data);
+}
 
-  /**
-   * Updates a member's status to "Joined" and other fields.
-   * Used when a user rejoins a league after being deleted.
-   */
-  export async function updateMemberToJoined(
-    userId: string, 
-    leagueId: string, 
-    updates: Partial<LeagueMember>
-  ): Promise<Result<LeagueMember>> {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from(TABLES.LEAGUES_MEMBERS)
-      .update({
-        status: "Joined",
-        ...updates,
-      })
-      .eq("user_id", userId)
-      .eq("league_id", leagueId)
-      .select();
+export async function updateMember(
+  userId: string,
+  leagueId: string,
+  updates: Partial<LeagueMember>
+): Promise<Result<LeagueMember>> {
+  const [data] = updateRows<LeagueMember>(
+    TABLES.LEAGUES_MEMBERS,
+    (row) => row.user_id === userId && row.league_id === leagueId,
+    updates
+  );
+  if (!data) return failure("Member not found");
+  return success(data);
+}
 
-    if (error) {
-      return failure(error.message);
-    }
-
-    // Handle case where no rows were updated
-    if (!data || (Array.isArray(data) && data.length === 0)) {
-      return failure("Member not found or could not be updated");
-    }
-
-    // Return the first (and should be only) updated row
-    const updatedMember = Array.isArray(data) ? data[0] : data;
-    return success(updatedMember);
-  }
-
-// ============== COUNT ==============
-/**
- * Counts the number of members in a league.
- * @param leagueId - The ID of the league to count members for.
- */
 export async function countMembers(leagueId: string): Promise<Result<number>> {
-  const supabase = await createClient();
-  const { count, error } = await supabase
-    .from(TABLES.LEAGUES_MEMBERS)
-    .select('*', { count: 'exact', head: true })
-    .eq('league_id', leagueId)
-    .neq('status', 'Deleted');
-
-  if (error) {
-    return failure(error.message);
-  }
-  
-  return success(count ?? 0);
+  const count = tableRows<LeagueMember>(TABLES.LEAGUES_MEMBERS).filter(
+    (row) => row.league_id === leagueId && notDeleted(row)
+  ).length;
+  return success(count);
 }
 
 export async function countTeams(leagueId: string) {
-  const supabase = await createClient();
-  const { count: teamCount, error } = await supabase
-  .from(TABLES.LEAGUES_MEMBERS)
-  .select('*', { count: 'exact', head: true })
-  .eq('league_id', leagueId)
-  .neq('status', 'Deleted');
-
-  return { data: teamCount, error: "No teams found in league" };
+  const result = await countMembers(leagueId);
+  return { data: result.data, error: result.error };
 }
 
 export async function findPickOrderByUser(leagueId: string) {
-  const supabase = await createClient();
-
-    const { data: members } = await supabase
-      .from(TABLES.LEAGUES_MEMBERS)
-      .select('user_id, draft_pick_order')
-      .eq('league_id', leagueId)
-      .neq('status', 'Deleted')
-      .order('draft_pick_order', { ascending: true });
-
-    return { data: members, error: "No members found in league" };
+  const members = tableRows<LeagueMember>(TABLES.LEAGUES_MEMBERS)
+    .filter((row) => row.league_id === leagueId && notDeleted(row))
+    .sort((a, b) => (a.draft_pick_order ?? 999) - (b.draft_pick_order ?? 999))
+    .map((row) => ({ user_id: row.user_id, draft_pick_order: row.draft_pick_order }));
+  return { data: members, error: members.length ? null : "No members found in league" };
 }

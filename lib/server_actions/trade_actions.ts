@@ -1,5 +1,3 @@
-"use server";
-
 import { requireAuth } from "../contexts/UserContext";
 import { Result, Trade } from "@/lib/types";
 import { TradeService, type PendingTradeEnriched } from "@/lib/services/trade/trade_service";

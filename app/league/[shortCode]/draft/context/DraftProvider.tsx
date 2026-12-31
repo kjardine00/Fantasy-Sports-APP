@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback, ReactNode } from "react";
 import { Draft, DraftPick, LeagueMember } from "@/lib/types";
 import { getActiveDraftAction, getDraftByLeagueIDAction, getUserQueueAction, getDraftPicksAction } from "@/lib/server_actions/draft_actions";
 import { getAllLeagueMembersAction } from "@/lib/server_actions/member_actions";
-import { createClient } from "@/lib/database/client";
+import { subscribeLocalDbChange } from "@/lib/local-db/events";
 import { useLeague } from "../../LeagueContext";
 import { DraftContext, DraftContextType, QueueItemWithPlayer, RosterItemWithPlayer } from "./DraftContext";
 
@@ -163,28 +163,9 @@ export const DraftProvider: React.FC<DraftProviderProps> = ({ children }) => {
             return;
         }
 
-        const supabase = createClient();
-        const channelName = `draft-updates:${draft.id}`;
-        const channel = supabase.channel(channelName);
-
-        channel
-            .on(
-                'postgres_changes',
-                {
-                    event: 'UPDATE',
-                    schema: 'public',
-                    table: 'drafts',
-                    filter: `id=eq.${draft.id}`,
-                },
-                (payload) => {
-                    refreshDraft();
-                }
-            )
-            .subscribe();
-
-        return () => {
-            supabase.removeChannel(channel);
-        };
+        return subscribeLocalDbChange(() => {
+            refreshDraft();
+        });
     }, [leagueId, draft?.id, refreshDraft]);
 
     // Optimistically update deadline (for immediate timer update after auto-pick)

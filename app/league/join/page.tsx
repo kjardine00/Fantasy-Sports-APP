@@ -1,18 +1,28 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { PageContainer, PageHeader } from "@/app/components/Layout";
 import JoinLeagueClient from "./components/JoinLeagueClient";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import { Plus } from "lucide-react";
 import { LeagueService } from "@/lib/services/league/leagues_service";
+import { League } from "@/lib/types";
+import { subscribeLocalDbChange } from "@/lib/local-db/events";
 
-const JoinLeaguePage = async () => {
-  const result = await LeagueService.getPublicLeagues();
+const JoinLeaguePage = () => {
+  const [leagues, setLeagues] = useState<League[]>([]);
 
-  if (result.error || !result.data) {
-    console.error(result.error || "Failed to fetch public leagues");
-    return [];
-  }
-
-  const leagues = result.data;
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const result = await LeagueService.getPublicLeagues();
+      if (!cancelled) setLeagues(result.data ?? []);
+    };
+    void load();
+    return subscribeLocalDbChange(() => {
+      void load();
+    });
+  }, []);
 
   return (
     <PageContainer>

@@ -1,4 +1,7 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import TeamPageContent from "./components/TeamPageContent";
 import GlossaryCard from "./components/GlossaryCard";
 import DraftCard from "@/app/components/DraftCountdown/DraftCard";
@@ -12,64 +15,79 @@ import { DraftService } from "@/lib/services/draft/draft_service";
 import { TeamService } from "@/lib/services/team/team_service";
 import { PageContainer, PageHeader } from "@/app/components/Layout";
 import { requireAuth } from "@/lib/contexts/UserContext";
+import { subscribeLocalDbChange } from "@/lib/local-db/events";
 
-interface TeamPageProps {
-  params: Promise<{
-    shortCode: string;
-    teamId: string;
-  }>;
-}
+const TeamPage = () => {
+  const params = useParams();
+  const router = useRouter();
+  const shortCode = params.shortCode as string;
+  const teamId = params.teamId as string;
+  const [view, setView] = useState<any>(null);
 
-const TeamPage = async ({ params }: TeamPageProps) => {
-  const { shortCode, teamId } = await params;
-  const { user } = await requireAuth();
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const { user } = await requireAuth();
+        const leagueResult = await LeagueService.getLeagueByShortCode(shortCode);
+        if (leagueResult.error || !leagueResult.data) {
+          router.replace("/");
+          return;
+        }
+        const league = leagueResult.data;
+        const memberResult = await MembersService.getLeagueMemberById(teamId);
+        if (memberResult.error || !memberResult.data) {
+          router.replace(`/league/${shortCode}`);
+          return;
+        }
+        const member = memberResult.data;
+        if (member.league_id !== league.id) {
+          router.replace(`/league/${shortCode}`);
+          return;
+        }
+        const isOwnTeam = member.user_id === user.id;
+        const [profile, draft, week, recordsResult] = await Promise.all([
+          ProfileService.getProfile(member.user_id),
+          DraftService.getDraftByLeagueId(league.id),
+          TeamService.getWeek(),
+          MatchupService.getAllTeamRecords(league.id),
+        ]);
+        const recordsByUserId = recordsResult.data ?? {};
+        const { wins, losses, draws } = member.user_id
+          ? recordsByUserId[member.user_id] ?? { wins: 0, losses: 0, draws: 0 }
+          : { wins: 0, losses: 0, draws: 0 };
+        const weekNumber = week.data?.week_number ?? 1;
+        const rosterResult = await TeamService.getEnrichedRosterForWeek(
+          league.id,
+          member.user_id,
+          weekNumber
+        );
+        if (cancelled) return;
+        setView({
+          league,
+          member,
+          isOwnTeam,
+          profile,
+          draft,
+          weekNumber,
+          rosterWithPlayers: rosterResult.data ?? [],
+          wins,
+          losses,
+          draws,
+        });
+      } catch {
+        router.replace("/");
+      }
+    };
+    void load();
+    return subscribeLocalDbChange(() => {
+      void load();
+    });
+  }, [shortCode, teamId, router]);
 
-  // Get league by shortCode first
-  const leagueResult = await LeagueService.getLeagueByShortCode(shortCode);
-  if (leagueResult.error || !leagueResult.data) {
-    console.error("League not found:", leagueResult.error);
-    redirect("/");
-  }
-  const league = leagueResult.data;
-  const leagueId = league.id;
+  if (!view) return null;
 
-  // Get member by id (teamId is the member id)
-  const memberResult = await MembersService.getLeagueMemberById(teamId);
-  if (memberResult.error || !memberResult.data) {
-    console.error("Team not found:", memberResult.error);
-    redirect(`/league/${shortCode}`);
-  }
-  const member = memberResult.data;
-
-  // Verify the member belongs to this league
-  if (member.league_id !== leagueId) {
-    console.error("Member does not belong to this league");
-    redirect(`/league/${shortCode}`);
-  }
-
-  // Check if this is the current user's team
-  const isOwnTeam = member.user_id === user.id;
-  const [profile, draft, week, recordsResult] = await Promise.all([
-    ProfileService.getProfile(member.user_id),
-    DraftService.getDraftByLeagueId(leagueId),
-    TeamService.getWeek(),
-    MatchupService.getAllTeamRecords(leagueId),
-  ]);
-  const recordsByUserId = recordsResult.data ?? {};
-  const { wins, losses, draws } = member.user_id
-    ? recordsByUserId[member.user_id] ?? { wins: 0, losses: 0, draws: 0 }
-    : { wins: 0, losses: 0, draws: 0 };
-
-  // Get enriched roster for the current week (OPTIMIZED: single query with joins)
-  // Falls back to base roster if no snapshot exists
-  const weekNumber = week.data?.week_number ?? 1;
-  const rosterResult = await TeamService.getEnrichedRosterForWeek(
-    leagueId,
-    member.user_id,
-    weekNumber
-  );
-
-  const rosterWithPlayers = rosterResult.data ?? [];
+  const { league, member, isOwnTeam, profile, draft, weekNumber, rosterWithPlayers, wins, losses, draws } = view;
   const isDraftCompleted = draft.data?.status === "completed";
 
   return (
@@ -85,7 +103,7 @@ const TeamPage = async ({ params }: TeamPageProps) => {
             <EditTeamHeaderButton
               teamName={member.team_name ?? ""}
               teamLogo={member.team_icon ?? ""}
-              leagueId={leagueId}
+              leagueId={league.id}
               teamId={teamId}
             />
           ) : null
@@ -135,7 +153,7 @@ const TeamPage = async ({ params }: TeamPageProps) => {
         </>
       ) : (
         <TeamPageContent
-          leagueId={leagueId}
+          leagueId={league.id}
           shortCode={league.short_code ?? ""}
           leagueName={league.name ?? ""}
           weekNumber={weekNumber}

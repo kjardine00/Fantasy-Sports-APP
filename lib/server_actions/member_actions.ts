@@ -1,12 +1,8 @@
-"use server";
-
 import { MemberRow } from "../types/members_types";
 import { League, LeagueMember } from "../types";
 import { MembersService } from "../services/league/members_service";
 import { LeagueService } from "../services/league/leagues_service";
-import { findByUserId } from "@/lib/database/queries/leagues_members_queries";
-import { createClient } from "@/lib/database/server";
-import { TABLES } from "@/lib/database/tables";
+import { findByUserId, updateMember } from "@/lib/database/queries/leagues_members_queries";
 import { requireAuth } from "../contexts/UserContext";
 
 /**
@@ -126,19 +122,13 @@ export async function updateTeamAction(
       return { success: false, error: memberResult.error || "Team not found" };
     }
 
-    // Update the member using user_id and league_id (more reliable than league_number)
-    const supabase = await createClient();
-    const { error } = await supabase
-      .from(TABLES.LEAGUES_MEMBERS)
-      .update({
-        team_name: teamName,
-        team_icon: teamLogo || null,
-      })
-      .eq("league_id", leagueId)
-      .eq("user_id", user.id);
+    const updateResult = await updateMember(user.id, leagueId, {
+      team_name: teamName,
+      team_icon: teamLogo || null,
+    });
 
-    if (error) {
-      return { success: false, error: error.message };
+    if (updateResult.error) {
+      return { success: false, error: updateResult.error };
     }
 
     return { success: true };
