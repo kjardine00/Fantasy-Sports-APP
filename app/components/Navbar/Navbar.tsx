@@ -31,7 +31,7 @@ const Navbar = ({ visible }: { visible: boolean }) => {
   }
 
   return (
-    <div className="navbar bg-base-200/80 backdrop-blur supports-backdrop-filter:bg-base-200/70 border-b border-base-300 shadow-sm fixed top-0 left-0 right-0 z-50 h-20">
+    <div className="navbar bg-base-200/80 backdrop-blur supports-backdrop-filter:bg-base-200/70 border-b border-base-300 shadow-sm fixed top-11 left-0 right-0 z-50 h-20">
       <div className="flex-1">
         <Link className="text-xl md:text-2xl px-4 md:px-6 font-bold tracking-tight" href="/">
           <span className="flex items-center gap-2">
