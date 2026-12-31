@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "./components/Navbar/Navbar";
+import DemoBanner from "./components/DemoBanner";
 import { AlertProvider } from "./components/Alert/AlertContext";
 import { AlertContainer } from "./components/Alert/AlertContainer";
 import { AuthModalProvider } from "./components/Auth/AuthModalContext";
@@ -35,10 +36,11 @@ export default function RootLayout({
         <LocalDataProvider>
           <AlertProvider>
             <AuthModalProvider>
+              <DemoBanner />
               <Navbar visible={true} />
               <AlertContainer />
               <AuthModal /> {/* This renders the modal when needed */}
-              <main className="flex-1 pt-20">
+              <main className="flex-1 pt-[7.75rem]">
                 {children}
               </main>
             </AuthModalProvider>

@@ -9,7 +9,7 @@ export const AlertContainer = () => {
     if (alerts.length === 0) return null;
 
     return (
-        <div className="fixed top-20 right-4 z-50 w-full max-w-md p-10">
+        <div className="fixed top-[7.75rem] right-4 z-50 w-full max-w-md p-10">
             <div className="space-y-2">
                 {alerts.map((alert) => (
                     <Alert
