@@ -151,10 +151,88 @@ const API_SHORT_TO_ASSET = {
 
 const TS = "2026-02-08T00:00:00.000Z";
 
-/** Generic fantasy display names (avoid real streamer / owner handles). */
-const COMMISSIONER_MANAGER_NAME = "Manager 1";
+/** Fantasy manager display names (avoid real streamer / owner handles). */
+const MANAGER_NAME_POOL = [
+  "Abigail",
+  "Alice",
+  "Amelia",
+  "Anna",
+  "Audrey",
+  "Beatrice",
+  "Caroline",
+  "Catherine",
+  "Charlotte",
+  "Claire",
+  "Clara",
+  "Eleanor",
+  "Elizabeth",
+  "Emily",
+  "Evelyn",
+  "Grace",
+  "Hannah",
+  "Jane",
+  "Josephine",
+  "Julia",
+  "Lucy",
+  "Margaret",
+  "Mary",
+  "Rose",
+  "Sarah",
+  "Alexander",
+  "Andrew",
+  "Arthur",
+  "Benjamin",
+  "Charles",
+  "Christopher",
+  "Daniel",
+  "David",
+  "Edward",
+  "George",
+  "Henry",
+  "Jack",
+  "James",
+  "John",
+  "Joseph",
+  "Matthew",
+  "Michael",
+  "Nicholas",
+  "Oliver",
+  "Paul",
+  "Peter",
+  "Robert",
+  "Samuel",
+  "Thomas",
+  "William",
+];
+
+function seededShuffle(items, seedLabel) {
+  const arr = [...items];
+  let h = 0;
+  for (const c of seedLabel) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  for (let i = arr.length - 1; i > 0; i--) {
+    h = (h * 1103515245 + 12345) >>> 0;
+    const j = h % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/** Nine unique names (manager slots 1–9); stable across regenerations. */
+const MANAGER_DISPLAY_NAMES = seededShuffle(
+  MANAGER_NAME_POOL,
+  "fantasy-mssb-demo-manager-names-v1"
+).slice(0, 9);
+
+function managerDisplayName(managerSlot) {
+  if (managerSlot < 1 || managerSlot > 9) {
+    throw new Error(`Invalid manager slot: ${managerSlot}`);
+  }
+  return MANAGER_DISPLAY_NAMES[managerSlot - 1];
+}
+
+const COMMISSIONER_MANAGER_NAME = managerDisplayName(1);
 function botManagerName(botIndex) {
-  return `Manager ${botIndex + 2}`;
+  return managerDisplayName(botIndex + 2);
 }
 function fantasyTeamName(teamNumber) {
   return `Team ${teamNumber}`;
