@@ -11,12 +11,12 @@ const DemoBanner = () => {
   return (
     <div
       role="status"
-      className="fixed top-0 left-0 z-[60] flex h-11 w-screen max-w-[100vw] items-center justify-center gap-3 border-b border-warning/40 bg-warning px-3 text-sm font-medium text-warning-content"
+      className="fixed top-0 left-0 z-[60] flex h-11 w-screen max-w-[100vw] items-center justify-center gap-3 border-b border-info/40 bg-info px-3 text-sm font-medium text-info-content"
     >
       <span>This site is a demo.</span>
       <button
         type="button"
-        className="btn btn-xs btn-outline border-warning-content/50 text-warning-content hover:bg-warning-content hover:text-warning"
+        className="btn btn-xs btn-outline border-info-content/50 text-info-content hover:bg-info-content hover:text-info"
         onClick={handleReset}
       >
         Reset demo
