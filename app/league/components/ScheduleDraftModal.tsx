@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import ExitButtonDefault from "@/app/components/Default/ExitButtonDefault";
 import ButtonDefault from "@/app/components/Default/ButtonDefault";
 import { Save } from "lucide-react";
+import { getNextDraftDateTimeInWaitingRoomWindow } from "@/app/league/[shortCode]/settings/utils/dateTimeUtils";
 
 interface ScheduleDraftModalProps {
   isOpen: boolean;
@@ -91,11 +92,17 @@ const ScheduleDraftModal = ({
   // Reset form when modal opens/closes or initial values change
   useEffect(() => {
     if (isOpen) {
-      const date = initialDraftDate && initialDraftDate >= minDraftDate
-        ? initialDraftDate
-        : minDraftDate;
-      setDraftDate(date);
-      setDraftTime(initialDraftTime);
+      const hasExistingSchedule = Boolean(initialDraftDate && initialDraftTime);
+      if (hasExistingSchedule && initialDraftDate >= minDraftDate) {
+        setDraftDate(initialDraftDate);
+        setDraftTime(initialDraftTime);
+      } else {
+        const nextSlot = getNextDraftDateTimeInWaitingRoomWindow();
+        const date =
+          nextSlot.date >= minDraftDate ? nextSlot.date : minDraftDate;
+        setDraftDate(date);
+        setDraftTime(nextSlot.date >= minDraftDate ? nextSlot.time : "");
+      }
       setTimePerPick(initialTimePerPick);
     }
   }, [
