@@ -5,6 +5,7 @@ import { findAllByUserId, findByShortCode, create as createLeague, findById, exi
 import { create as createLeagueMember } from "@/lib/database/queries/leagues_members_queries";
 import { generateShortCode } from "@/utils/short-code-gen";
 import { seedOtherManagersForLeague } from "@/lib/local-db/bot-managers";
+import { scheduleCreatedLeagueDraft } from "@/lib/local-db/schedule-created-league-draft";
 import { findByAuthId } from "@/lib/database/queries/profiles_queries";
 
 export class LeagueService {
@@ -92,6 +93,12 @@ export class LeagueService {
       createdLeague.data.id!,
       data.number_of_teams ?? createdLeague.data.number_of_teams ?? 10
     );
+
+    const scheduledDraft = scheduleCreatedLeagueDraft(createdLeague.data);
+    if (!scheduledDraft) {
+      console.error("Failed to schedule draft for created league");
+      return failure("Failed to schedule draft for created league");
+    }
 
     return success(createdLeague.data);
   }
